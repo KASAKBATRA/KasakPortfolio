@@ -59,21 +59,21 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
         setShouldRender(false);
         onComplete();
       }}
-      className={`fixed inset-0 z-[99999] bg-[#0e0d0b] text-[#f2efe8] flex flex-col items-center justify-center cursor-pointer select-none transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[99999] bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center cursor-pointer select-none transition-opacity duration-300 ease-out ${
         isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       <div className="text-center px-6 space-y-4">
-        <div className="font-mono text-xs text-[#ff6a2b] tracking-[0.25em] uppercase">
+        <div className="font-mono text-xs text-[var(--accent)] tracking-[0.25em] uppercase font-semibold">
           00 / INITIALIZING DOSSIER
         </div>
-        <h1 className="font-serif text-5xl sm:text-7xl font-normal tracking-tight text-[#f2efe8]">
+        <h1 className="font-serif text-5xl sm:text-7xl font-normal tracking-tight text-[var(--text-primary)]">
           Kasak Batra
         </h1>
-        <p className="font-mono text-xs sm:text-sm text-[#9a968d] tracking-widest uppercase">
+        <p className="font-mono text-xs sm:text-sm text-[var(--text-muted)] tracking-widest uppercase">
           Artificial Intelligence · Data Analytics · CAG Audit
         </p>
-        <div className="w-16 h-[2px] bg-[#ff6a2b] mx-auto mt-6" />
+        <div className="w-16 h-[2px] bg-[var(--accent)] mx-auto mt-6" />
       </div>
     </div>
   );

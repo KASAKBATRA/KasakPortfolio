@@ -1,5 +1,6 @@
 package com.example.kasakportfolio.ui.screens
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,240 +14,378 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kasakportfolio.model.PortfolioDataSource
 import com.example.kasakportfolio.model.SkillCategory
 import com.example.kasakportfolio.model.SkillItem
-import com.example.kasakportfolio.ui.theme.AccentCyan
-import com.example.kasakportfolio.ui.theme.AccentGreen
-import com.example.kasakportfolio.ui.theme.AccentPurple
-import com.example.kasakportfolio.ui.theme.CardBackground
-import com.example.kasakportfolio.ui.theme.CardBorder
-import com.example.kasakportfolio.ui.theme.PrimaryBlue
-import com.example.kasakportfolio.ui.theme.Slate200
-import com.example.kasakportfolio.ui.theme.Slate300
-import com.example.kasakportfolio.ui.theme.Slate400
-import com.example.kasakportfolio.ui.theme.Slate800
-import com.example.kasakportfolio.ui.theme.Slate900
+import com.example.kasakportfolio.ui.components.AuditUniverseBackdrop
+import com.example.kasakportfolio.ui.theme.AccentOrange
+import com.example.kasakportfolio.ui.theme.CanvasDark
+import com.example.kasakportfolio.ui.theme.HairlineDark
+import com.example.kasakportfolio.ui.theme.SurfaceDark
+import com.example.kasakportfolio.ui.theme.SurfaceElevatedDark
+import com.example.kasakportfolio.ui.theme.TextInk
+import com.example.kasakportfolio.ui.theme.TextMuted
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SkillsScreen(
     modifier: Modifier = Modifier
 ) {
-    var activeSkill by remember { mutableStateOf<Pair<SkillItem, Color>?>(null) }
+    val categories = PortfolioDataSource.skillCategories
+    var selectedCategoryIndex by remember { mutableIntStateOf(0) }
+    val activeCategory = categories[selectedCategoryIndex]
+    var activeSkill by remember { mutableStateOf<SkillItem?>(activeCategory.skills.firstOrNull()) }
 
-    LazyColumn(
+    val listState = rememberLazyListState()
+    val scrollProgress by remember {
+        derivedStateOf {
+            val idx = listState.firstVisibleItemIndex
+            val offset = listState.firstVisibleItemScrollOffset
+            (0.68f + (idx * 300f + offset) / 2200f).coerceIn(0.68f, 0.98f)
+        }
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Slate900)
-            .testTag("skills_screen_content")
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(CanvasDark)
     ) {
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-            SectionHeader(
-                title = "Skills & Technologies",
-                subtitle = "Technical competencies in AI, Data Science & Development"
-            )
-        }
+        AuditUniverseBackdrop(scrollProgress = scrollProgress)
 
-        item {
-            StatsOverviewRow()
-        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("skills_screen_content")
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(26.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
+                EditorialChapterHeader(
+                    number = "04",
+                    stageLabel = "STAGE 03 // ORBITING NODES",
+                    title = "Technical",
+                    italicAccent = "Constellation"
+                )
+            }
 
-        // Active selected skill inspection banner
-        item {
-            activeSkill?.let { (skill, color) ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("active_skill_detail"),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Slate800),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(color, AccentCyan)))
+            // Orbit Domain Selector Pills
+            item {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    itemsIndexed(categories) { idx, cat ->
+                        val isSelected = idx == selectedCategoryIndex
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(color.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
+                                .clip(RoundedCornerShape(30.dp))
+                                .background(if (isSelected) AccentOrange else SurfaceDark)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) AccentOrange else HairlineDark,
+                                    shape = RoundedCornerShape(30.dp)
+                                )
+                                .clickable {
+                                    selectedCategoryIndex = idx
+                                    activeSkill = cat.skills.firstOrNull()
+                                }
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
                         ) {
-                            Icon(Icons.Default.Info, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(skill.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text(skill.desc, fontSize = 13.sp, color = Slate200)
+                            Text(
+                                text = "0${idx + 1} / ${cat.title.uppercase()}",
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                color = if (isSelected) Color.White else TextInk
+                            )
                         }
                     }
                 }
-            } ?: Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Slate800.copy(alpha = 0.6f))
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "💡 Tap any skill card below to view its specific application and use cases",
-                    fontSize = 12.sp,
-                    color = Slate400
+            }
+
+            // Interactive Radial Constellation Stage
+            item {
+                OrbitalConstellationVisualizer(
+                    orbitNumber = "0${selectedCategoryIndex + 1}",
+                    category = activeCategory,
+                    selectedSkill = activeSkill,
+                    onSelectSkill = { activeSkill = it }
                 )
             }
-        }
 
-        items(PortfolioDataSource.skillCategories) { category ->
-            SkillCategoryCard(
-                category = category,
-                selectedSkill = activeSkill?.first,
-                onSkillSelected = { skill, color ->
-                    activeSkill = skill to color
+            // Active Skill Telemetry Inspection Card
+            item {
+                val inspected = activeSkill ?: activeCategory.skills.first()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(SurfaceDark.copy(alpha = 0.94f))
+                        .border(1.dp, AccentOrange.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
+                        .padding(22.dp)
+                        .testTag("active_skill_detail")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "INSPECTED NODE // ${activeCategory.title.uppercase()}",
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = AccentOrange,
+                            letterSpacing = 1.4.sp
+                        )
+                        Text(
+                            text = "PRODUCTION-GRADE",
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = Color(0xFF2DD4BF)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = inspected.name,
+                        fontSize = 28.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = TextInk
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = inspected.desc,
+                        fontSize = 14.sp,
+                        color = TextMuted,
+                        lineHeight = 20.sp
+                    )
                 }
+            }
+
+            // Full Architectural Capability Ledger (Preserves all category testTags & quick scanning)
+            item {
+                Text(
+                    text = "COMPLETE CAPABILITY LEDGER",
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextMuted,
+                    letterSpacing = 1.5.sp
+                )
+            }
+
+            itemsIndexed(categories) { idx, category ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(SurfaceDark.copy(alpha = 0.88f))
+                        .border(1.dp, HairlineDark, RoundedCornerShape(22.dp))
+                        .padding(18.dp)
+                        .testTag("skill_category_${category.title.lowercase().replace(" ", "_")}")
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "0${idx + 1} // ${category.title}",
+                            fontSize = 18.sp,
+                            fontFamily = FontFamily.Serif,
+                            color = TextInk
+                        )
+                        Text(
+                            text = "${category.skills.size} NODES",
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily.Monospace,
+                            color = AccentOrange
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = HairlineDark, thickness = 1.dp)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        category.skills.forEach { skill ->
+                            val isSelected = activeSkill?.name == skill.name
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .background(if (isSelected) AccentOrange else SurfaceElevatedDark)
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (isSelected) AccentOrange else HairlineDark,
+                                        shape = RoundedCornerShape(20.dp)
+                                    )
+                                    .clickable {
+                                        selectedCategoryIndex = idx
+                                        activeSkill = skill
+                                    }
+                                    .padding(horizontal = 13.dp, vertical = 7.dp)
+                            ) {
+                                Text(
+                                    text = skill.name,
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = if (isSelected) Color.White else TextInk
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(32.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun OrbitalConstellationVisualizer(
+    orbitNumber: String,
+    category: SkillCategory,
+    selectedSkill: SkillItem?,
+    onSelectSkill: (SkillItem) -> Unit
+) {
+    val teal = Color(0xFF2DD4BF)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(330.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(SurfaceDark.copy(alpha = 0.92f))
+            .border(1.dp, HairlineDark, RoundedCornerShape(28.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        // Concentric Dashed Orbit Tracks
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 12f), 0f)
+
+            drawCircle(
+                color = AccentOrange.copy(alpha = 0.3f),
+                radius = 78.dp.toPx(),
+                center = center,
+                style = Stroke(width = 1.5f, pathEffect = dash)
+            )
+            drawCircle(
+                color = teal.copy(alpha = 0.25f),
+                radius = 122.dp.toPx(),
+                center = center,
+                style = Stroke(width = 1.5f, pathEffect = dash)
             )
         }
 
-        item {
-            Spacer(modifier = Modifier.height(24.dp))
+        // Central Domain Nucleus
+        Column(
+            modifier = Modifier
+                .size(108.dp)
+                .clip(CircleShape)
+                .background(CanvasDark)
+                .border(1.5.dp, AccentOrange, CircleShape)
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "ORBIT $orbitNumber",
+                fontSize = 9.sp,
+                fontFamily = FontFamily.Monospace,
+                color = AccentOrange
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = category.title,
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Serif,
+                color = TextInk,
+                textAlign = TextAlign.Center
+            )
         }
-    }
-}
 
-@Composable
-fun StatsOverviewRow() {
-    val stats = listOf(
-        Triple("15+", "Projects", Icons.Default.Code to PrimaryBlue),
-        Triple("2", "Papers", Icons.Default.Book to AccentPurple),
-        Triple("50+", "Datasets", Icons.Default.BarChart to AccentGreen),
-        Triple("10+", "ML Models", Icons.Default.Psychology to AccentCyan)
-    )
+        // Orbiting Skill Nodes
+        val count = category.skills.size
+        category.skills.forEachIndexed { index, skill ->
+            val angle = (index.toFloat() / count.coerceAtLeast(1)) * (2f * PI.toFloat()) - (PI.toFloat() / 2f)
+            val radiusDp = if (index % 2 == 0) 105f else 124f
+            val offsetX = (cos(angle) * radiusDp).dp
+            val offsetY = (sin(angle) * (radiusDp * 0.88f)).dp
+            val isSelected = selectedSkill?.name == skill.name
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        stats.forEach { (count, label, iconPair) ->
-            val (icon, color) = iconPair
-            Card(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = CardBackground),
-                border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, color.copy(alpha = 0.4f))))
-            ) {
-                Column(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(count, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(label, fontSize = 10.sp, color = Slate400)
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun SkillCategoryCard(
-    category: SkillCategory,
-    selectedSkill: SkillItem?,
-    onSkillSelected: (SkillItem, Color) -> Unit
-) {
-    val categoryColor = Color(category.colorHex)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("skill_category_${category.title.lowercase().replace(" ", "_")}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, categoryColor.copy(alpha = 0.4f))))
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(categoryColor)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = category.title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                category.skills.forEach { skill ->
-                    val isSelected = selectedSkill?.name == skill.name
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) categoryColor.copy(alpha = 0.25f) else Slate800)
-                            .border(
-                                width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) categoryColor else CardBorder,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .clickable { onSkillSelected(skill, categoryColor) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = skill.name,
-                            fontSize = 13.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else Slate200
+            Box(
+                modifier = Modifier
+                    .offset {
+                        IntOffset(
+                            x = offsetX.toPx().roundToInt(),
+                            y = offsetY.toPx().roundToInt()
                         )
                     }
-                }
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(if (isSelected) AccentOrange else CanvasDark)
+                    .border(
+                        width = 1.dp,
+                        color = if (isSelected) AccentOrange else teal.copy(alpha = 0.65f),
+                        shape = RoundedCornerShape(20.dp)
+                    )
+                    .clickable { onSelectSkill(skill) }
+                    .padding(horizontal = 11.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = skill.name,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (isSelected) Color.White else TextInk
+                )
             }
         }
     }

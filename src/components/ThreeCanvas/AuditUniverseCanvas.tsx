@@ -75,7 +75,7 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
 
     // Three.js Core Components
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0e0d0b, 0.02);
+    scene.fog = new THREE.FogExp2(0xf4efe6, 0.018);
 
     const camera = new THREE.PerspectiveCamera(
       48,
@@ -91,7 +91,7 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       powerPreference: 'high-performance',
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     container.appendChild(renderer.domElement);
 
     // Multi-Stage Cinematic Camera Curve traversing 0.0 to 1.0 (Page Start to Page End)
@@ -114,18 +114,18 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
     ]);
 
     // Dynamic Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 2.2);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0xff6a2b, 1.4);
+    const dirLight = new THREE.DirectionalLight(0xe0531f, 1.3);
     dirLight.position.set(15, 20, 18);
     scene.add(dirLight);
 
-    const tealLight = new THREE.PointLight(0x2dd4bf, 2.0, 45);
+    const tealLight = new THREE.PointLight(0x0d9488, 2.2, 45);
     tealLight.position.set(-12, -8, 12);
     scene.add(tealLight);
 
-    const warmLight = new THREE.PointLight(0xff8c42, 1.8, 40);
+    const warmLight = new THREE.PointLight(0xf59e0b, 1.8, 40);
     warmLight.position.set(10, -20, 10);
     scene.add(warmLight);
 
@@ -136,12 +136,12 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
     // 1. Rotating Wireframe Icosahedron (The Anomaly Core)
     const icoGeo = new THREE.IcosahedronGeometry(2.4, 1);
     const icoMat = new THREE.MeshStandardMaterial({
-      color: 0xff6a2b,
+      color: 0xe0531f,
       wireframe: true,
-      emissive: 0xff6a2b,
-      emissiveIntensity: 0.35,
+      emissive: 0xe0531f,
+      emissiveIntensity: 0.25,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.55,
     });
     const icoMesh = new THREE.Mesh(icoGeo, icoMat);
     icoMesh.position.set(7.5, 2, -2);
@@ -149,13 +149,13 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
 
     // 2. Concentric Scanner Rings
     const ringGeo1 = new THREE.TorusGeometry(3.6, 0.03, 16, 100);
-    const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.45 });
+    const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x0d9488, transparent: true, opacity: 0.45 });
     const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
     ring1.rotation.x = Math.PI / 2.8;
     icoMesh.add(ring1);
 
     const ringGeo2 = new THREE.TorusGeometry(4.4, 0.02, 16, 100);
-    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xff6a2b, transparent: true, opacity: 0.3 });
+    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xe0531f, transparent: true, opacity: 0.35 });
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
     ring2.rotation.y = Math.PI / 3;
     icoMesh.add(ring2);
@@ -163,25 +163,25 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
     // 3. Second Geometric Node in lower depth (Stage 2/3 landmark)
     const octGeo = new THREE.OctahedronGeometry(2.8, 1);
     const octMat = new THREE.MeshStandardMaterial({
-      color: 0x2dd4bf,
+      color: 0x0d9488,
       wireframe: true,
-      emissive: 0x2dd4bf,
-      emissiveIntensity: 0.3,
+      emissive: 0x0d9488,
+      emissiveIntensity: 0.25,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.5,
     });
     const octMesh = new THREE.Mesh(octGeo, octMat);
     octMesh.position.set(-6.5, -16, 2);
     geometricGroup.add(octMesh);
 
     // Instanced Mesh for Particles
-    const boxGeo = new THREE.BoxGeometry(0.19, 0.19, 0.19);
+    const boxGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
     const boxMat = new THREE.MeshStandardMaterial({
-      roughness: 0.3,
-      metalness: 0.2,
+      roughness: 0.25,
+      metalness: 0.15,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.62,
     });
 
     const instancedMesh = new THREE.InstancedMesh(boxGeo, boxMat, count);
@@ -191,17 +191,17 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
     }
     scene.add(instancedMesh);
 
-    // Adaptive Theme Lighting & Fog (Light mode clarity guarantee)
+    // Adaptive Theme Lighting & Fog (Warm Alabaster vs Midnight Indigo)
     const updateThemeLighting = () => {
-      const isLight = document.documentElement.classList.contains('light');
+      const isDark = document.documentElement.classList.contains('dark');
       if (scene.fog) {
-        scene.fog.color.setHex(isLight ? 0xf8f7f4 : 0x0e0d0b);
+        scene.fog.color.setHex(isDark ? 0x131b2e : 0xf4efe6);
       }
-      boxMat.opacity = isLight ? 0.30 : 0.85;
-      ambientLight.intensity = isLight ? 2.5 : 0.9;
-      dirLight.intensity = isLight ? 0.9 : 1.4;
-      icoMat.opacity = isLight ? 0.35 : 0.75;
-      octMat.opacity = isLight ? 0.30 : 0.65;
+      boxMat.opacity = isDark ? 0.80 : 0.58;
+      ambientLight.intensity = isDark ? 1.3 : 2.4;
+      dirLight.intensity = isDark ? 1.5 : 1.1;
+      icoMat.opacity = isDark ? 0.70 : 0.48;
+      octMat.opacity = isDark ? 0.60 : 0.45;
     };
 
     updateThemeLighting();
@@ -244,12 +244,12 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       driftPhase: new Float32Array(count),
     };
 
-    // Color definitions
-    const errR = 0.95, errG = 0.25, errB = 0.25;
-    const orangeR = 1.0, orangeG = 0.41, orangeB = 0.17;
-    const tealR = 0.17, tealG = 0.83, tealB = 0.75;
-    const whiteR = 0.94, whiteG = 0.92, whiteB = 0.88;
-    const mutedR = 0.45, mutedG = 0.43, mutedB = 0.40;
+    // Warm Botanical & Terracotta Color Palette (Zero Harsh Black Blocks)
+    const errR = 0.88, errG = 0.28, errB = 0.24;     // Warm Crimson Coral
+    const orangeR = 0.88, orangeG = 0.33, orangeB = 0.12; // Terracotta Persimmon
+    const tealR = 0.08, tealG = 0.62, tealB = 0.56;   // Botanical Emerald Teal
+    const whiteR = 0.42, whiteG = 0.52, whiteB = 0.48; // Soft Botanical Sage
+    const mutedR = 0.65, mutedG = 0.62, mutedB = 0.56; // Warm Sand Stone
 
     const cols = isMobile ? 30 : 54;
     const spacingX = 0.58;
@@ -357,14 +357,23 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       mouse.current.active = true;
     };
 
-    const handleMouseLeave = () => {
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        const touch = e.touches[0];
+        mouse.current.x = (touch.clientX / window.innerWidth) * 2 - 1;
+        mouse.current.y = -(touch.clientY / window.innerHeight) * 2 + 1;
+        mouse.current.active = true;
+      }
+    };
+
+    const handlePointerLeave = () => {
       mouse.current.active = false;
     };
 
-    if (!isMobile) {
-      window.addEventListener('mousemove', handleMouseMove, { passive: true });
-      window.addEventListener('mouseleave', handleMouseLeave);
-    }
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mouseleave', handlePointerLeave);
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handlePointerLeave, { passive: true });
 
     const handleResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -396,10 +405,10 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       octMesh.rotation.x = -elapsedTime * 0.25;
       octMesh.rotation.y = elapsedTime * 0.3 + t * 3.0;
 
-      // Parallax mouse tilt on geometric group
-      if (mouse.current.active && !isMobile) {
-        geometricGroup.rotation.y = mouse.current.x * 0.15;
-        geometricGroup.rotation.x = -mouse.current.y * 0.15;
+      // Parallax pointer/touch tilt on geometric group
+      if (mouse.current.active) {
+        geometricGroup.rotation.y = mouse.current.x * 0.16;
+        geometricGroup.rotation.x = -mouse.current.y * 0.16;
       }
 
       // Determine Story Stage
@@ -435,17 +444,17 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       const camP = cameraPath.getPointAt(t);
       const camLook = cameraLookAt.getPointAt(t);
 
-      // Subtle mouse sway on camera
-      if (!isMobile && mouse.current.active) {
-        camP.x += mouse.current.x * 0.8;
-        camP.y += mouse.current.y * 0.6;
+      // Subtle pointer/touch sway on camera
+      if (mouse.current.active) {
+        camP.x += mouse.current.x * 0.7;
+        camP.y += mouse.current.y * 0.5;
       }
 
       camera.position.copy(camP);
       camera.lookAt(camLook);
 
-      // Raycast for desktop mouse repulsion
-      if (mouse.current.active && !isMobile) {
+      // Raycast for desktop mouse & mobile touch repulsion
+      if (mouse.current.active) {
         raycaster.setFromCamera(new THREE.Vector2(mouse.current.x, mouse.current.y), camera);
         raycaster.ray.intersectPlane(mousePlane, mouseWorldPos);
       }
@@ -530,8 +539,8 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
           cB = (row % 2 === 0) ? orangeB : whiteB;
         }
 
-        // Desktop mouse repulsion nudge
-        if (mouse.current.active && !isMobile) {
+        // Interactive pointer/touch repulsion nudge (Desktop & Mobile)
+        if (mouse.current.active) {
           const dx = posX - mouseWorldPos.x;
           const dy = posY - mouseWorldPos.y;
           const distSq = dx * dx + dy * dy;
@@ -578,10 +587,10 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       themeObserver.disconnect();
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleResize);
-      if (!isMobile) {
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseleave', handleMouseLeave);
-      }
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseleave', handlePointerLeave);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handlePointerLeave);
       boxGeo.dispose();
       boxMat.dispose();
       icoGeo.dispose();
@@ -605,45 +614,31 @@ export const AuditUniverseCanvas: React.FC<AuditUniverseCanvasProps> = ({ onProg
       {webglSupported ? (
         <div ref={mountRef} className="w-full h-full" />
       ) : (
-        <div className="w-full h-full bg-[#0e0d0b] opacity-40 flex items-center justify-center">
-          <div className="w-full h-full bg-[radial-gradient(#ff6a2b_1px,transparent_1px)] [background-size:24px_24px] opacity-20" />
+        <div className="w-full h-full bg-[var(--bg-canvas)] opacity-60 flex items-center justify-center">
+          <div className="w-full h-full bg-[radial-gradient(#e0531f_1px,transparent_1px)] [background-size:24px_24px] opacity-25" />
         </div>
       )}
 
-      {/* Floating 3D Narrative Telemetry HUD (Glassmorphism Pill) */}
-      <div className="absolute top-24 right-4 sm:right-8 z-30 pointer-events-auto">
+      {/* Compact Floating 3D Narrative Telemetry Pill (Bottom Left, never overlaps headers) */}
+      <div className="fixed bottom-6 left-6 z-30 pointer-events-auto">
         <aside
           role="region"
           aria-label="3D Journey Stage Status"
-          className="hidden md:flex flex-col gap-1.5 px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0e0d0b]/80 backdrop-blur-xl shadow-2xl transition-all duration-300 max-w-xs"
-          style={{
-            boxShadow: '0 20px 40px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)',
-          }}
+          className="hidden md:flex items-center gap-3 px-4 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--card-bg)]/90 backdrop-blur-xl shadow-xl transition-all duration-300"
         >
-          <div className="flex items-center justify-between gap-3 text-[11px] font-mono tracking-wider">
-            <span className="text-[#ff6a2b] font-bold flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#ff6a2b] animate-ping" />
-              STAGE {currentStage}
-            </span>
-            <span className="text-[var(--text-muted)] font-semibold">
-              {stageProgressPercent}% SCROLLED
-            </span>
-          </div>
-
-          <p className="text-[12px] font-mono font-medium text-[var(--text-primary)] leading-tight">
-            {stageTitle}
-          </p>
-
-          <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden mt-1">
+          <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
+          <span className="font-mono text-[11px] font-bold text-[var(--accent)] tracking-wider">
+            STAGE {currentStage}
+          </span>
+          <span className="text-[var(--border-hairline)]">|</span>
+          <span className="font-mono text-[11px] text-[var(--text-primary)] font-medium tracking-wide">
+            {stageTitle.split('//')[1]?.trim() || stageTitle}
+          </span>
+          <div className="w-14 bg-[var(--border-hairline)] h-1 rounded-full overflow-hidden ml-1">
             <div
-              className="h-full bg-gradient-to-r from-[#ff6a2b] via-[#2dd4bf] to-[#ff6a2b] transition-all duration-150"
-              style={{ width: `${Math.max(5, stageProgressPercent)}%` }}
+              className="h-full bg-gradient-to-r from-[#e0531f] to-[#0d9488] transition-all duration-150"
+              style={{ width: `${Math.max(8, stageProgressPercent)}%` }}
             />
-          </div>
-
-          <div className="flex justify-between items-center text-[10px] font-mono text-[var(--text-muted)] mt-0.5">
-            <span>Spatial Depth Engine</span>
-            <span className="text-[#2dd4bf] font-semibold">WebGL 60FPS</span>
           </div>
         </aside>
       </div>

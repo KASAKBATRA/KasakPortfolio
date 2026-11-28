@@ -66,7 +66,7 @@ const Navigation: React.FC = () => {
           aria-label="Main Navigation"
           className={`w-full max-w-7xl mx-auto flex items-center justify-between transition-all duration-300 ${
             isScrolled
-              ? 'bg-white/95 dark:bg-[#141310]/95 backdrop-blur-md px-5 py-2.5 rounded-full hairline-all shadow-xl max-w-5xl'
+              ? 'bg-[var(--card-bg)]/95 backdrop-blur-md px-5 py-2.5 rounded-full hairline-all shadow-xl max-w-5xl'
               : ''
           }`}
         >

@@ -46,7 +46,7 @@ const Contact: React.FC = () => {
         </div>
 
         {/* Big Interactive Mailto Card */}
-        <div className="bento-card bg-white dark:bg-[#141310] rounded-3xl p-6 sm:p-12 mb-16 hairline-all group relative overflow-hidden shadow-xl">
+        <div className="bento-card bg-[var(--card-bg)]/90 backdrop-blur-md rounded-3xl p-6 sm:p-12 mb-16 hairline-all group relative overflow-hidden shadow-xl">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             
             <div>
@@ -100,7 +100,7 @@ const Contact: React.FC = () => {
             href="https://www.linkedin.com/in/kasak-batra/"
             target="_blank"
             rel="noopener noreferrer"
-            className="bento-card bg-white dark:bg-[#141310] rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
+            className="bento-card bg-[var(--card-bg)]/90 backdrop-blur-md rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
           >
             <div className="flex items-center gap-3">
               <Linkedin size={20} className="text-[#ff6a2b]" />
@@ -121,7 +121,7 @@ const Contact: React.FC = () => {
             href="https://github.com/KASAKBATRA"
             target="_blank"
             rel="noopener noreferrer"
-            className="bento-card bg-white dark:bg-[#141310] rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
+            className="bento-card bg-[var(--card-bg)]/90 backdrop-blur-md rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
           >
             <div className="flex items-center gap-3">
               <Github size={20} className="text-[#ff6a2b]" />
@@ -143,7 +143,7 @@ const Contact: React.FC = () => {
             download="Kasak_Resume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="bento-card bg-white dark:bg-[#141310] rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
+            className="bento-card bg-[var(--card-bg)]/90 backdrop-blur-md rounded-2xl p-6 flex items-center justify-between group shadow-sm hover:shadow-xl transition-all"
           >
             <div className="flex items-center gap-3">
               <ExternalLink size={20} className="text-[#ff6a2b]" />

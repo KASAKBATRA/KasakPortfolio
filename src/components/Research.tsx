@@ -82,7 +82,7 @@ const Research: React.FC = () => {
         </div>
 
         {/* Featured Book Bento Card with 3D Interactive Scroll-Driven Page Flip */}
-        <div className="mb-14 bento-card bg-white dark:bg-[#141310] rounded-3xl p-6 sm:p-10 hairline-all relative overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:border-[#ff6a2b]/40">
+        <div className="mb-14 bento-card bg-[var(--card-bg)]/90 backdrop-blur-xl rounded-3xl p-6 sm:p-10 hairline-all relative overflow-hidden group transition-all duration-300 hover:shadow-2xl hover:border-[#e0531f]/40">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
             {/* Book Meta & Copy (7 cols) */}
@@ -163,7 +163,7 @@ const Research: React.FC = () => {
             {publications.map((pub) => (
               <div
                 key={pub.id}
-                className="py-6 sm:py-8 flex flex-col md:flex-row md:items-start justify-between gap-6 group transition-all duration-300 hover:bg-slate-100 dark:hover:bg-[#1e1c18] px-4 -mx-4 rounded-2xl"
+                className="py-6 sm:py-8 flex flex-col md:flex-row md:items-start justify-between gap-6 group transition-all duration-300 hover:bg-[var(--bg-surface-elevated)]/70 px-4 -mx-4 rounded-2xl"
               >
                 <div className="space-y-2 md:max-w-3xl">
                   <div className="flex flex-wrap items-center gap-2">

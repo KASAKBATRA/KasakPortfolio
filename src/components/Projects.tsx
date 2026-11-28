@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUpRight, Github, ExternalLink, ShieldAlert, Sparkles, Image as ImageIcon, MapPin, Layers, X, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
+import { ArrowUpRight, Github, ExternalLink, ShieldAlert, Layers, X, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 
 interface Project {
   number: string;
@@ -15,7 +15,6 @@ interface Project {
   isConfidential?: boolean;
   featureNote?: string;
   image: string;
-  previewGraphic: 'geospatial' | 'campushire' | 'knime' | 'emotions';
 }
 
 const projects: Project[] = [
@@ -30,7 +29,6 @@ const projects: Project[] = [
     githubLabel: 'GitHub: MapMyWork',
     featureNote: 'Interactive GIS workforce clusters & geo-telemetry',
     image: '/projects/mapmywork.svg',
-    previewGraphic: 'geospatial'
   },
   {
     number: '02',
@@ -43,7 +41,6 @@ const projects: Project[] = [
     githubLabel: 'GitHub: CampusHire',
     featureNote: 'Automated student candidate verification & audit logging',
     image: '/campushire-hero.png',
-    previewGraphic: 'campushire'
   },
   {
     number: '03',
@@ -53,9 +50,8 @@ const projects: Project[] = [
     description: 'Work at the Office of the Comptroller & Auditor General of India (CAG). Automated KNIME workflows for data validation, anomaly detection, duplicate identification, and record reconciliation. Built REST APIs moving NREGA and GeM data between databases and AWS S3.',
     techStack: ['KNIME', 'SQL', 'REST APIs', 'AWS S3', 'Data Validation'],
     isConfidential: true,
-    featureNote: 'Zero-trust government audit pipeline & anomaly detection',
+    featureNote: 'Illustrative workflow · Zero-trust government audit pipeline',
     image: '/projects/audit-analytics.svg',
-    previewGraphic: 'knime'
   },
   {
     number: '04',
@@ -70,15 +66,12 @@ const projects: Project[] = [
     linkedinUrl: 'https://www.linkedin.com/posts/kasak-batra_emotionsmemoria-webapplaunch-kasakcreates-activity-7347712837563097090-TrWi',
     featureNote: 'Live web app with multi-dimensional sentiment radar',
     image: '/projects/emotionsmemoria.svg',
-    previewGraphic: 'emotions'
   }
 ];
 
 const Projects: React.FC = () => {
-  const [activeProject, setActiveProject] = useState<string>('mapmywork');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Lightbox keyboard navigation (Esc, ArrowLeft, ArrowRight)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (lightboxIndex === null) return;
@@ -92,11 +85,7 @@ const Projects: React.FC = () => {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    if (lightboxIndex !== null) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = lightboxIndex !== null ? 'hidden' : '';
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
@@ -108,171 +97,173 @@ const Projects: React.FC = () => {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-24 sm:py-32 hairline-t perspective-container"
+      className="py-32 sm:py-48 relative perspective-container"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16 hairline-b pb-8">
-          <div>
-            <div className="mono-label text-[var(--accent-small)] mb-3 flex items-center gap-2 font-semibold">
-              <span>02 / PROJECTS</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff6a2b]" />
+        {/* Expansive Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-28 pb-10 border-b border-[var(--border-hairline)]">
+          <div className="lg:col-span-8">
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-[#ff6a2b] mb-4 flex items-center gap-3">
+              <span>02 / SELECTED SYSTEMS</span>
+              <span className="h-[1px] w-12 bg-[#ff6a2b]" />
+              <span className="text-[var(--text-muted)]">STAGE 02 // ANOMALY EXTRACTION</span>
             </div>
             <h2
               id="projects-heading"
-              className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[var(--text-primary)] tracking-tight"
+              className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light text-[var(--text-primary)] tracking-tight leading-[0.95]"
             >
-              Selected Systems &amp; <span className="italic text-[#ff6a2b]">Engineering</span>.
+              Spatial Exhibitions &amp; <br />
+              <span className="italic font-normal text-[#ff6a2b]">Applied Engineering</span>.
             </h2>
           </div>
-          <p className="font-mono text-xs text-[var(--text-muted)] max-w-xs font-medium">
-            Geospatial intelligence, sovereign audit pipelines, SQL data engines, and applied machine learning.
+
+          <p className="lg:col-span-4 font-mono text-xs text-[var(--text-secondary)] leading-relaxed">
+            Anomalies glow orange and pull out of the validation lattice as floating 3D panels. Scroll past each architectural system in depth.
           </p>
         </div>
 
-        {/* Stacked "Deck of Cards" Container */}
-        <div className="space-y-12">
+        {/* Asymmetric Floating 3D Gallery (Generous vertical space, alternating sides) */}
+        <div className="space-y-32 sm:space-y-44">
           {projects.map((project, index) => {
-            const hasImage = Boolean(project.image);
+            const isEven = index % 2 === 0;
 
             return (
-              <div
+              <article
                 key={project.id}
-                className="bento-card rounded-3xl p-6 sm:p-10 hairline-all group relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-[#ff6a2b]/40 md:sticky"
-                style={{
-                  top: `calc(100px + ${index * 24}px)`,
-                  zIndex: index + 10,
-                }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center group"
               >
-                {/* 12-Column Layout per Card */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  
-                  {/* Left Column: Index, Title, Copy & CTAs (6 cols) */}
-                  <div className="lg:col-span-6 space-y-6">
-                    
-                    <div className="flex items-center gap-3">
-                      <span className="font-serif text-4xl sm:text-5xl font-light text-[#ff6a2b]">
-                        {project.number}
+                {/* 3D Tilted Browser Frame Panel */}
+                <div
+                  className={`lg:col-span-7 relative perspective-container ${
+                    isEven ? 'lg:order-1' : 'lg:order-2'
+                  }`}
+                >
+                  {/* Floating Index Watermark Behind Frame */}
+                  <div
+                    className={`hidden sm:block absolute -top-16 ${
+                      isEven ? '-left-8' : '-right-8'
+                    } font-serif text-[9rem] leading-none font-light text-[#ff6a2b]/10 select-none pointer-events-none z-0`}
+                  >
+                    {project.number}
+                  </div>
+
+                  {/* 3D Tilted Mockup Frame */}
+                  <div
+                    onClick={() => setLightboxIndex(index)}
+                    className="relative z-10 rounded-3xl bg-white dark:bg-[#141310] border border-[var(--border-hairline)] group-hover:border-[#ff6a2b]/60 overflow-hidden shadow-[0_30px_70px_-15px_rgba(0,0,0,0.5)] cursor-pointer transition-all duration-700 ease-out"
+                    style={{
+                      transformStyle: 'preserve-3d',
+                      transform: isEven
+                        ? 'perspective(1400px) rotateY(7deg) rotateX(2deg)'
+                        : 'perspective(1400px) rotateY(-7deg) rotateX(2deg)',
+                    }}
+                  >
+                    {/* Minimal Browser Chrome Bar */}
+                    <div className="px-5 py-3.5 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#ff6a2b]" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#2dd4bf]/80" />
+                      </div>
+                      <span className="font-mono text-[11px] text-[var(--text-muted)] tracking-wider">
+                        {project.isConfidential ? 'illustrative-workflow // cag-audit' : `${project.id}.system`}
                       </span>
-                      <div className="h-[1px] w-8 bg-[var(--border-hairline)]" />
-                      <span className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)] font-semibold">
-                        {project.tagline}
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#ff6a2b] flex items-center gap-1">
+                        <Eye size={11} />
+                        <span>Inspect</span>
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] group-hover:text-[#ff6a2b] transition-colors leading-tight">
+                    {/* Visual Viewport */}
+                    <div className="relative aspect-[16/10] bg-[#0e0d0b] overflow-hidden">
+                      <img
+                        src={project.image}
+                        alt={`${project.title} visual preview`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Editorial Narrative Panel (85%+ Opaque Backdrop for High Contrast over 3D Canvas) */}
+                <div
+                  className={`lg:col-span-5 ${
+                    isEven ? 'lg:order-2' : 'lg:order-1'
+                  }`}
+                >
+                  <div className="p-8 sm:p-10 rounded-3xl bg-white/95 dark:bg-[#141310]/90 backdrop-blur-xl border border-[var(--border-hairline)] shadow-2xl space-y-6">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs uppercase tracking-[0.22em] text-[#ff6a2b] font-semibold">
+                        {project.number} // {project.tagline}
+                      </span>
+                    </div>
+
+                    <h3 className="font-serif text-3xl sm:text-5xl font-light text-[var(--text-primary)] tracking-tight leading-tight">
                       {project.title}
                     </h3>
 
-                    <p className="text-sm sm:text-base text-[var(--text-secondary)] font-normal leading-relaxed">
+                    <p className="text-base text-[var(--text-secondary)] leading-relaxed font-normal">
                       {project.description}
                     </p>
 
-                    {/* Tech Badges */}
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    {/* Architectural Highlight Pill */}
+                    {project.featureNote && (
+                      <div className="py-2.5 px-4 rounded-xl bg-[var(--bg-surface-elevated)] border border-[var(--border-hairline)] font-mono text-xs text-[var(--text-primary)] flex items-center gap-2.5">
+                        <Layers size={14} className="text-[#ff6a2b] flex-shrink-0" />
+                        <span>{project.featureNote}</span>
+                      </div>
+                    )}
+
+                    {/* Technology Stack */}
+                    <div className="flex flex-wrap gap-2 pt-2">
                       {project.techStack.map((tech) => (
                         <span
                           key={tech}
-                          className="px-3 py-1 rounded-full text-xs font-mono bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] font-medium"
+                          className="px-3 py-1 rounded-full text-xs font-mono text-[var(--text-secondary)] border border-[var(--border-hairline)]"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
 
-                    {/* Action Links */}
-                    <div className="flex flex-wrap items-center gap-4 pt-3 font-mono text-xs">
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full hairline-all bg-[var(--bg-surface-elevated)] hover:border-[#ff6a2b] text-[var(--text-primary)] font-semibold transition-all hover:-translate-y-0.5"
-                        >
-                          <Github size={14} className="text-[#ff6a2b]" />
-                          <span>Code Repository</span>
-                          <ArrowUpRight size={12} />
-                        </a>
-                      )}
-
+                    {/* Links & Confidential Status */}
+                    <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--border-hairline)] font-mono text-xs">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ff6a2b] hover:bg-[#ff7e45] text-white font-semibold transition-all shadow-md shadow-[#ff6a2b]/25 hover:-translate-y-0.5"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ff6a2b] hover:bg-[#ff7e45] text-white font-semibold transition-all shadow-md shadow-[#ff6a2b]/25"
                         >
-                          <span>Live Web App</span>
-                          <ExternalLink size={12} />
+                          <span>Launch Live App</span>
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[#ff6a2b] text-[var(--text-primary)] font-semibold transition-all"
+                        >
+                          <Github size={14} className="text-[#ff6a2b]" />
+                          <span>Source Code</span>
+                          <ArrowUpRight size={13} />
                         </a>
                       )}
 
                       {project.isConfidential && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold text-[11px]">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold text-[11px]">
                           <ShieldAlert size={13} />
-                          Confidential Audit Framework · CAG
+                          <span>Confidential CAG Pipeline · Illustrative Workflow</span>
                         </span>
                       )}
-
-                      {/* Lightbox Trigger if Image exists */}
-                      {hasImage && (
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(index)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[var(--text-muted)] hover:text-[#ff6a2b] transition-colors"
-                        >
-                          <Eye size={13} />
-                          <span>Inspect Mockup</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Architectural Feature Badge */}
-                    <div className="p-3 rounded-xl hairline-all bg-[var(--bg-surface-elevated)] font-mono text-[11px] text-[var(--text-primary)] flex items-center gap-2">
-                      <Layers size={13} className="text-[#ff6a2b] flex-shrink-0" />
-                      <span>{project.featureNote}</span>
-                    </div>
-
-                  </div>
-
-                  {/* Right Column: Browser Window Mockup Frame with 3D Tilt (6 cols) */}
-                  <div className="lg:col-span-6 relative perspective-container">
-                    <div
-                      className="rounded-2xl hairline-all bg-[var(--bg-surface-elevated)] overflow-hidden shadow-2xl transition-transform duration-500 group-hover:rotate-x-1 group-hover:-rotate-y-2 group-hover:scale-[1.01]"
-                      style={{
-                        transformStyle: 'preserve-3d',
-                      }}
-                    >
-                      {/* Browser Window Header Chrome */}
-                      <div className="px-4 py-3 bg-[var(--bg-surface)] hairline-b flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                          <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                        </div>
-                        <span className="font-mono text-[11px] text-[var(--text-muted)] truncate max-w-[200px]">
-                          {project.title.toLowerCase().replace(/\s+/g, '')}.app
-                        </span>
-                        <div className="w-10" />
-                      </div>
-
-                      {/* Mockup Preview Area with dedicated project images */}
-                      <div className="relative aspect-[16/10] bg-[var(--bg-canvas)] flex items-center justify-center overflow-hidden">
-                        <img
-                          src={project.image}
-                          alt={`${project.title} UI Mockup`}
-                          className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-500"
-                          onClick={() => setLightboxIndex(index)}
-                        />
-                      </div>
-
                     </div>
                   </div>
-
                 </div>
-
-              </div>
+              </article>
             );
           })}
         </div>
@@ -287,10 +278,10 @@ const Projects: React.FC = () => {
             onClick={() => setLightboxIndex(null)}
           >
             <div
-              className="relative max-w-5xl w-full bg-[var(--card-bg)] hairline-all rounded-3xl overflow-hidden shadow-2xl p-4 sm:p-8"
+              className="relative max-w-5xl w-full bg-white dark:bg-[#141310] border border-[var(--border-hairline)] rounded-3xl overflow-hidden shadow-2xl p-4 sm:p-8"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-4 hairline-b mb-6">
+              <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] mb-6">
                 <div>
                   <span className="font-mono text-xs text-[#ff6a2b] uppercase font-semibold">
                     {projects[lightboxIndex].number} / {projects[lightboxIndex].tagline}
@@ -304,7 +295,7 @@ const Projects: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLightboxIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : projects.length - 1))}
-                    className="w-10 h-10 rounded-full hairline-all bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
+                    className="w-10 h-10 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
                     aria-label="Previous Project"
                   >
                     <ChevronLeft size={20} />
@@ -312,7 +303,7 @@ const Projects: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLightboxIndex((prev) => (prev !== null && prev < projects.length - 1 ? prev + 1 : 0))}
-                    className="w-10 h-10 rounded-full hairline-all bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
+                    className="w-10 h-10 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
                     aria-label="Next Project"
                   >
                     <ChevronRight size={20} />
@@ -320,7 +311,7 @@ const Projects: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(null)}
-                    className="w-10 h-10 rounded-full hairline-all bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
+                    className="w-10 h-10 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] flex items-center justify-center text-[var(--text-primary)] hover:text-[#ff6a2b]"
                     aria-label="Close Lightbox"
                   >
                     <X size={20} />
@@ -328,18 +319,12 @@ const Projects: React.FC = () => {
                 </div>
               </div>
 
-              <div className="max-h-[70vh] overflow-auto flex items-center justify-center rounded-2xl bg-[var(--bg-canvas)] p-4">
-                {projects[lightboxIndex].image ? (
-                  <img
-                    src={projects[lightboxIndex].image}
-                    alt={projects[lightboxIndex].title}
-                    className="max-h-[65vh] w-auto object-contain rounded-lg"
-                  />
-                ) : (
-                  <div className="py-20 text-center font-mono text-xs text-[var(--text-muted)]">
-                    No image preview available for this entry.
-                  </div>
-                )}
+              <div className="max-h-[70vh] overflow-auto flex items-center justify-center rounded-2xl bg-[#0e0d0b] p-4">
+                <img
+                  src={projects[lightboxIndex].image}
+                  alt={projects[lightboxIndex].title}
+                  className="max-h-[65vh] w-auto object-contain rounded-lg"
+                />
               </div>
             </div>
           </div>

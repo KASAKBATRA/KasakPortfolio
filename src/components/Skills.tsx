@@ -1,203 +1,307 @@
 import React, { useState } from 'react';
-import { Terminal, Database, Cpu, Layers, Cloud, Wrench } from 'lucide-react';
+import { Terminal, Database, Cpu, Layers, Cloud, Wrench, Sparkles } from 'lucide-react';
 
 interface SkillCategory {
   id: string;
+  number: string;
   name: string;
   label: string;
   icon: React.ReactNode;
-  colSpan: string;
-  skills: { name: string; isCore?: boolean }[];
+  accentColor: string;
+  skills: { name: string; isCore?: boolean; roleNote: string }[];
   context: string;
 }
 
 const skillCategories: SkillCategory[] = [
   {
     id: 'programming',
+    number: '01',
     name: 'Programming',
     label: 'CORE SYNTAX & RUNTIMES',
-    icon: <Terminal size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-6',
-    context: 'Foundation across algorithmic computing, backend query pipelines, and scripting.',
+    icon: <Terminal size={16} />,
+    accentColor: '#ff6a2b',
+    context: 'Algorithmic computing, structured database querying, and automation scripting across public audit and ML systems.',
     skills: [
-      { name: 'Python', isCore: true },
-      { name: 'SQL', isCore: true },
-      { name: 'R', isCore: true },
-      { name: 'Java' },
-      { name: 'C' },
-      { name: 'JavaScript' },
-      { name: 'HTML' },
-      { name: 'CSS' }
+      { name: 'Python', isCore: true, roleNote: 'Primary language for ML, GeoPandas & CAG audit scripts' },
+      { name: 'SQL', isCore: true, roleNote: 'Welfare registry reconciliation & multi-table audit joins' },
+      { name: 'R', isCore: true, roleNote: 'NPTEL Top 2% · Statistical mining & regression analysis' },
+      { name: 'Java', roleNote: 'Object-oriented systems & university pedagogy' },
+      { name: 'C', roleNote: 'Memory management & core algorithmic foundations' },
+      { name: 'JavaScript', roleNote: 'Interactive browser dashboards & web visualizations' },
+      { name: 'HTML', roleNote: 'Semantic accessible document architecture' },
+      { name: 'CSS', roleNote: 'Responsive layouts & spatial UI styling' }
     ]
   },
   {
     id: 'data-analytics',
+    number: '02',
     name: 'Data Analytics',
     label: 'AUDIT & ETL TELEMETRY',
-    icon: <Database size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-6',
-    context: 'Applied at CAG for remote audit analytics, anomaly detection, and record validation.',
+    icon: <Database size={16} />,
+    accentColor: '#2dd4bf',
+    context: 'Applied daily at the Office of the Comptroller & Auditor General of India for remote audit, anomaly isolation, and record validation.',
     skills: [
-      { name: 'SQL', isCore: true },
-      { name: 'KNIME', isCore: true },
-      { name: 'Power BI', isCore: true },
-      { name: 'Data Cleaning', isCore: true },
-      { name: 'ETL' },
-      { name: 'Data Validation', isCore: true },
-      { name: 'Data Visualization' }
+      { name: 'SQL', isCore: true, roleNote: 'Large-scale government dataset validation' },
+      { name: 'KNIME', isCore: true, roleNote: 'Automated audit workflows & duplicate record collapsing' },
+      { name: 'Power BI', isCore: true, roleNote: 'Executive analytical reporting & variance dashboards' },
+      { name: 'Data Cleaning', isCore: true, roleNote: 'Transforming chaotic telemetry into structured tables' },
+      { name: 'ETL', roleNote: 'End-to-end extraction & pipeline orchestration' },
+      { name: 'Data Validation', isCore: true, roleNote: 'Zero-trust schema & rule verification' },
+      { name: 'Data Visualization', roleNote: 'Communicating statistical findings with clarity' }
     ]
   },
   {
     id: 'machine-learning',
+    number: '03',
     name: 'Machine Learning',
-    label: 'PREDICTIVE & STATISTICAL SYSTEMS',
-    icon: <Cpu size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-7',
-    context: 'From theoretical statistical mechanics to applied NLP, computer vision, and neural embeddings.',
+    label: 'PREDICTIVE & VISION SYSTEMS',
+    icon: <Cpu size={16} />,
+    accentColor: '#ff6a2b',
+    context: 'From foundational statistical learning to published research in computer vision, NLP, and multimodal VLM evaluation.',
     skills: [
-      { name: 'Regression', isCore: true },
-      { name: 'Classification', isCore: true },
-      { name: 'Clustering' },
-      { name: 'NLP', isCore: true },
-      { name: 'Feature Engineering' },
-      { name: 'OpenCV', isCore: true }
+      { name: 'Regression', isCore: true, roleNote: 'Continuous trend & fiscal variance modeling' },
+      { name: 'Classification', isCore: true, roleNote: 'Risk categorization & supervised decision boundaries' },
+      { name: 'Clustering', roleNote: 'Unsupervised anomaly grouping & geospatial segmentation' },
+      { name: 'NLP', isCore: true, roleNote: 'Text mining & LLM prompt evaluation' },
+      { name: 'Feature Engineering', roleNote: 'Dimensionality reduction & signal extraction' },
+      { name: 'OpenCV', isCore: true, roleNote: 'Published NCBISF-24 conference paper on image recognition' }
     ]
   },
   {
     id: 'libraries',
+    number: '04',
     name: 'Libraries',
-    label: 'COMPUTATIONAL STACK',
-    icon: <Layers size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-5',
-    context: 'Vectorized computing, structured dataframe manipulation, and scientific visualization.',
+    label: 'SCIENTIFIC COMPUTING STACK',
+    icon: <Layers size={16} />,
+    accentColor: '#2dd4bf',
+    context: 'Vectorized numerical computation, high-throughput dataframe transformation, and predictive modeling.',
     skills: [
-      { name: 'NumPy', isCore: true },
-      { name: 'Pandas', isCore: true },
-      { name: 'Scikit-learn', isCore: true },
-      { name: 'Matplotlib' }
+      { name: 'NumPy', isCore: true, roleNote: 'High-dimensional matrix & tensor operations' },
+      { name: 'Pandas', isCore: true, roleNote: 'In-memory relational data wrangling' },
+      { name: 'Scikit-learn', isCore: true, roleNote: 'Classical ML pipelines & cross-validation' },
+      { name: 'Matplotlib', roleNote: 'Publication-grade scientific plotting' }
     ]
   },
   {
     id: 'cloud-databases',
+    number: '05',
     name: 'Cloud & Databases',
-    label: 'INFRASTRUCTURE & PERSISTENCE',
-    icon: <Cloud size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-5',
-    context: 'Sovereign cloud integration, relational audit schemas, and serverless databases.',
+    label: 'INFRASTRUCTURE & STORAGE',
+    icon: <Cloud size={16} />,
+    accentColor: '#ff6a2b',
+    context: 'REST APIs automating data movement between NREGA/GeM government databases and cloud object storage.',
     skills: [
-      { name: 'AWS S3', isCore: true },
-      { name: 'MySQL', isCore: true },
-      { name: 'Neon Database' }
+      { name: 'AWS S3', isCore: true, roleNote: 'Automated bucket pipelines for NREGA & GeM audit archives' },
+      { name: 'MySQL', isCore: true, roleNote: 'Relational schema design & transactional integrity' },
+      { name: 'Neon Database', roleNote: 'Serverless PostgreSQL cloud deployments' }
     ]
   },
   {
     id: 'developer-tools',
+    number: '06',
     name: 'Developer Tools',
-    label: 'WORKFLOW & AI PAIR PROGRAMMING',
-    icon: <Wrench size={17} className="text-[#ff6a2b]" />,
-    colSpan: 'md:col-span-7',
-    context: 'Modern version control, AI-assisted development environments, and prompt engineering.',
+    label: 'WORKFLOW & AI ACCELERATION',
+    icon: <Wrench size={16} />,
+    accentColor: '#2dd4bf',
+    context: 'Modern version control, AI-assisted engineering environments, and rapid prototyping workflows.',
     skills: [
-      { name: 'Git', isCore: true },
-      { name: 'GitHub' },
-      { name: 'VS Code' },
-      { name: 'Cursor', isCore: true },
-      { name: 'GitHub Copilot' },
-      { name: 'Claude', isCore: true }
+      { name: 'Git', isCore: true, roleNote: 'Distributed version control & branch hygiene' },
+      { name: 'GitHub', roleNote: 'Open-source repositories & CI deployments' },
+      { name: 'VS Code', roleNote: 'Primary polyglot development environment' },
+      { name: 'Cursor', isCore: true, roleNote: 'AI-native codebase architecture & refactoring' },
+      { name: 'GitHub Copilot', roleNote: 'Accelerated boilerplate & test synthesis' },
+      { name: 'Claude', isCore: true, roleNote: 'Deep analytical reasoning & documentation' }
     ]
   }
 ];
 
 const Skills: React.FC = () => {
-  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [activeCategoryId, setActiveCategoryId] = useState<string>('data-analytics');
+  const [hoveredSkill, setHoveredSkill] = useState<{ name: string; roleNote: string } | null>(null);
+
+  const activeCategory = skillCategories.find((c) => c.id === activeCategoryId) || skillCategories[0];
 
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="py-24 sm:py-32 hairline-t perspective-container"
+      className="py-32 sm:py-48 border-t border-[var(--border-hairline)] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16 hairline-b pb-8">
-          <div>
-            <div className="mono-label text-[var(--accent-small)] mb-3 flex items-center gap-2 font-semibold">
-              <span>04 / SKILLS</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff6a2b]" />
+        {/* Spacious Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-20 pb-10 border-b border-[var(--border-hairline)]">
+          <div className="lg:col-span-8">
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-[#ff6a2b] mb-4 flex items-center gap-3">
+              <span>04 / TECHNICAL CONSTELLATION</span>
+              <span className="h-[1px] w-12 bg-[#ff6a2b]" />
+              <span className="text-[var(--text-muted)]">STAGE 03 // ORBITING NODES</span>
             </div>
             <h2
               id="skills-heading"
-              className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[var(--text-primary)] tracking-tight"
+              className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light text-[var(--text-primary)] tracking-tight leading-[0.95]"
             >
-              Technical Palette &amp; <span className="italic text-[#ff6a2b]">Tooling</span>.
+              Interactive Skill <br />
+              <span className="italic font-normal text-[#ff6a2b]">Constellation</span>.
             </h2>
           </div>
-          <p className="font-mono text-xs text-[var(--text-muted)] max-w-xs font-medium">
-            Grouped competency domains. Click any chip to inspect cross-stack application.
+
+          <p className="lg:col-span-4 font-mono text-xs text-[var(--text-secondary)] leading-relaxed">
+            The lattice reorganizes into a luminous constellation. Select a domain orbit below or hover any node to inspect its real-world application.
           </p>
         </div>
 
-        {/* Bento Grid with Varied Proportions and 3D hover lift */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {skillCategories.map((cat) => (
-            <div
-              key={cat.id}
-              className={`${cat.colSpan} bento-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between group relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#ff6a2b]/40`}
+        {/* Category Orbit Selector Pills */}
+        <div className="flex flex-wrap items-center gap-3 mb-16" role="tablist" aria-label="Skill Categories">
+          {skillCategories.map((cat) => {
+            const isActive = cat.id === activeCategoryId;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveCategoryId(cat.id);
+                  setHoveredSkill(null);
+                }}
+                className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-mono text-xs uppercase tracking-widest transition-all duration-300 ${
+                  isActive
+                    ? 'bg-[#ff6a2b] text-white font-semibold shadow-lg shadow-[#ff6a2b]/30 scale-105'
+                    : 'bg-white/85 dark:bg-[#141310]/85 text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[#ff6a2b]/50'
+                }`}
+              >
+                <span>{cat.number}</span>
+                <span>/</span>
+                <span>{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Constellation Stage + Full Architectural Index */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left: Interactive Radial Orbital Visualizer (7 cols) */}
+          <div className="lg:col-span-7 relative flex items-center justify-center min-h-[440px] sm:min-h-[520px] rounded-3xl bg-white/90 dark:bg-[#141310]/85 backdrop-blur-xl border border-[var(--border-hairline)] p-6 sm:p-12 shadow-2xl overflow-hidden">
+            
+            {/* Concentric Orbit Rings SVG */}
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none opacity-30"
+              viewBox="0 0 500 500"
+              fill="none"
+              aria-hidden="true"
             >
-              <div>
-                {/* Header with Mono Category Label */}
-                <div className="flex items-center justify-between pb-4 hairline-b mb-4">
-                  <div className="flex items-center gap-2.5">
-                    {cat.icon}
-                    <h3 className="font-serif text-xl sm:text-2xl text-[var(--text-primary)]">
-                      {cat.name}
-                    </h3>
-                  </div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-semibold">
-                    {cat.label}
-                  </span>
-                </div>
+              <circle cx="250" cy="250" r="95" stroke="currentColor" strokeDasharray="4 6" className="text-[#ff6a2b]" />
+              <circle cx="250" cy="250" r="165" stroke="currentColor" strokeDasharray="2 8" className="text-[#2dd4bf]" />
+              <circle cx="250" cy="250" r="220" stroke="currentColor" strokeOpacity="0.3" className="text-[var(--text-muted)]" />
+              <line x1="250" y1="20" x2="250" y2="480" stroke="currentColor" strokeOpacity="0.12" />
+              <line x1="20" y1="250" x2="480" y2="250" stroke="currentColor" strokeOpacity="0.12" />
+            </svg>
 
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-5">
-                  {cat.context}
-                </p>
-
-                {/* Grouped Chips with high contrast */}
-                <div className="flex flex-wrap gap-2">
-                  {cat.skills.map((s) => {
-                    const isSelected = selectedSkill === s.name;
-
-                    return (
-                      <button
-                        key={s.name}
-                        type="button"
-                        onClick={() => setSelectedSkill(prev => (prev === s.name ? null : s.name))}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#ff6a2b] ${
-                          isSelected
-                            ? 'bg-[#ff6a2b] text-white shadow-md shadow-[#ff6a2b]/30'
-                            : s.isCore
-                            ? 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[#ff6a2b]/60'
-                            : 'bg-[var(--card-bg)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[#ff6a2b]/40'
-                        }`}
-                      >
-                        <span>{s.name}</span>
-                        {s.isCore && (
-                          <span className="ml-1.5 text-[#ff6a2b] font-bold">·</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+            {/* Central Core Nucleus */}
+            <div className="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[var(--bg-canvas)] border-2 border-[#ff6a2b] shadow-[0_0_50px_rgba(255,106,43,0.25)] flex flex-col items-center justify-center text-center p-4">
+              <div className="text-[#ff6a2b] mb-1">{activeCategory.icon}</div>
+              <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                ORBIT {activeCategory.number}
               </div>
-
-              {/* Card Footer */}
-              <div className="pt-4 mt-6 hairline-t flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
-                <span className="font-medium">{cat.skills.length} Capabilities</span>
-                <span className="text-[var(--accent-small)] font-semibold">Production-Grade</span>
+              <div className="font-serif text-xl sm:text-2xl text-[var(--text-primary)] leading-tight mt-0.5">
+                {activeCategory.name}
               </div>
             </div>
-          ))}
+
+            {/* Orbiting Skill Nodes positioned in a circle */}
+            {activeCategory.skills.map((skill, index) => {
+              const total = activeCategory.skills.length;
+              const angle = (index / total) * 2 * Math.PI - Math.PI / 2;
+              const radiusPercent = index % 2 === 0 ? 36 : 42;
+              const left = 50 + Math.cos(angle) * radiusPercent;
+              const top = 50 + Math.sin(angle) * radiusPercent;
+              const isSelected = hoveredSkill?.name === skill.name;
+
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onMouseEnter={() => setHoveredSkill(skill)}
+                  onFocus={() => setHoveredSkill(skill)}
+                  onClick={() => setHoveredSkill(skill)}
+                  style={{
+                    left: `${left}%`,
+                    top: `${top}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  className={`absolute z-20 px-4 py-2 rounded-full font-mono text-xs transition-all duration-300 whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#ff6a2b] text-white font-semibold scale-110 shadow-xl shadow-[#ff6a2b]/40'
+                      : skill.isCore
+                      ? 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border-2 border-[#2dd4bf]/70 hover:border-[#ff6a2b] shadow-md'
+                      : 'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:text-[var(--text-primary)] hover:border-[#ff6a2b]'
+                  }`}
+                >
+                  {skill.isCore && (
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2dd4bf] mr-2" />
+                  )}
+                  <span>{skill.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Editorial Inspection Telemetry & Complete Skill Matrix (5 cols) */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="p-8 sm:p-10 rounded-3xl bg-white/95 dark:bg-[#141310]/90 backdrop-blur-xl border border-[var(--border-hairline)] shadow-2xl space-y-6">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#ff6a2b] font-semibold">
+                  {activeCategory.number} // {activeCategory.label}
+                </span>
+                <span className="font-mono text-xs text-[#2dd4bf]">
+                  {activeCategory.skills.length} NODES
+                </span>
+              </div>
+
+              <h3 className="font-serif text-3xl sm:text-4xl font-light text-[var(--text-primary)]">
+                {hoveredSkill ? hoveredSkill.name : activeCategory.name}
+              </h3>
+
+              <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+                {hoveredSkill ? hoveredSkill.roleNote : activeCategory.context}
+              </p>
+
+              <div className="pt-4 border-t border-[var(--border-hairline)] flex items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                <Sparkles size={13} className="text-[#ff6a2b]" />
+                <span>
+                  {hoveredSkill
+                    ? 'Click another orbiting node to inspect capability'
+                    : 'Hover or tap any orbiting node on the constellation'}
+                </span>
+              </div>
+            </div>
+
+            {/* Compact Full-Spectrum Index so all skills remain accessible for SEO & quick scanning */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-white/80 dark:bg-[#141310]/75 backdrop-blur-md border border-[var(--border-hairline)] space-y-4">
+              <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)]">
+                COMPLETE CAPABILITY LEDGER
+              </div>
+              <div className="space-y-2.5 text-xs font-mono">
+                {skillCategories.map((cat) => (
+                  <div
+                    key={cat.id}
+                    onClick={() => setActiveCategoryId(cat.id)}
+                    className="flex flex-wrap items-baseline gap-2 cursor-pointer group py-1"
+                  >
+                    <span className="text-[#ff6a2b] font-semibold min-w-[130px] group-hover:underline">
+                      {cat.name}:
+                    </span>
+                    <span className="text-[var(--text-secondary)] flex-1">
+                      {cat.skills.map((s) => s.name).join(' · ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </div>

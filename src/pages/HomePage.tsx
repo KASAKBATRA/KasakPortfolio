@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import AuditUniverseCanvas from '../components/ThreeCanvas/AuditUniverseCanvas';
 import Hero from '../components/Hero';
-import StatsBento from '../components/StatsBento';
 import Experience from '../components/Experience';
 import Projects from '../components/Projects';
 import Research from '../components/Research';
@@ -10,41 +9,32 @@ import Education from '../components/Education';
 import Contact from '../components/Contact';
 
 const HomePage: React.FC = () => {
-  const [, setStageInfo] = useState({ progress: 0, stageName: '00 // CHAOS' });
-
   return (
     <div className="relative min-h-screen">
-      {/* Fixed Full-Screen 3D WebGL Narrative Canvas (Stage 0 to Stage 1) */}
-      <AuditUniverseCanvas
-        onProgressChange={(progress, stageName) => {
-          setStageInfo({ progress, stageName });
-        }}
-      />
+      {/* Fixed Full-Screen 3D WebGL Narrative Canvas */}
+      <AuditUniverseCanvas />
 
-      {/* Real HTML Content Overlaid on the 3D Canvas */}
+      {/* Real Semantic HTML Content Overlaid on the 3D Canvas with Generous Spatial Breathing Room */}
       <div className="relative z-10">
-        {/* 1. Hero with headline, chaotic particle background, and audit analytics demo */}
+        {/* Stage 00: Hero Manifesto & Key Benchmarks Ribbon */}
         <Hero />
 
-        {/* 2. Key Milestones & Stats Bento Grid */}
-        <StatsBento />
-
-        {/* 3. Stage 1: Experience & Remote Audit with ordered matrix and collapsed duplicates */}
+        {/* Stage 01: Experience & Remote Audit Ledger */}
         <Experience />
 
-        {/* 4. Projects (Reserved for Stage 2) */}
+        {/* Stage 02: Asymmetric 3D Floating Project Exhibitions */}
         <Projects />
 
-        {/* 5. Research & Publications */}
+        {/* Stage 03A: Research Index Cards & 3D Interactive Page-Turning Book */}
         <Research />
 
-        {/* 6. Skills */}
+        {/* Stage 03B: Interactive Orbital Skill Constellation */}
         <Skills />
 
-        {/* 7. Education & Certificates */}
+        {/* Stage 04A: Academic Distinction, Certificates Ledger & Community Filmstrip */}
         <Education />
 
-        {/* 8. Contact */}
+        {/* Stage 04B: Resolved Audit-Ready Horizon & Direct Contact */}
         <Contact />
       </div>
     </div>

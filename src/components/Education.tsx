@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { GraduationCap, Award, HeartHandshake, Eye, X } from 'lucide-react';
+import { Eye, X, ArrowUpRight } from 'lucide-react';
 
 interface CertificateItem {
   title: string;
@@ -56,6 +56,29 @@ const certificates: CertificateItem[] = [
   }
 ];
 
+const galleryPhotos = [
+  {
+    src: '/ach3.jpg',
+    title: 'Graphics Head · National Service Scheme (NSS)',
+    caption: 'Directed visual design & social outreach campaigns'
+  },
+  {
+    src: '/ach5-1.jpg',
+    title: 'NSS Civic Impact & Leadership',
+    caption: 'Multi-state welfare & student design initiatives'
+  },
+  {
+    src: '/ach1.jpeg',
+    title: 'Codeveda Hackathon Mentor',
+    caption: 'Mentored 15+ engineering teams in algorithmic problem solving'
+  },
+  {
+    src: '/ach2.png',
+    title: 'Academic Excellence & Recognition',
+    caption: 'Distinction honors in Artificial Intelligence & Data Science'
+  }
+];
+
 const Education: React.FC = () => {
   const [modalImage, setModalImage] = useState<{ src: string; title: string } | null>(null);
 
@@ -79,285 +102,230 @@ const Education: React.FC = () => {
     <section
       id="education"
       aria-labelledby="education-heading"
-      className="py-24 sm:py-32 hairline-t perspective-container"
+      className="py-32 sm:py-48 border-t border-[var(--border-hairline)] relative"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-28">
         
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16 hairline-b pb-8">
-          <div>
-            <div className="mono-label text-[var(--accent-small)] mb-3 flex items-center gap-2 font-semibold">
-              <span>05 / EDUCATION &amp; CREDENTIALS</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff6a2b]" />
+        {/* Expansive Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-10 border-b border-[var(--border-hairline)]">
+          <div className="lg:col-span-8">
+            <div className="font-mono text-xs uppercase tracking-[0.25em] text-[#ff6a2b] mb-4 flex items-center gap-3">
+              <span>05 / ACADEMIC PEDIGREE &amp; BEYOND</span>
+              <span className="h-[1px] w-12 bg-[#ff6a2b]" />
+              <span className="text-[var(--text-muted)]">CREDENTIALS &amp; LEADERSHIP</span>
             </div>
             <h2
               id="education-heading"
-              className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-[var(--text-primary)] tracking-tight"
+              className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light text-[var(--text-primary)] tracking-tight leading-[0.95]"
             >
-              Academic Pedigree &amp; <span className="italic text-[#ff6a2b]">Beyond</span>.
+              Scholastic Distinction &amp; <br />
+              <span className="italic font-normal text-[#ff6a2b]">Civic Leadership</span>.
             </h2>
           </div>
-          <p className="font-mono text-xs text-[var(--text-muted)] max-w-xs font-medium">
-            Academic distinction, elite certifications, and leadership in social welfare initiatives.
+
+          <p className="lg:col-span-4 font-mono text-xs text-[var(--text-secondary)] leading-relaxed">
+            Consistent academic excellence paired with national benchmark qualifications, hackathon mentorship, and community design leadership.
           </p>
         </div>
 
-        {/* 3 Main Bento Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Card 1: Education (4 cols) */}
-          <div className="lg:col-span-4 bento-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between h-full transition-all duration-300 hover:border-[#ff6a2b]/40">
-            <div>
-              <div className="flex items-center gap-3 pb-4 hairline-b mb-6">
-                <GraduationCap size={22} className="text-[#ff6a2b]" />
-                <h3 className="font-serif text-2xl text-[var(--text-primary)]">
-                  Education
-                </h3>
-              </div>
-
-              <div className="space-y-6">
-                {/* B.Tech */}
-                <div className="relative pl-4 hairline-l">
-                  <div className="font-serif text-lg text-[var(--text-primary)] font-medium">
-                    B.Tech in Artificial Intelligence &amp; Data Science
-                  </div>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Dr. Akhilesh Das Gupta Institute of Professional Studies
-                  </p>
-                  <div className="flex items-center justify-between mt-2 font-mono text-xs">
-                    <span className="text-[var(--accent-small)] font-bold">94.5% Aggregate</span>
-                    <span className="text-[var(--text-muted)] font-medium">Class of 2026</span>
-                  </div>
-                </div>
-
-                {/* Class XII */}
-                <div className="relative pl-4 hairline-l">
-                  <div className="font-serif text-base text-[var(--text-primary)] font-medium">
-                    CBSE Class XII (Senior Secondary)
-                  </div>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Central Board of Secondary Education
-                  </p>
-                  <div className="flex items-center justify-between mt-2 font-mono text-xs">
-                    <span className="text-[var(--accent-small)] font-bold">89.0% Score</span>
-                    <span className="text-[var(--text-muted)] font-medium">2022</span>
-                  </div>
-                </div>
-
-                {/* Class X */}
-                <div className="relative pl-4 hairline-l">
-                  <div className="font-serif text-base text-[var(--text-primary)] font-medium">
-                    CBSE Class X (Secondary)
-                  </div>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Central Board of Secondary Education
-                  </p>
-                  <div className="flex items-center justify-between mt-2 font-mono text-xs">
-                    <span className="text-[var(--accent-small)] font-bold">84.0% Score</span>
-                    <span className="text-[var(--text-muted)] font-medium">2020</span>
-                  </div>
-                </div>
-              </div>
+        {/* Part 1: Open Architectural Academic Milestones (3 Spacious Columns without cramped boxes) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pt-4">
+          <div className="space-y-4 border-l-2 border-[#ff6a2b] pl-6">
+            <div className="font-mono text-xs uppercase tracking-widest text-[#ff6a2b] font-semibold">
+              2022 – 2026 · UNIVERSITY DEGREE
             </div>
-
-            <div className="pt-6 mt-6 hairline-t font-mono text-xs text-[var(--text-muted)] font-medium">
-              Consistent Academic Distinctions
+            <div className="font-serif text-5xl sm:text-6xl font-light text-[var(--text-primary)]">
+              94.5<span className="text-[#ff6a2b]">%</span>
             </div>
+            <h3 className="font-serif text-2xl text-[var(--text-primary)]">
+              B.Tech in Artificial Intelligence &amp; Data Science
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU). Distinction across deep learning, statistical mathematics, and distributed databases.
+            </p>
           </div>
 
-          {/* Card 2: Certificates & Achievements (5 cols) */}
-          <div className="lg:col-span-5 bento-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between h-full transition-all duration-300 hover:border-[#ff6a2b]/40">
-            <div>
-              <div className="flex items-center justify-between pb-4 hairline-b mb-6">
-                <div className="flex items-center gap-3">
-                  <Award size={22} className="text-[#ff6a2b]" />
-                  <h3 className="font-serif text-2xl text-[var(--text-primary)]">
-                    Certificates &amp; Honors
-                  </h3>
-                </div>
-                <span className="font-mono text-[10px] text-[var(--accent-small)] uppercase font-semibold">
-                  Credentials
-                </span>
-              </div>
-
-              <div className="divide-y divide-[var(--border-hairline)]">
-                {certificates.map((cert) => (
-                  <div
-                    key={cert.title}
-                    className="py-3.5 flex items-center justify-between gap-3 group"
-                  >
-                    <div className="flex items-center gap-3">
-                      {cert.file && (
-                        <div
-                          onClick={() => setModalImage({ src: cert.file!, title: cert.title })}
-                          className="w-12 h-9 rounded-md overflow-hidden hairline-all flex-shrink-0 cursor-pointer bg-[var(--bg-canvas)] hover:border-[#ff6a2b] transition-all group-hover:scale-105"
-                          title="Click to expand certificate"
-                        >
-                          <img
-                            src={cert.file}
-                            alt={cert.title}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
-                      <div>
-                        <div className="font-serif text-base text-[var(--text-primary)] group-hover:text-[#ff6a2b] transition-colors">
-                          {cert.title}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)] mt-0.5">
-                          <span className="text-[var(--text-secondary)] font-medium">{cert.issuer}</span>
-                          <span>·</span>
-                          <span>{cert.year}</span>
-                          {cert.note && (
-                            <>
-                              <span>·</span>
-                              <span className="text-[var(--accent-small)] font-semibold">{cert.note}</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {cert.file && (
-                      <button
-                        type="button"
-                        onClick={() => setModalImage({ src: cert.file!, title: cert.title })}
-                        className="px-2.5 py-1 rounded-full text-xs font-mono hairline-all bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] hover:text-[#ff6a2b] hover:border-[#ff6a2b] transition-colors flex items-center gap-1.5 flex-shrink-0 font-medium"
-                        title="View Certificate"
-                      >
-                        <Eye size={12} className="text-[#ff6a2b]" />
-                        <span>View</span>
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
+          <div className="space-y-4 border-l border-[var(--border-hairline)] pl-6">
+            <div className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+              2022 · SENIOR SECONDARY
             </div>
-
-            <div className="pt-6 mt-6 hairline-t font-mono text-xs text-[var(--text-muted)] font-medium">
-              National Benchmark &amp; Industry Standards
+            <div className="font-serif text-5xl sm:text-6xl font-light text-[var(--text-primary)]">
+              89.0<span className="text-[#2dd4bf]">%</span>
             </div>
+            <h3 className="font-serif text-2xl text-[var(--text-primary)]">
+              CBSE Class XII
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Central Board of Secondary Education. Quantitative focus in Physics, Chemistry, Mathematics, and Computer Science.
+            </p>
           </div>
 
-          {/* Card 3: Beyond Work (3 cols) with real photo gallery */}
-          <div className="lg:col-span-3 bento-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between h-full transition-all duration-300 hover:border-[#ff6a2b]/40">
-            <div>
-              <div className="flex items-center gap-3 pb-4 hairline-b mb-6">
-                <HeartHandshake size={22} className="text-[#ff6a2b]" />
-                <h3 className="font-serif text-2xl text-[var(--text-primary)]">
-                  Beyond Work
-                </h3>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <h4 className="font-serif text-lg text-[var(--text-primary)]">
-                    Graphics Head
-                  </h4>
-                  <p className="font-mono text-xs text-[var(--accent-small)] mt-0.5 font-semibold">
-                    National Service Scheme (NSS)
-                  </p>
-                  <p className="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">
-                    Directed design collateral, brand visual language, and social outreach campaigns across multi-state social causes.
-                  </p>
-
-                  {/* Photo thumbnails grid */}
-                  <div className="grid grid-cols-2 gap-2 mt-3">
-                    <div
-                      onClick={() => setModalImage({ src: '/ach3.jpg', title: 'NSS Outreach & Leadership' })}
-                      className="group/img relative aspect-[4/3] rounded-lg overflow-hidden hairline-all cursor-pointer bg-[var(--bg-canvas)] hover:border-[#ff6a2b] transition-all"
-                    >
-                      <img src="/ach3.jpg" alt="NSS Outreach" className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity text-white text-[10px] font-mono">
-                        <Eye size={12} className="mr-1 text-[#ff6a2b]" /> View
-                      </div>
-                    </div>
-                    <div
-                      onClick={() => setModalImage({ src: '/ach5-1.jpg', title: 'NSS Graphic Campaign & Impact' })}
-                      className="group/img relative aspect-[4/3] rounded-lg overflow-hidden hairline-all cursor-pointer bg-[var(--bg-canvas)] hover:border-[#ff6a2b] transition-all"
-                    >
-                      <img src="/ach5-1.jpg" alt="NSS Graphic Campaign" className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity text-white text-[10px] font-mono">
-                        <Eye size={12} className="mr-1 text-[#ff6a2b]" /> View
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 hairline-t">
-                  <h4 className="font-serif text-lg text-[var(--text-primary)]">
-                    Codeveda
-                  </h4>
-                  <p className="font-mono text-xs text-[var(--accent-small)] mt-0.5 font-semibold">
-                    Mentorship &amp; Peer Learning
-                  </p>
-                  <p className="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">
-                    Mentored aspiring engineers and conducted algorithmic problem-solving workshops and technical webinars.
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2 mt-3">
-                    <div
-                      onClick={() => setModalImage({ src: '/ach1.jpeg', title: 'Codeveda Hackathon Mentorship' })}
-                      className="group/img relative aspect-[4/3] rounded-lg overflow-hidden hairline-all cursor-pointer bg-[var(--bg-canvas)] hover:border-[#ff6a2b] transition-all"
-                    >
-                      <img src="/ach1.jpeg" alt="Codeveda Hackathon" className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity text-white text-[10px] font-mono">
-                        <Eye size={12} className="mr-1 text-[#ff6a2b]" /> View
-                      </div>
-                    </div>
-                    <div
-                      onClick={() => setModalImage({ src: '/ach2.png', title: 'Academic Excellence & Recognition' })}
-                      className="group/img relative aspect-[4/3] rounded-lg overflow-hidden hairline-all cursor-pointer bg-[var(--bg-canvas)] hover:border-[#ff6a2b] transition-all"
-                    >
-                      <img src="/ach2.png" alt="Academic Recognition" className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300" />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity text-white text-[10px] font-mono">
-                        <Eye size={12} className="mr-1 text-[#ff6a2b]" /> View
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="space-y-4 border-l border-[var(--border-hairline)] pl-6">
+            <div className="font-mono text-xs uppercase tracking-widest text-[var(--text-muted)]">
+              2020 · SECONDARY
             </div>
-
-            <div className="pt-6 mt-6 hairline-t font-mono text-xs text-[var(--text-muted)] font-medium">
-              Community &amp; Civic Engagement
+            <div className="font-serif text-5xl sm:text-6xl font-light text-[var(--text-primary)]">
+              84.0<span className="text-[var(--text-muted)]">%</span>
             </div>
+            <h3 className="font-serif text-2xl text-[var(--text-primary)]">
+              CBSE Class X
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Central Board of Secondary Education. Foundational distinction in mathematics, sciences, and literature.
+            </p>
           </div>
-
         </div>
 
-        {/* Modal for viewing certificates / photos */}
+        {/* Part 2: Spacious Editorial Honors & Certificates Ledger */}
+        <div className="p-8 sm:p-12 rounded-3xl bg-white/90 dark:bg-[#141310]/85 backdrop-blur-xl border border-[var(--border-hairline)] shadow-2xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[var(--border-hairline)]">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#ff6a2b] font-semibold">
+                VERIFIED CREDENTIALS
+              </span>
+              <h3 className="font-serif text-3xl sm:text-4xl font-light text-[var(--text-primary)] mt-1">
+                National Qualifications &amp; Certifications
+              </h3>
+            </div>
+            <span className="font-mono text-xs text-[var(--text-muted)]">
+              Click any credential with a preview to inspect certificate
+            </span>
+          </div>
+
+          <div className="divide-y divide-[var(--border-hairline)]">
+            {certificates.map((cert, idx) => (
+              <div
+                key={cert.title}
+                onClick={() => cert.file && setModalImage({ src: cert.file, title: cert.title })}
+                className={`py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group transition-colors ${
+                  cert.file ? 'cursor-pointer hover:text-[#ff6a2b]' : ''
+                }`}
+              >
+                <div className="flex items-start sm:items-center gap-5">
+                  <span className="font-mono text-xs text-[var(--text-muted)] w-6">
+                    0{idx + 1}
+                  </span>
+
+                  {cert.file && (
+                    <div className="w-16 h-11 rounded-lg overflow-hidden border border-[var(--border-hairline)] flex-shrink-0 bg-[#0e0d0b]">
+                      <img
+                        src={cert.file}
+                        alt={cert.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <h4 className="font-serif text-xl sm:text-2xl text-[var(--text-primary)] group-hover:text-[#ff6a2b] transition-colors">
+                      {cert.title}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-secondary)] mt-1">
+                      <span>{cert.issuer}</span>
+                      {cert.note && (
+                        <>
+                          <span>·</span>
+                          <span className="text-[#ff6a2b] font-semibold">{cert.note}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 self-end sm:self-center font-mono text-xs">
+                  <span className="text-[var(--text-muted)]">{cert.year}</span>
+                  {cert.file && (
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[var(--border-hairline)] group-hover:border-[#ff6a2b] text-[var(--text-primary)] group-hover:text-[#ff6a2b] transition-colors">
+                      <Eye size={12} />
+                      <span>Inspect</span>
+                      <ArrowUpRight size={12} />
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Part 3: Beyond Work Editorial Photo Filmstrip (Open, Gallery-Style) */}
+        <div className="space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#ff6a2b] font-semibold">
+                BEYOND THE TERMINAL
+              </span>
+              <h3 className="font-serif text-3xl sm:text-5xl font-light text-[var(--text-primary)] mt-2">
+                Mentorship, Design &amp; <span className="italic text-[#ff6a2b]">Community</span>.
+              </h3>
+            </div>
+            <p className="font-mono text-xs text-[var(--text-secondary)] max-w-md">
+              Graphics Head at National Service Scheme (NSS), Codeveda Hackathon Mentor (15+ teams), and Volunteer at Khelo India Para Games.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {galleryPhotos.map((photo) => (
+              <div
+                key={photo.src}
+                onClick={() => setModalImage({ src: photo.src, title: photo.title })}
+                className="group cursor-pointer rounded-3xl overflow-hidden bg-white dark:bg-[#141310] border border-[var(--border-hairline)] hover:border-[#ff6a2b] transition-all duration-500 shadow-xl flex flex-col justify-between"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#0e0d0b]">
+                  <img
+                    src={photo.src}
+                    alt={photo.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white font-mono text-[10px] flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Eye size={11} className="text-[#ff6a2b]" />
+                    <span>Expand</span>
+                  </div>
+                </div>
+                <div className="p-5 space-y-1.5">
+                  <h4 className="font-serif text-lg text-[var(--text-primary)] group-hover:text-[#ff6a2b] transition-colors leading-snug">
+                    {photo.title}
+                  </h4>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                    {photo.caption}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Lightbox Modal for Certificates & Photos */}
         {modalImage && (
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
-            className="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+            className="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in"
             onClick={() => setModalImage(null)}
           >
             <div
-              className="bg-[var(--card-bg)] hairline-all rounded-2xl max-w-3xl w-full p-4 sm:p-6 overflow-hidden relative shadow-2xl"
+              className="bg-white dark:bg-[#141310] border border-[var(--border-hairline)] rounded-3xl max-w-3xl w-full p-4 sm:p-6 overflow-hidden relative shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between pb-4 hairline-b mb-4">
+              <div className="flex items-center justify-between pb-4 border-b border-[var(--border-hairline)] mb-4">
                 <h4 id="modal-title" className="font-serif text-xl text-[var(--text-primary)]">
                   {modalImage.title}
                 </h4>
                 <button
                   type="button"
                   onClick={() => setModalImage(null)}
-                  className="p-1 rounded-full text-[var(--text-muted)] hover:text-[#ff6a2b] transition-colors focus:outline-none focus:ring-2 focus:ring-[#ff6a2b]"
+                  className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#ff6a2b] transition-colors"
                   aria-label="Close modal"
                 >
                   <X size={20} />
                 </button>
               </div>
 
-              <div className="max-h-[75vh] overflow-auto flex items-center justify-center bg-[var(--bg-canvas)] rounded-lg p-2">
+              <div className="max-h-[75vh] overflow-auto flex items-center justify-center bg-[#0e0d0b] rounded-2xl p-2">
                 <img
                   src={modalImage.src}
                   alt={modalImage.title}
-                  className="max-h-[70vh] w-auto object-contain rounded"
+                  className="max-h-[70vh] w-auto object-contain rounded-lg"
                 />
               </div>
             </div>

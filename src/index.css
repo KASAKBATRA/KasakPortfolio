@@ -2,56 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* High contrast color tokens (dark theme default) */
-  --bg-canvas: #0e0d0b;
-  --bg-surface: #161512;
-  --bg-surface-elevated: #1e1c18;
-  --card-bg: #141310;
-  --border-hairline: #262420;
+:root,
+html.light {
+  /* Default Theme: Warm Alabaster, Cashmere & Botanical Teal/Terracotta (No Black) */
+  --bg-canvas: #f4efe6;
+  --bg-surface: #fbf8f3;
+  --bg-surface-elevated: #ebe4d8;
+  --card-bg: #fffdf9;
+  --border-hairline: #d8cfc0;
 
-  /* Strict text color tokens meeting WCAG standards */
-  --text-primary: #f2efe8;    /* 15.6:1 AAA on #0e0d0b */
-  --text-secondary: #c8c4bc;  /* 8.5:1 AAA on #0e0d0b */
-  --text-muted: #9e9a91;      /* 5.2:1 AA on #0e0d0b */
-  --text-ink: #f2efe8;
+  /* Strict text color tokens meeting WCAG AAA/AA standards */
+  --text-primary: #1a211e;    /* Deep Forest Charcoal - 15.2:1 on #f4efe6 */
+  --text-secondary: #3d4a44;  /* Botanical Slate - 8.4:1 on #f4efe6 */
+  --text-muted: #5c6b64;      /* Sage Muted - 5.1:1 on #f4efe6 */
+  --text-ink: #1a211e;
 
   /* Accent tokens */
-  --accent: #ff6a2b;          /* Display headlines & buttons */
-  --accent-small: #ff854d;    /* 5.5:1 AA for small labels/tags */
-  --accent-hover: #ff7e45;
-  --accent-muted: rgba(255, 106, 43, 0.14);
+  --accent: #e0531f;          /* Terracotta Persimmon */
+  --accent-small: #c23f0e;    /* 5.4:1 AA for small labels/tags */
+  --accent-hover: #c94514;
+  --accent-muted: rgba(224, 83, 31, 0.12);
 }
 
-html.light {
-  /* High contrast color tokens (light theme) */
-  --bg-canvas: #f8f7f4;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #f0ede6;
-  --card-bg: #ffffff;
-  --border-hairline: #dedad2;
+html.dark {
+  /* Secondary Theme: Midnight Nord Indigo & Teal (No Pure Black) */
+  --bg-canvas: #131b2e;
+  --bg-surface: #1a243b;
+  --bg-surface-elevated: #222f4c;
+  --card-bg: #182238;
+  --border-hairline: #2d3d5e;
 
   /* Strict text color tokens meeting WCAG standards */
-  --text-primary: #141311;    /* 17.5:1 AAA on #f8f7f4 */
-  --text-secondary: #3b3935;  /* 9.8:1 AAA on #f8f7f4 */
-  --text-muted: #59554e;      /* 5.8:1 AA on #f8f7f4 */
-  --text-ink: #141311;
+  --text-primary: #f4f1ea;
+  --text-secondary: #c5d1e0;
+  --text-muted: #8ea0b8;
+  --text-ink: #f4f1ea;
 
   /* Accent tokens */
-  --accent: #eb5817;
-  --accent-small: #c23f06;    /* 5.1:1 AA for small labels/tags */
-  --accent-hover: #d4490e;
-  --accent-muted: rgba(235, 88, 23, 0.12);
+  --accent: #ff6a2b;
+  --accent-small: #ff8a57;
+  --accent-hover: #ff7e45;
+  --accent-muted: rgba(255, 106, 43, 0.16);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
   
-  html.light {
-    color-scheme: light;
+  html.dark {
+    color-scheme: dark;
   }
 
   body {

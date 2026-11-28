@@ -18,24 +18,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BusinessCenter
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,93 +40,119 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.example.kasakportfolio.R
 import com.example.kasakportfolio.model.CertificationItem
-import com.example.kasakportfolio.model.EducationItem
 import com.example.kasakportfolio.model.PortfolioDataSource
 import com.example.kasakportfolio.model.WorkExperience
-import com.example.kasakportfolio.ui.theme.AccentCyan
-import com.example.kasakportfolio.ui.theme.AccentGreen
-import com.example.kasakportfolio.ui.theme.AccentYellow
-import com.example.kasakportfolio.ui.theme.CardBackground
-import com.example.kasakportfolio.ui.theme.CardBorder
-import com.example.kasakportfolio.ui.theme.PrimaryBlue
-import com.example.kasakportfolio.ui.theme.PrimaryBlueLight
-import com.example.kasakportfolio.ui.theme.Slate300
-import com.example.kasakportfolio.ui.theme.Slate400
-import com.example.kasakportfolio.ui.theme.Slate800
-import com.example.kasakportfolio.ui.theme.Slate900
+import com.example.kasakportfolio.ui.components.AuditUniverseBackdrop
+import com.example.kasakportfolio.ui.theme.AccentOrange
+import com.example.kasakportfolio.ui.theme.CanvasDark
+import com.example.kasakportfolio.ui.theme.HairlineDark
+import com.example.kasakportfolio.ui.theme.SurfaceDark
+import com.example.kasakportfolio.ui.theme.SurfaceElevatedDark
+import com.example.kasakportfolio.ui.theme.TextInk
+import com.example.kasakportfolio.ui.theme.TextMuted
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExperienceScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedCertificate by remember { mutableStateOf<CertificationItem?>(null) }
+    var previewPhoto by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    val listState = rememberLazyListState()
 
-    LazyColumn(
+    val scrollProgress by remember {
+        derivedStateOf {
+            val idx = listState.firstVisibleItemIndex
+            val offset = listState.firstVisibleItemScrollOffset
+            (0.25f + (idx * 350f + offset) / 3200f).coerceIn(0.25f, 0.65f)
+        }
+    }
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Slate900)
-            .testTag("experience_screen_content")
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(CanvasDark)
     ) {
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-            SectionHeader(
-                title = "Work Experience",
-                subtitle = "Data analytics, remote audit engineering & technical instruction"
-            )
-        }
+        AuditUniverseBackdrop(scrollProgress = scrollProgress)
 
-        items(PortfolioDataSource.workExperiences) { experience ->
-            WorkExperienceCard(experience = experience)
-        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("experience_screen_content")
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
+                EditorialChapterHeader(
+                    number = "01",
+                    stageLabel = "STAGE 01 // VALIDATED LEDGER",
+                    title = "Sovereign Audit &",
+                    italicAccent = "Pedagogy"
+                )
+            }
 
-        item {
-            SectionHeader(
-                title = "Education",
-                subtitle = "Academic credentials and university honors"
-            )
-        }
+            itemsIndexed(PortfolioDataSource.workExperiences) { index, experience ->
+                EditorialWorkLedgerRow(
+                    number = "0${index + 1}",
+                    experience = experience
+                )
+            }
 
-        items(PortfolioDataSource.education) { edu ->
-            EducationCard(education = edu)
-        }
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                EditorialChapterHeader(
+                    number = "05",
+                    stageLabel = "ACADEMIC PEDIGREE",
+                    title = "Scholastic",
+                    italicAccent = "Distinction"
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                SpaciousEducationMilestoneRow()
+            }
 
-        item {
-            SectionHeader(
-                title = "Certificates & Achievements",
-                subtitle = "GATE 2026, UGC NET, NPTEL Elite & IBM credentials"
-            )
-        }
+            item {
+                EditorialChapterHeader(
+                    number = "05.1",
+                    stageLabel = "VERIFIED CREDENTIALS",
+                    title = "Certificates &",
+                    italicAccent = "Honors"
+                )
+            }
 
-        items(PortfolioDataSource.certifications) { cert ->
-            CertificationCard(
-                certification = cert,
-                onClick = { selectedCertificate = cert }
-            )
-        }
+            itemsIndexed(PortfolioDataSource.certifications) { index, cert ->
+                EditorialCertificationRow(
+                    number = "0${index + 1}",
+                    certification = cert,
+                    onClick = { selectedCertificate = cert }
+                )
+            }
 
-        item {
-            SectionHeader(
-                title = "Beyond Work",
-                subtitle = "Leadership, hackathon mentorship & volunteer initiatives"
-            )
-        }
-
-        item {
-            LeadershipCard()
-            Spacer(modifier = Modifier.height(24.dp))
+            item {
+                EditorialChapterHeader(
+                    number = "05.2",
+                    stageLabel = "BEYOND THE TERMINAL",
+                    title = "Community &",
+                    italicAccent = "Leadership"
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                CommunityPhotoGalleryCard(
+                    onPhotoClick = { resId, title -> previewPhoto = resId to title }
+                )
+                Spacer(modifier = Modifier.height(36.dp))
+            }
         }
     }
 
@@ -139,82 +162,36 @@ fun ExperienceScreen(
             onDismiss = { selectedCertificate = null }
         )
     }
-}
 
-@Composable
-fun WorkExperienceCard(experience: WorkExperience) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("work_experience_${experience.company.replace(" ", "_").lowercase()}"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, PrimaryBlue.copy(alpha = 0.5f))))
-    ) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+    previewPhoto?.let { (resId, title) ->
+        Dialog(onDismissRequest = { previewPhoto = null }) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = SurfaceDark)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(PrimaryBlue.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.BusinessCenter, contentDescription = null, tint = PrimaryBlue, modifier = Modifier.size(20.dp))
+                        Text(title, fontSize = 15.sp, fontFamily = FontFamily.Serif, color = TextInk)
+                        IconButton(onClick = { previewPhoto = null }) {
+                            Icon(Icons.Default.Close, contentDescription = "Close", tint = TextMuted)
+                        }
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(experience.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text(experience.company, fontSize = 13.sp, color = PrimaryBlueLight, fontWeight = FontWeight.Medium)
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Slate400, modifier = Modifier.size(13.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(experience.period, fontSize = 12.sp, color = Slate400)
-                Spacer(modifier = Modifier.width(12.dp))
-                Icon(Icons.Default.LocationOn, contentDescription = null, tint = Slate400, modifier = Modifier.size(13.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(experience.location, fontSize = 12.sp, color = Slate400)
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = experience.description,
-                fontSize = 13.sp,
-                color = Slate300,
-                lineHeight = 18.sp
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text("Key Responsibilities & Highlights:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = AccentCyan)
-            Spacer(modifier = Modifier.height(6.dp))
-
-            experience.achievements.forEach { achievement ->
-                Row(
-                    modifier = Modifier.padding(vertical = 3.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = resId),
+                        contentDescription = title,
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .padding(top = 6.dp)
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(AccentCyan)
+                            .fillMaxWidth()
+                            .height(280.dp)
+                            .clip(RoundedCornerShape(14.dp))
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(achievement, fontSize = 12.sp, color = Slate300, lineHeight = 17.sp)
                 }
             }
         }
@@ -222,159 +199,341 @@ fun WorkExperienceCard(experience: WorkExperience) {
 }
 
 @Composable
-fun EducationCard(education: EducationItem) {
-    Card(
+fun EditorialWorkLedgerRow(
+    number: String,
+    experience: WorkExperience
+) {
+    val tealColor = Color(0xFF2DD4BF)
+    val isCurrent = experience.period.contains("Present", ignoreCase = true)
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("education_card"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, AccentGreen.copy(alpha = 0.4f))))
+            .clip(RoundedCornerShape(26.dp))
+            .background(SurfaceDark.copy(alpha = 0.92f))
+            .border(
+                width = 1.dp,
+                color = if (isCurrent) AccentOrange.copy(alpha = 0.45f) else HairlineDark,
+                shape = RoundedCornerShape(26.dp)
+            )
+            .padding(22.dp)
+            .testTag("work_experience_${experience.company.replace(" ", "_").lowercase()}")
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = number,
+                    fontSize = 32.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Light,
+                    color = AccentOrange
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = experience.period.uppercase(),
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextMuted
+                )
+            }
+
+            if (isCurrent) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(AccentGreen.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(tealColor.copy(alpha = 0.15f))
+                        .border(1.dp, tealColor.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Icon(Icons.Default.School, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(20.dp))
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(education.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text(education.institution, fontSize = 12.sp, color = AccentGreen, fontWeight = FontWeight.Medium)
+                    Text(
+                        text = "● ACTIVE TENURE",
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = tealColor
+                    )
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.CalendarToday, contentDescription = null, tint = Slate400, modifier = Modifier.size(13.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(education.period, fontSize = 12.sp, color = Slate400)
-                Spacer(modifier = Modifier.width(12.dp))
-                Icon(Icons.Default.LocationOn, contentDescription = null, tint = Slate400, modifier = Modifier.size(13.dp))
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(education.location, fontSize = 12.sp, color = Slate400)
-            }
+        Text(
+            text = experience.title,
+            fontSize = 24.sp,
+            fontFamily = FontFamily.Serif,
+            color = TextInk
+        )
 
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(education.description, fontSize = 13.sp, color = Slate300, lineHeight = 18.sp)
+        Text(
+            text = "${experience.company} · ${experience.location}",
+            fontSize = 14.sp,
+            fontFamily = FontFamily.Serif,
+            fontStyle = FontStyle.Italic,
+            color = TextMuted
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
-            education.achievements.forEach { achievement ->
-                Row(
-                    modifier = Modifier.padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Verified, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(14.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(achievement, fontSize = 12.sp, color = Slate300)
-                }
+        Spacer(modifier = Modifier.height(14.dp))
+        HorizontalDivider(color = HairlineDark, thickness = 1.dp)
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Text(
+            text = experience.description,
+            fontSize = 14.sp,
+            color = TextInk.copy(alpha = 0.9f),
+            lineHeight = 21.sp
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        experience.achievements.forEachIndexed { idx, achievement ->
+            Row(
+                modifier = Modifier.padding(vertical = 4.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = "0${idx + 1}",
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = AccentOrange,
+                    modifier = Modifier.padding(top = 3.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = achievement,
+                    fontSize = 13.sp,
+                    color = TextMuted,
+                    lineHeight = 19.sp
+                )
             }
         }
     }
 }
 
 @Composable
-fun CertificationCard(
+fun SpaciousEducationMilestoneRow() {
+    val tealColor = Color(0xFF2DD4BF)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(SurfaceDark.copy(alpha = 0.92f))
+            .border(1.dp, HairlineDark, RoundedCornerShape(26.dp))
+            .padding(22.dp)
+            .testTag("education_card"),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Column {
+            Text(
+                text = "2022 – 2026 · UNIVERSITY DEGREE",
+                fontSize = 10.sp,
+                fontFamily = FontFamily.Monospace,
+                color = AccentOrange
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "94.5% Aggregate",
+                fontSize = 36.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Light,
+                color = TextInk
+            )
+            Text(
+                text = "B.Tech in Artificial Intelligence & Data Science",
+                fontSize = 17.sp,
+                fontFamily = FontFamily.Serif,
+                color = TextInk
+            )
+            Text(
+                text = "Dr. Akhilesh Das Gupta Institute of Professional Studies",
+                fontSize = 12.sp,
+                color = TextMuted
+            )
+        }
+
+        HorizontalDivider(color = HairlineDark, thickness = 1.dp)
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "89.0%",
+                    fontSize = 26.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = tealColor
+                )
+                Text(
+                    text = "CBSE CLASS XII (2022)",
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextMuted
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "84.0%",
+                    fontSize = 26.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = TextInk
+                )
+                Text(
+                    text = "CBSE CLASS X (2020)",
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextMuted
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EditorialCertificationRow(
+    number: String,
     certification: CertificationItem,
     onClick: () -> Unit
 ) {
-    Card(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(SurfaceDark.copy(alpha = 0.9f))
+            .border(1.dp, HairlineDark, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 16.dp)
             .testTag("cert_${certification.issuer.lowercase()}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, AccentYellow.copy(alpha = 0.4f))))
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(AccentYellow.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = AccentYellow, modifier = Modifier.size(24.dp))
-            }
-
+            Text(
+                text = number,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Monospace,
+                color = AccentOrange
+            )
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(certification.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(certification.issuer, fontSize = 12.sp, color = Slate400)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("•", fontSize = 12.sp, color = Slate400)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(certification.year, fontSize = 12.sp, color = AccentCyan)
-                    certification.note?.let { note ->
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(AccentGreen.copy(alpha = 0.2f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(note, fontSize = 10.sp, color = AccentGreen, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
+            certification.imageRes?.let { resId ->
+                Image(
+                    painter = painterResource(id = resId),
+                    contentDescription = certification.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .width(44.dp)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .border(1.dp, HairlineDark, RoundedCornerShape(6.dp))
+                )
+                Spacer(modifier = Modifier.width(12.dp))
             }
 
-            IconButton(onClick = onClick) {
-                Icon(Icons.Default.Visibility, contentDescription = "View certificate", tint = AccentCyan)
+            Column {
+                Text(
+                    text = certification.name,
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = TextInk
+                )
+                Text(
+                    text = buildString {
+                        append("${certification.issuer} · ${certification.year}")
+                        certification.note?.let { append(" · $it") }
+                    },
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = TextMuted
+                )
             }
         }
+
+        Icon(
+            imageVector = Icons.Default.Visibility,
+            contentDescription = "Inspect certificate",
+            tint = AccentOrange,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LeadershipCard() {
-    val beyondWorkItems = listOf(
-        "Graphics Head, National Service Scheme (NSS)",
-        "Codeveda Hackathon Mentor (15+ teams)",
-        "Volunteer, Khelo India Para Games"
+fun CommunityPhotoGalleryCard(
+    onPhotoClick: (Int, String) -> Unit
+) {
+    val photos = listOf(
+        Triple(R.drawable.ach3, "Graphics Head · NSS", "Social outreach & visual campaigns"),
+        Triple(R.drawable.ach1, "Codeveda Mentor", "Mentored 15+ hackathon teams"),
+        Triple(R.drawable.ach2, "Academic Honors", "AI & Data Science recognition")
     )
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = CardBackground),
-        border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(CardBorder, AccentCyan.copy(alpha = 0.3f))))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(SurfaceDark.copy(alpha = 0.92f))
+            .border(1.dp, HairlineDark, RoundedCornerShape(26.dp))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                "Beyond Work & Community Initiatives",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                beyondWorkItems.forEach { item ->
-                    Box(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PortfolioDataSource.beyondWork.forEach { role ->
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(SurfaceElevatedDark)
+                        .border(1.dp, HairlineDark, RoundedCornerShape(20.dp))
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = role,
+                        fontSize = 11.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextInk
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            photos.forEach { (resId, title, _) ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(SurfaceElevatedDark)
+                        .border(1.dp, HairlineDark, RoundedCornerShape(14.dp))
+                        .clickable { onPhotoClick(resId, title) }
+                ) {
+                    Image(
+                        painter = painterResource(id = resId),
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Slate800)
-                            .border(1.dp, AccentCyan.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        Text(item, fontSize = 12.sp, color = AccentCyan, fontWeight = FontWeight.Medium)
-                    }
+                            .fillMaxWidth()
+                            .height(84.dp)
+                    )
+                    Text(
+                        text = title,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        color = TextInk,
+                        modifier = Modifier.padding(8.dp)
+                    )
                 }
             }
         }
@@ -392,21 +551,21 @@ fun CertificatePreviewDialog(
                 .fillMaxWidth()
                 .padding(8.dp)
                 .testTag("certificate_preview_dialog"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Slate900)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceDark)
         ) {
-            Column(modifier = Modifier.padding(16.dp)) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(certification.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("${certification.issuer} (${certification.year})", fontSize = 12.sp, color = AccentCyan)
+                        Text(certification.name, fontSize = 16.sp, fontFamily = FontFamily.Serif, color = TextInk)
+                        Text("${certification.issuer} (${certification.year})", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = AccentOrange)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Slate400)
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = TextMuted)
                     }
                 }
 
@@ -420,16 +579,21 @@ fun CertificatePreviewDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(280.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(14.dp))
                     )
                 } ?: Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
-                        .background(Slate800, RoundedCornerShape(12.dp)),
+                        .height(140.dp)
+                        .background(SurfaceElevatedDark, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Verified Credential: ${certification.name}", color = Slate300, fontSize = 13.sp)
+                    Text(
+                        text = "Verified National Qualification · ${certification.name}",
+                        color = TextInk,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace
+                    )
                 }
             }
         }

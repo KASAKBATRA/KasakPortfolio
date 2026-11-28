@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-type Theme = 'dark' | 'light';
+type Theme = 'light' | 'dark';
 
 interface ThemeContextType {
   theme: Theme;
@@ -8,24 +8,20 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setTheme] = useState<Theme>(() => {
-    // Check localStorage first
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('kasak_portfolio_theme') as Theme | null;
-      if (saved === 'dark' || saved === 'light') {
+      const saved = localStorage.getItem('kasak_portfolio_theme_v2') as Theme | null;
+      if (saved === 'light' || saved === 'dark') {
         return saved;
       }
-      // Check prefers-color-scheme
-      if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'light';
-      }
     }
-    return 'dark';
+    // Default to Warm Alabaster & Botanical Sage ('light') instead of Pure Black
+    return 'light';
   });
 
   useEffect(() => {
@@ -37,11 +33,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.add('dark');
       root.classList.remove('light');
     }
-    localStorage.setItem('kasak_portfolio_theme', theme);
+    localStorage.setItem('kasak_portfolio_theme_v2', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
   };
 
   return (
