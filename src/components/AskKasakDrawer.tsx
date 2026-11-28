@@ -274,44 +274,41 @@ const AskKasakDrawer: React.FC = () => {
 
   return (
     <>
-      {/* Floating Trigger Button (Bottom Right) with sleek glassmorphism */}
-      <div className="fixed bottom-6 right-6 z-40">
+      {/* Editorial Index Drawer Trigger (Bottom Right, Thin 1px Border, No Shadows/Blobs) */}
+      <div className="fixed bottom-5 right-5 z-40">
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="group relative inline-flex items-center gap-2.5 px-4 sm:px-5 py-3 rounded-full bg-[var(--card-bg)]/95 backdrop-blur-xl border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[#e0531f] shadow-2xl transition-all duration-300 hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#e0531f]"
+          className="inline-flex items-center gap-2.5 px-4 py-2.5 bg-[var(--bg-canvas)] border border-[var(--text-primary)] text-[var(--text-primary)] hover:bg-[#141414] hover:text-[#F3EDE2] transition-colors focus:outline-none"
           aria-expanded={isOpen}
-          aria-label="Open Ask Kasak AI Assistant"
+          aria-label="Open Ask Kasak Research Index Assistant"
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-[#ff6a2b] shadow-[0_0_10px_rgba(255,106,43,0.9)] animate-pulse" />
-          <span className="font-mono text-xs uppercase tracking-wider font-semibold">
+          <span className="w-2 h-2 bg-[#E4472B]" aria-hidden="true" />
+          <span className="font-mono text-xs uppercase tracking-[0.14em] font-semibold">
             Ask Kasak
           </span>
-          <MessageSquare size={15} className="text-[#ff6a2b]" />
+          <MessageSquare size={14} className="text-[#E4472B]" />
         </button>
       </div>
 
-      {/* Floating Glassmorphic Drawer / Assistant Card */}
+      {/* Crisp 1px-Bordered Editorial Assistant Panel */}
       {isOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="assistant-title"
-          className="fixed bottom-20 right-4 sm:right-6 z-50 w-[94vw] sm:w-[420px] max-h-[82vh] h-[580px] rounded-3xl border border-[#ff6a2b]/40 bg-[var(--card-bg)]/95 backdrop-blur-2xl shadow-2xl flex flex-col overflow-hidden animate-fade-in"
-          style={{
-            boxShadow: '0 25px 60px -15px rgba(0,0,0,0.8), 0 0 30px rgba(255,106,43,0.15)',
-          }}
+          className="fixed bottom-16 right-4 sm:right-5 z-50 w-[94vw] sm:w-[400px] max-h-[80vh] h-[520px] border border-[var(--text-primary)] bg-[var(--bg-canvas)] flex flex-col overflow-hidden"
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] flex items-center justify-between">
+          <div className="p-4 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ff6a2b] shadow-[0_0_8px_rgba(255,106,43,0.8)]" />
+              <span className="w-2.5 h-2.5 bg-[#E4472B]" />
               <div>
-                <h4 id="assistant-title" className="font-serif text-lg text-[var(--text-primary)] font-medium leading-tight">
-                  Ask Kasak · Assistant
+                <h4 id="assistant-title" className="font-serif text-lg text-[var(--text-primary)] leading-tight">
+                  Ask Kasak — Index Assistant
                 </h4>
-                <p className="font-mono text-[10px] text-[var(--text-muted)] font-medium">
-                  Grounded in Public CAG Audit, Research &amp; Projects
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted-readable)]">
+                  CAG AUDIT · WRITING · PROJECTS
                 </p>
               </div>
             </div>
@@ -320,31 +317,31 @@ const AskKasakDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetChat}
-                className="w-7 h-7 rounded-full bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[#ff6a2b] flex items-center justify-center transition-colors"
-                title="Restart conversation"
-                aria-label="Restart conversation"
+                className="w-7 h-7 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted-readable)] hover:text-[#E4472B] flex items-center justify-center transition-colors"
+                title="Reset thread"
+                aria-label="Reset thread"
               >
-                <RefreshCw size={13} />
+                <RefreshCw size={12} />
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-7 h-7 rounded-full bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[#ff6a2b] flex items-center justify-center transition-colors"
+                className="w-7 h-7 border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-muted-readable)] hover:text-[#E4472B] flex items-center justify-center transition-colors"
                 aria-label="Close Assistant"
               >
-                <X size={15} />
+                <X size={14} />
               </button>
             </div>
           </div>
 
-          {/* Quick Prompt Chips */}
-          <div className="p-2.5 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] flex gap-1.5 overflow-x-auto no-scrollbar">
+          {/* Quick Prompt Bar */}
+          <div className="p-2.5 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)] flex gap-1.5 overflow-x-auto no-scrollbar">
             {DEFAULT_CHIPS.map((chip, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(chip)}
-                className="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border border-[var(--border-hairline)] hover:border-[#ff6a2b] hover:text-[#ff6a2b] transition-all flex-shrink-0"
+                className="whitespace-nowrap px-2.5 py-1 text-[11px] font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[#E4472B] hover:text-[#E4472B] transition-colors flex-shrink-0"
               >
                 {chip}
               </button>
@@ -362,23 +359,22 @@ const AskKasakDrawer: React.FC = () => {
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl p-3.5 leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[88%] p-3.5 leading-relaxed whitespace-pre-wrap ${
                     msg.sender === 'user'
-                      ? 'bg-[#ff6a2b] text-white rounded-br-none shadow-md shadow-[#ff6a2b]/20 font-medium'
-                      : 'bg-[var(--card-bg)] border border-[var(--border-hairline)] text-[var(--text-primary)] rounded-bl-none shadow-md backdrop-blur-md'
+                      ? 'bg-[#141414] text-[#F3EDE2] font-medium'
+                      : 'bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)]'
                   }`}
                 >
                   {msg.text}
 
-                  {/* Optional Action Button Link (e.g. Download Resume or Amazon Book) */}
                   {msg.actionLink && (
                     <div className="mt-3 pt-2.5 border-t border-[var(--border-hairline)]">
                       <a
                         href={msg.actionLink.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        download={msg.actionLink.isDownload ? "Kasak_Resume.pdf" : undefined}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ff6a2b] hover:bg-[#ff7e45] text-white font-mono text-[11px] font-semibold transition-all shadow-sm"
+                        download={msg.actionLink.isDownload ? 'Kasak_Resume.pdf' : undefined}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#E4472B] text-white font-mono text-[11px] uppercase tracking-wider font-semibold"
                       >
                         {msg.actionLink.isDownload ? <Download size={12} /> : <ExternalLink size={12} />}
                         <span>{msg.actionLink.label}</span>
@@ -386,7 +382,6 @@ const AskKasakDrawer: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Suggestion Chips from Assistant response */}
                   {msg.suggestChips && msg.suggestChips.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-[var(--border-hairline)] flex flex-wrap gap-1.5">
                       {msg.suggestChips.map((chip, i) => (
@@ -394,7 +389,7 @@ const AskKasakDrawer: React.FC = () => {
                           key={i}
                           type="button"
                           onClick={() => handleSendMessage(chip)}
-                          className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-[var(--bg-surface-elevated)] hover:bg-[#ff6a2b]/15 text-[var(--accent-small)] border border-[var(--border-hairline)] hover:border-[#ff6a2b] transition-all"
+                          className="px-2 py-0.5 text-[10px] font-mono bg-[var(--bg-canvas)] hover:border-[#E4472B] text-[var(--text-primary)] border border-[var(--border-hairline)] transition-colors"
                         >
                           → {chip}
                         </button>
@@ -402,21 +397,21 @@ const AskKasakDrawer: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <span className="font-mono text-[9px] text-[var(--text-muted)] mt-1 px-1">
+                <span className="font-mono text-[9px] text-[#8A8577] mt-1 px-1">
                   {msg.timestamp}
                 </span>
               </div>
             ))}
 
             {loading && (
-              <div className="flex items-center gap-2 p-3 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-hairline)] text-[var(--text-muted)] font-mono text-[11px] max-w-[70%]">
-                <span className="w-2 h-2 rounded-full bg-[#ff6a2b] animate-ping" />
-                <span>Checking verified records...</span>
+              <div className="flex items-center gap-2 p-3 bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-muted-readable)] font-mono text-[11px] max-w-[70%]">
+                <span className="w-2 h-2 bg-[#E4472B]" />
+                <span>Consulting dossier...</span>
               </div>
             )}
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono text-[11px] flex items-center gap-2">
+              <div className="p-3 bg-[#E8B33B]/20 border border-[#E8B33B] text-[var(--text-primary)] font-mono text-[11px] flex items-center gap-2">
                 <AlertCircle size={14} className="flex-shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -425,13 +420,13 @@ const AskKasakDrawer: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Footer Input Form */}
+          {/* Input Form */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 border-t border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]"
+            className="p-3 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]"
           >
             <div className="flex items-center gap-2">
               <input
@@ -440,21 +435,17 @@ const AskKasakDrawer: React.FC = () => {
                 value={input}
                 maxLength={300}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about CAG, Hello AI, scores, code..."
-                className="flex-1 px-3.5 py-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] focus:outline-none focus:ring-1 focus:ring-[#ff6a2b] text-xs font-sans placeholder:text-[var(--text-muted)]"
+                placeholder="Ask about CAG, Hello AI, projects..."
+                className="flex-1 px-3 py-2 bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-hairline)] focus:outline-none focus:border-[#E4472B] text-xs font-sans placeholder:text-[#8A8577]"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className="w-9 h-9 rounded-full bg-[#ff6a2b] hover:bg-[#ff7e45] text-white flex items-center justify-center disabled:opacity-40 shadow-md shadow-[#ff6a2b]/30 transition-all flex-shrink-0"
+                className="px-3.5 py-2 bg-[#E4472B] text-white font-mono text-xs uppercase font-semibold disabled:opacity-40 transition-opacity flex-shrink-0"
                 aria-label="Send message"
               >
-                <Send size={14} />
+                <Send size={13} />
               </button>
-            </div>
-            <div className="flex items-center justify-between px-2 pt-1.5 font-mono text-[10px] text-[var(--text-muted)]">
-              <span>{input.length}/300 chars</span>
-              <span className="text-[var(--accent-small)] font-medium">Grounded Portfolio AI</span>
             </div>
           </form>
         </div>

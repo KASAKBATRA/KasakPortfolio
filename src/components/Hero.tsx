@@ -1,194 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowDownRight, Download, Sparkles } from 'lucide-react';
+import React from 'react';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 
 const Hero: React.FC = () => {
-  const [scrollY, setScrollY] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const checkDesktop = () => {
-      setIsDesktop(window.innerWidth >= 768 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    };
-    checkDesktop();
-    window.addEventListener('resize', checkDesktop);
-    return () => window.removeEventListener('resize', checkDesktop);
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
     <section
       id="hero"
       aria-label="Introduction"
-      className="relative min-h-screen pt-24 sm:pt-28 pb-16 flex flex-col justify-between overflow-hidden"
+      className="py-16 sm:py-24 lg:py-28 border-b border-[var(--border-hairline)]"
     >
-      {/* Main Architectural Editorial Canvas */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 my-auto">
-        
-        {/* Top Metadata Horizon Line — Both badges wrapped in crisp frosted glass pills */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 sm:mb-12 border-b border-[var(--border-hairline)]">
-          <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-[var(--card-bg)]/92 backdrop-blur-md border border-[var(--border-hairline)] shadow-sm">
-            <img
-              src="/kasak-removebg-preview.png"
-              alt="Kasak Batra"
-              className="w-7 h-7 rounded-full object-cover bg-[#e0531f]/15 border border-[#e0531f]/40"
-              onError={(e) => {
-                (e.target as HTMLElement).setAttribute('src', '/Photo1.jpg');
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Top Journal Issue Metadata Line */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-12 sm:mb-16 border-b border-[var(--border-hairline)] font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-block w-2 h-2 bg-[#E8B33B]" aria-hidden="true" />
+            <span>RESEARCH &amp; AUDIT DOSSIER — NEW DELHI</span>
+          </div>
+          <div>OFFICE OF THE COMPTROLLER &amp; AUDITOR GENERAL OF INDIA (CAG)</div>
+        </div>
+
+        {/* Asymmetric Editorial Hero Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+          {/* Left Column (7 cols): Huge Name "Kasak." + Positioning Line + Editorial Intro */}
+          <div className="lg:col-span-7 space-y-6">
+            <h1
+              className="font-serif font-normal text-[var(--text-primary)] tracking-[-0.035em] leading-[0.92]"
+              style={{
+                fontSize: 'clamp(4.25rem, 11vw, 8.25rem)',
               }}
-            />
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--text-primary)] font-semibold">
-              Kasak Batra
-            </span>
-            <span className="text-[var(--text-muted)]">·</span>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              DELHI, INDIA
-            </span>
-          </div>
+            >
+              Kasak<span className="text-[#E4472B]">.</span>
+            </h1>
 
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[var(--card-bg)]/92 backdrop-blur-md border border-[var(--border-hairline)] shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#0d9488] animate-pulse" />
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-primary)] font-medium">
-              Young Professional @ CAG of India
-            </span>
-          </div>
-        </div>
+            <p
+              className="font-serif text-[var(--text-primary)] tracking-[-0.02em] leading-[1.15] pt-2"
+              style={{
+                fontSize: 'clamp(1.85rem, 3.6vw, 2.85rem)',
+              }}
+            >
+              I turn messy data into{' '}
+              <span className="italic underline decoration-[#E4472B] decoration-2 underline-offset-4">
+                audit-ready
+              </span>{' '}
+              insight.
+            </p>
 
-        {/* Expansive Asymmetric Editorial Typography — Balanced so Bio & CTAs stay fully visible above the fold */}
-        <div
-          className="space-y-8 sm:space-y-10"
-          style={{
-            transform: isDesktop ? `translate3d(0, ${-scrollY * 0.08}px, 0)` : undefined,
-          }}
-        >
-          <h1
-            className="font-serif font-light text-[var(--text-primary)] tracking-[-0.03em] leading-[0.98] max-w-5xl"
-            style={{
-              fontSize: 'clamp(2.75rem, 6.4vw, 6.1rem)',
-            }}
-          >
-            I turn messy data into{' '}
-            <span className="relative inline-block text-[var(--accent)] italic font-normal">
-              audit-ready
-              <svg
-                className="absolute left-0 -bottom-1.5 sm:-bottom-3 w-full h-3 sm:h-4 text-[var(--accent)] pointer-events-none overflow-visible"
-                viewBox="0 0 260 18"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
+            <p className="text-[17.5px] leading-[1.65] text-[var(--text-secondary)] max-w-[64ch] pt-2">
+              AI &amp; Data Science graduate working in data analytics and remote audit at the{' '}
+              <strong className="font-medium text-[var(--text-primary)]">
+                Office of the Comptroller &amp; Auditor General of India
+              </strong>
+              , also a published author and machine learning researcher.
+            </p>
+
+            {/* Editorial Text Links (No Bouncy Buttons or Neon Gradients) */}
+            <div className="pt-4 flex flex-wrap items-center gap-8 font-mono text-xs uppercase tracking-[0.14em]">
+              <a
+                href="#projects"
+                className="inline-flex items-center gap-2 text-[#E4472B] font-semibold border-b-2 border-[#E4472B] pb-1 hover:opacity-80 transition-opacity"
               >
-                <path
-                  d="M3 13C65 5 185 3 257 11"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>{' '}
-            insight.
-          </h1>
+                <span>02 — Selected Projects</span>
+                <ArrowDownRight size={14} />
+              </a>
 
-          {/* Floating Editorial Bio & Action Bar with Generous Negative Space */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-2">
-            
-            {/* Left Metadata Column on Desktop for Asymmetric Balance */}
-            <div className="hidden lg:block lg:col-span-4">
-              <div className="inline-block p-4 rounded-2xl bg-[var(--card-bg)]/85 backdrop-blur-md border border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-muted)] space-y-1.5 shadow-sm">
-                <div className="text-[var(--accent)] font-semibold flex items-center gap-2">
-                  <Sparkles size={12} />
-                  <span>INTERACTIVE 3D EXHIBITION</span>
-                </div>
-                <div>Move cursor or scroll to morph geometry</div>
-              </div>
+              <a
+                href="#writing"
+                className="inline-flex items-center gap-1.5 text-[var(--text-primary)] hover:text-[#E4472B] border-b border-[var(--border-hairline)] hover:border-[#E4472B] pb-1 transition-colors"
+              >
+                <span>03 — Published Writing</span>
+                <ArrowDownRight size={14} />
+              </a>
+
+              <a
+                href="mailto:arorakasak2005@gmail.com"
+                className="inline-flex items-center gap-1.5 text-[var(--text-muted-readable)] hover:text-[#E4472B] pb-1 transition-colors"
+              >
+                <span>arorakasak2005@gmail.com</span>
+                <ArrowUpRight size={13} />
+              </a>
+            </div>
+          </div>
+
+          {/* Right Column (5 cols): Grid of 3 Stat Boxes with Thin 1px Borders, No Shadows */}
+          <div className="lg:col-span-5 lg:pl-6 w-full">
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted-readable)] mb-3 flex items-center justify-between">
+              <span>INDEX // VERIFIED CREDENTIALS</span>
+              <span>2024–2026</span>
             </div>
 
-            {/* Right Column: Readable Glassmorphic Bio Panel & Actions */}
-            <div className="lg:col-span-8 space-y-6 p-6 sm:p-8 rounded-3xl bg-[var(--card-bg)]/94 backdrop-blur-xl border border-[var(--border-hairline)] shadow-xl">
-              <p className="font-serif text-lg sm:text-xl lg:text-2xl text-[var(--text-primary)] font-normal leading-relaxed">
-                B.Tech graduate in Artificial Intelligence &amp; Data Science, working in data analytics and remote audit at the{' '}
-                <span className="underline decoration-[#e0531f]/60 decoration-1 underline-offset-4">
-                  Office of the Comptroller &amp; Auditor General of India
-                </span>
-                . I also teach, mentor and write about machine learning.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-hairline)]">
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href="#projects"
-                    className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono text-xs uppercase tracking-widest font-semibold transition-all duration-300 shadow-md shadow-[#e0531f]/20 hover:-translate-y-0.5"
-                  >
-                    <span>Explore Selected Work</span>
-                    <ArrowDownRight size={16} className="transition-transform duration-300 group-hover:rotate-[-45deg]" />
-                  </a>
-
-                  <a
-                    href="#contact"
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-[var(--text-primary)] font-mono text-xs uppercase tracking-widest font-medium transition-all duration-300 hover:-translate-y-0.5"
-                  >
-                    <span>Get in touch</span>
-                  </a>
-
-                  <a
-                    href="/Kasak_Resume.pdf"
-                    download="Kasak_Resume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-3.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--accent)] font-mono text-xs uppercase tracking-widest font-semibold transition-colors"
-                  >
-                    <Download size={14} />
-                    <span>Resume PDF</span>
-                  </a>
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 border-t border-l border-[var(--border-hairline)]">
+              {/* Stat Box 1: GATE 2026 */}
+              <div className="p-6 border-r border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex flex-col justify-between">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
+                  <span>NATIONAL EXAM · 01</span>
+                  <span className="w-2 h-2 bg-[#E8B33B]" aria-hidden="true" />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] tracking-tight mt-3">
+                  GATE 2026
+                </div>
+                <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1.5">
+                  Qualified — Artificial Intelligence &amp; Data Science
                 </div>
               </div>
-            </div>
 
-          </div>
-        </div>
+              {/* Stat Box 2: UGC NET */}
+              <div className="p-6 border-r border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex flex-col justify-between">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
+                  <span>NATIONAL EXAM · 02</span>
+                  <span className="w-2 h-2 bg-[#E4472B]" aria-hidden="true" />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] tracking-tight mt-3">
+                  UGC NET
+                </div>
+                <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1.5">
+                  Qualified — Computer Science &amp; Applications
+                </div>
+              </div>
 
-      </div>
-
-      {/* Minimal Architectural Key Benchmarks Ribbon */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-12 pt-8 border-t border-[var(--border-hairline)] relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10">
-          <div>
-            <div className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[var(--text-primary)] font-light tracking-tight">
-              94.5<span className="text-[var(--accent)]">%</span>
-            </div>
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mt-1.5">
-              B.Tech AI &amp; Data Science (2026)
-            </div>
-          </div>
-
-          <div>
-            <div className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[var(--text-primary)] font-light tracking-tight">
-              GATE <span className="italic text-[var(--accent)]">2026</span>
-            </div>
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mt-1.5">
-              Qualified · AI &amp; Data Science
-            </div>
-          </div>
-
-          <div>
-            <div className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[var(--text-primary)] font-light tracking-tight">
-              UGC <span className="italic text-[#0d9488]">NET</span>
-            </div>
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mt-1.5">
-              Qualified · Computer Science
-            </div>
-          </div>
-
-          <div>
-            <div className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[var(--text-primary)] font-light tracking-tight">
-              3 <span className="text-xl text-[var(--text-muted)]">Papers</span> + 1 <span className="italic text-[var(--accent)]">Book</span>
-            </div>
-            <div className="font-mono text-[11px] uppercase tracking-widest text-[var(--text-muted)] mt-1.5">
-              Published ML Authorship
+              {/* Stat Box 3: 4 Publications */}
+              <div className="p-6 border-r border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] flex flex-col justify-between">
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
+                  <span>SCHOLARSHIP · 03</span>
+                  <span className="w-2 h-2 bg-[#E8B33B]" aria-hidden="true" />
+                </div>
+                <div className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] tracking-tight mt-3">
+                  4 Publications
+                </div>
+                <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1.5">
+                  1 Authored ML Book (Eliva Press) &amp; 3 Research Papers
+                </div>
+              </div>
             </div>
           </div>
         </div>

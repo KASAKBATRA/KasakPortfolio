@@ -4,45 +4,45 @@
 
 :root,
 html.light {
-  /* Default Theme: Warm Alabaster, Cashmere & Botanical Teal/Terracotta (No Black) */
-  --bg-canvas: #f4efe6;
-  --bg-surface: #fbf8f3;
-  --bg-surface-elevated: #ebe4d8;
-  --card-bg: #fffdf9;
-  --border-hairline: #d8cfc0;
+  /* Editorial Research Journal Palette — Warm Cream & Ink Black */
+  --bg-canvas: #F3EDE2;
+  --bg-surface: #EBE3D5;
+  --bg-surface-elevated: #E4DBC9;
+  --card-bg: #F3EDE2;
+  --border-hairline: #C8C1B2;
 
-  /* Strict text color tokens meeting WCAG AAA/AA standards */
-  --text-primary: #1a211e;    /* Deep Forest Charcoal - 15.2:1 on #f4efe6 */
-  --text-secondary: #3d4a44;  /* Botanical Slate - 8.4:1 on #f4efe6 */
-  --text-muted: #5c6b64;      /* Sage Muted - 5.1:1 on #f4efe6 */
-  --text-ink: #1a211e;
+  /* Ink & Muted Label Tokens */
+  --text-primary: #141414;
+  --text-secondary: #2B2A27;
+  --text-muted: #8A8577;
+  --text-muted-readable: #5C574B;
+  --text-ink: #141414;
 
-  /* Accent tokens */
-  --accent: #e0531f;          /* Terracotta Persimmon */
-  --accent-small: #c23f0e;    /* 5.4:1 AA for small labels/tags */
-  --accent-hover: #c94514;
-  --accent-muted: rgba(224, 83, 31, 0.12);
+  /* Accent 1: Tomato Red (#E4472B) & Accent 2: Mustard (#E8B33B) */
+  --accent: #E4472B;
+  --accent-small: #C9381E;
+  --accent-hover: #C9381E;
+  --accent-mustard: #E8B33B;
 }
 
 html.dark {
-  /* Secondary Theme: Midnight Nord Indigo & Teal (No Pure Black) */
-  --bg-canvas: #131b2e;
-  --bg-surface: #1a243b;
-  --bg-surface-elevated: #222f4c;
-  --card-bg: #182238;
-  --border-hairline: #2d3d5e;
+  /* Inverted Editorial Palette — Ink Background & Warm Cream Text */
+  --bg-canvas: #141414;
+  --bg-surface: #1D1C1A;
+  --bg-surface-elevated: #262522;
+  --card-bg: #141414;
+  --border-hairline: #38352F;
 
-  /* Strict text color tokens meeting WCAG standards */
-  --text-primary: #f4f1ea;
-  --text-secondary: #c5d1e0;
-  --text-muted: #8ea0b8;
-  --text-ink: #f4f1ea;
+  --text-primary: #F3EDE2;
+  --text-secondary: #D8D1C5;
+  --text-muted: #8A8577;
+  --text-muted-readable: #ACA697;
+  --text-ink: #F3EDE2;
 
-  /* Accent tokens */
-  --accent: #ff6a2b;
-  --accent-small: #ff8a57;
-  --accent-hover: #ff7e45;
-  --accent-muted: rgba(255, 106, 43, 0.16);
+  --accent: #E4472B;
+  --accent-small: #F05D43;
+  --accent-hover: #F05D43;
+  --accent-mustard: #E8B33B;
 }
 
 @layer base {
@@ -50,7 +50,7 @@ html.dark {
     scroll-behavior: smooth;
     color-scheme: light;
   }
-  
+
   html.dark {
     color-scheme: dark;
   }
@@ -59,60 +59,26 @@ html.dark {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: #ffffff;
+    background-color: var(--accent-mustard);
+    color: #141414;
   }
 
-  /* Content is visible by default in base CSS (Phase 1 failsafe requirement) */
-  .reveal-init {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Only hide elements initially if JS is active and animates */
-  .js-anim .reveal-init {
-    opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .js-anim .reveal-init.is-revealed,
-  .failsafe-revealed .reveal-init {
-    opacity: 1 !important;
-    transform: none !important;
+  /* Visible focus state for keyboard accessibility */
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
-/* Subtle Film Grain Noise Overlay */
-.grain-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 99;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-html.light .grain-overlay {
-  opacity: 0.022;
-}
-
-/* Subtle Dot Grid Background in Hero */
-.hero-dot-grid {
-  background-image: radial-gradient(var(--border-hairline) 1.2px, transparent 1.2px);
-  background-size: 28px 28px;
-}
-
-/* Hairline Borders */
+/* Thin 1px horizontal and vertical editorial rules */
 .hairline-b {
   border-bottom: 1px solid var(--border-hairline);
 }
@@ -133,120 +99,63 @@ html.light .grain-overlay {
   border: 1px solid var(--border-hairline);
 }
 
-/* Editorial Monospace Badge */
+/* Editorial Monospace Metadata Label */
 .mono-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-muted-readable);
 }
 
-/* Hand-drawn Underline Animation */
-.hand-drawn-path {
-  stroke-dasharray: 400;
-  stroke-dashoffset: 400;
-  animation: drawUnderline 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
-}
-
-@keyframes drawUnderline {
+/* Subtle Editorial Fade-In on Load */
+@keyframes editorialFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-/* Custom Cursor */
-@media (pointer: fine) {
-  .cursor-dot {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 8px;
-    height: 8px;
-    background-color: var(--accent);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-                background-color 0.2s ease,
-                opacity 0.2s ease;
-  }
-
-  .cursor-ring {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgba(255, 106, 43, 0.45);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: transform 0.08s ease-out,
-                width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.25s ease;
-  }
-
-  .cursor-hover .cursor-dot {
-    width: 14px;
-    height: 14px;
-    background-color: var(--accent);
-  }
-
-  .cursor-hover .cursor-ring {
-    width: 48px;
-    height: 48px;
-    border-color: var(--accent);
-    background-color: rgba(255, 106, 43, 0.08);
-  }
+.editorial-fade {
+  animation: editorialFadeIn 0.65s ease-out both;
 }
 
-@media (pointer: coarse) {
-  .cursor-dot, .cursor-ring {
-    display: none !important;
-  }
+/* Editorial Link Hover Underline Animation */
+.editorial-underline {
+  position: relative;
+  display: inline-block;
 }
 
-/* Bento Card Styling */
-.bento-card {
-  background-color: var(--card-bg);
-  border: 1px solid var(--border-hairline);
-  transition: border-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+.editorial-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
 }
 
-.bento-card:hover {
-  border-color: rgba(255, 106, 43, 0.4);
+.editorial-underline:hover::after,
+.editorial-underline:focus-visible::after {
+  transform: scaleX(1);
 }
 
-/* 3D Perspective Wrappers */
-.perspective-container {
-  perspective: 1200px;
-  transform-style: preserve-3d;
-}
-
-/* Reduced Motion Mode */
+/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .hand-drawn-path {
-    stroke-dashoffset: 0 !important;
-  }
-
-  .cursor-dot, .cursor-ring {
-    display: none !important;
-  }
-
-  .reveal-init {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

@@ -2,29 +2,36 @@ package com.example.kasakportfolio.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Warm Editorial Alabaster / Cashmere & Botanical Teal-Terracotta Palette (No Black Theme)
-val CanvasAlabaster = Color(0xFFF4EFE6)
-val SurfaceCream = Color(0xFFFBF8F3)
-val SurfaceSand = Color(0xFFEBE4D8)
-val HairlineSand = Color(0xFFD8CFC0)
+// Editorial Research Journal Palette
+// Background: warm cream #F3EDE2
+// Primary text: ink black #141414
+// Accent 1: tomato red #E4472B
+// Accent 2: mustard #E8B33B
+// Muted lines and labels: #8A8577
+val CanvasAlabaster = Color(0xFFF3EDE2)
+val SurfaceCream = Color(0xFFEBE3D5)
+val SurfaceSand = Color(0xFFE4DBC9)
+val HairlineSand = Color(0xFFC8C1B2)
 
-val AccentOrange = Color(0xFFE0531F)
-val AccentOrangeHover = Color(0xFFC84312)
-val AccentOrangeMuted = Color(0x22E0531F)
-val AccentTeal = Color(0xFF0D9488)
-val AccentTealMuted = Color(0x220D9488)
+val AccentOrange = Color(0xFFE4472B) // Tomato Red (#E4472B)
+val AccentOrangeHover = Color(0xFFC9381E)
+val AccentOrangeMuted = Color(0x22E4472B)
+val AccentMustard = Color(0xFFE8B33B) // Mustard (#E8B33B)
+val AccentTeal = Color(0xFFE8B33B)
+val AccentTealMuted = Color(0x22E8B33B)
 
-val TextInk = Color(0xFF1A211E)
-val TextMuted = Color(0xFF4E5D56)
-val TextFaint = Color(0xFF6E7D76)
+val TextInk = Color(0xFF141414) // Ink Black (#141414)
+val TextMuted = Color(0xFF5C574B)
+val TextLabelMuted = Color(0xFF8A8577) // Muted Labels (#8A8577)
+val TextFaint = Color(0xFF8A8577)
 
-val StatusGreen = Color(0xFF0D9488)
-val StatusAmber = Color(0xFFD97706)
+val StatusGreen = Color(0xFF141414)
+val StatusAmber = Color(0xFFE8B33B)
 
-// Legacy symbol aliases mapped to the Warm Editorial Alabaster palette
+// Legacy symbol aliases mapped to the Editorial Research Journal palette
 val CanvasDark = CanvasAlabaster
-val SurfaceDark = SurfaceCream
-val SurfaceElevatedDark = SurfaceSand
+val SurfaceDark = CanvasAlabaster
+val SurfaceElevatedDark = SurfaceCream
 val HairlineDark = HairlineSand
 
 val Slate950 = CanvasAlabaster
@@ -41,15 +48,15 @@ val PrimaryBlue = AccentOrange
 val PrimaryBlueLight = AccentOrangeHover
 val PrimaryBlueDark = AccentOrange
 
-val AccentCyan = AccentTeal
-val AccentCyanLight = AccentTeal
+val AccentCyan = AccentMustard
+val AccentCyanLight = AccentMustard
 val AccentPurple = AccentOrange
 val AccentPurpleLight = AccentOrangeHover
 val AccentPink = AccentOrange
 val AccentPinkLight = AccentOrangeHover
 val AccentGreen = StatusGreen
-val AccentYellow = StatusAmber
+val AccentYellow = AccentMustard
 
-val CardBackground = SurfaceCream
+val CardBackground = CanvasAlabaster
 val CardBorder = HairlineSand
-val GlassBackground = SurfaceCream
+val GlassBackground = CanvasAlabaster

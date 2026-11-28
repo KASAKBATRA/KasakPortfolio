@@ -1,5 +1,4 @@
 import React from 'react';
-import AuditUniverseCanvas from '../components/ThreeCanvas/AuditUniverseCanvas';
 import Hero from '../components/Hero';
 import Experience from '../components/Experience';
 import Projects from '../components/Projects';
@@ -10,33 +9,27 @@ import Contact from '../components/Contact';
 
 const HomePage: React.FC = () => {
   return (
-    <div className="relative min-h-screen">
-      {/* Fixed Full-Screen 3D WebGL Narrative Canvas */}
-      <AuditUniverseCanvas />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Asymmetric Editorial Hero with 3 Stat Boxes */}
+      <Hero />
 
-      {/* Real Semantic HTML Content Overlaid on the 3D Canvas with Generous Spatial Breathing Room */}
-      <div className="relative z-10">
-        {/* Stage 00: Hero Manifesto & Key Benchmarks Ribbon */}
-        <Hero />
+      {/* 01 — Experience: Vertical Timeline with Thin Rule & Tomato Red Dot Markers */}
+      <Experience />
 
-        {/* Stage 01: Experience & Remote Audit Ledger */}
-        <Experience />
+      {/* 02 — Projects: Editorial List with Featured First Project & Sliding Hover Arrow */}
+      <Projects />
 
-        {/* Stage 02: Asymmetric 3D Floating Project Exhibitions */}
-        <Projects />
+      {/* 03 — Writing / Publications: Mustard Featured Book Block + Clean Journal Table */}
+      <Research />
 
-        {/* Stage 03A: Research Index Cards & 3D Interactive Page-Turning Book */}
-        <Research />
+      {/* 04 — Skills: Grid of Pill-Free Labels Separated by Thin Rules */}
+      <Skills />
 
-        {/* Stage 03B: Interactive Orbital Skill Constellation */}
-        <Skills />
+      {/* 05 — Education: B.Tech AI & Data Science + National Qualifications */}
+      <Education />
 
-        {/* Stage 04A: Academic Distinction, Certificates Ledger & Community Filmstrip */}
-        <Education />
-
-        {/* Stage 04B: Resolved Audit-Ready Horizon & Direct Contact */}
-        <Contact />
-      </div>
+      {/* 06 — Contact: "Let's talk data." with Big Animated Underline Email Link */}
+      <Contact />
     </div>
   );
 };
