@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -24,20 +23,18 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.random.Random
 
-private data class ParticleSeed(
-    val chaosX: Float,
-    val chaosY: Float,
+private data class LuminousNode(
+    val peripheralX: Float,
+    val peripheralY: Float,
     val gridX: Float,
     val gridY: Float,
     val orbitAngle: Float,
     val orbitRadius: Float,
     val phase: Float,
-    val driftSpeed: Float,
-    val isAnomaly: Boolean,
-    val isValidated: Boolean,
-    val sizeDp: Float
+    val speed: Float,
+    val colorType: Int,
+    val radiusPx: Float
 )
 
 @Composable
@@ -48,39 +45,39 @@ fun AuditUniverseBackdrop(
 ) {
     val tealColor = AccentTeal
     val terracottaColor = AccentOrange
-    val sageColor = Color(0xFF6B7F75)
-    val sandStoneColor = Color(0xFFC4B7A3)
+    val goldColor = Color(0xFFD99B4E)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "universe_drift")
+    val infiniteTransition = rememberInfiniteTransition(label = "astrolabe_drift")
     val timePhase by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = (2f * PI).toFloat(),
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            animation = tween(durationMillis = 20000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "time_phase"
     )
 
-    val particles = remember {
-        val rng = Random(42)
-        val count = 135
-        val cols = 9
+    val nodes = remember {
+        val count = 42
+        val cols = 7
         List(count) { i ->
+            val angle = (i.toFloat() / count) * (2f * PI.toFloat())
+            val rx = 0.34f + (i % 3) * 0.06f
+            val ry = 0.36f + (i % 4) * 0.05f
             val col = i % cols
             val row = i / cols
-            ParticleSeed(
-                chaosX = rng.nextFloat(),
-                chaosY = rng.nextFloat(),
+            LuminousNode(
+                peripheralX = (0.5f + cos(angle) * rx).coerceIn(0.06f, 0.94f),
+                peripheralY = (0.5f + sin(angle) * ry).coerceIn(0.06f, 0.94f),
                 gridX = (col + 0.8f) / (cols + 0.6f),
                 gridY = (row + 1f) / ((count / cols) + 2f),
-                orbitAngle = (i.toFloat() / count) * (2f * PI.toFloat()) * 3f,
-                orbitRadius = 0.14f + (i % 6) * 0.058f,
-                phase = rng.nextFloat() * (2f * PI.toFloat()),
-                driftSpeed = 0.6f + rng.nextFloat() * 0.8f,
-                isAnomaly = i % 10 == 0,
-                isValidated = i % 3 == 0,
-                sizeDp = if (i % 10 == 0) 11f else if (i % 3 == 0) 7.5f else 5.5f
+                orbitAngle = angle,
+                orbitRadius = 0.22f + (i % 5) * 0.045f,
+                phase = i * 0.45f,
+                speed = 0.5f + (i % 4) * 0.2f,
+                colorType = i % 3,
+                radiusPx = if (i % 4 == 0) 6.5f else 4.2f
             )
         }
     }
@@ -90,151 +87,128 @@ fun AuditUniverseBackdrop(
         val h = size.height
         val t = scrollProgress.coerceIn(0f, 1f)
 
-        // Architectural background dot matrix grid
-        val gridStep = 72f
-        val colsCount = (w / gridStep).toInt()
-        val rowsCount = (h / gridStep).toInt()
-        for (gx in 1..colsCount) {
-            for (gy in 1..rowsCount) {
-                drawCircle(
-                    color = sandStoneColor.copy(alpha = 0.28f),
-                    radius = 1.6f,
-                    center = Offset(gx * gridStep, gy * gridStep)
-                )
+        // 1. Silky Topographic Harmonic Wave Lines
+        val waveCount = 5
+        val steps = 40
+        for (wIdx in 0 until waveCount) {
+            val baseY = h * (0.22f + wIdx * 0.15f)
+            val wavePath = Path()
+            for (s in 0..steps) {
+                val ratio = s.toFloat() / steps
+                val x = ratio * w
+                val yOffset = sin(ratio * 6f + timePhase + wIdx * 0.9f + t * 4f) * 24f
+                val y = baseY + yOffset
+                if (s == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
             }
-        }
-
-        // Interactive 3D Geometric Gyroscope Rings in Upper-Right & Lower-Left Depth
-        val ringCenter = Offset(
-            x = w * (0.78f - sin(t * PI.toFloat()) * 0.18f),
-            y = h * (0.20f + t * 0.45f)
-        )
-        rotate(degrees = t * 220f + (timePhase * 18f), pivot = ringCenter) {
-            drawCircle(
-                color = terracottaColor.copy(alpha = 0.18f),
-                radius = w * 0.30f,
-                center = ringCenter,
-                style = Stroke(width = 1.8f)
-            )
-            drawCircle(
-                color = tealColor.copy(alpha = 0.16f),
-                radius = w * 0.21f,
-                center = ringCenter,
-                style = Stroke(width = 1.5f)
-            )
-            // Inner geometric diamond wireframe
-            val r = w * 0.14f
-            val diamondPath = Path().apply {
-                moveTo(ringCenter.x, ringCenter.y - r)
-                lineTo(ringCenter.x + r, ringCenter.y)
-                lineTo(ringCenter.x, ringCenter.y + r)
-                lineTo(ringCenter.x - r, ringCenter.y)
-                close()
+            val waveColor = when (wIdx % 3) {
+                0 -> terracottaColor.copy(alpha = 0.11f)
+                1 -> tealColor.copy(alpha = 0.11f)
+                else -> goldColor.copy(alpha = 0.12f)
             }
             drawPath(
-                path = diamondPath,
-                color = terracottaColor.copy(alpha = 0.15f),
-                style = Stroke(width = 1.5f)
+                path = wavePath,
+                color = waveColor,
+                style = Stroke(width = 1.6f)
+            )
+        }
+
+        // 2. Architectural 3D Astrolabe Gyroscope Rings (Right Periphery)
+        val ringCenter = Offset(
+            x = w * 0.80f,
+            y = h * (0.22f + t * 0.35f)
+        )
+        rotate(degrees = t * 180f + (timePhase * 20f), pivot = ringCenter) {
+            drawCircle(
+                color = terracottaColor.copy(alpha = 0.16f),
+                radius = w * 0.26f,
+                center = ringCenter,
+                style = Stroke(width = 1.6f)
+            )
+            drawCircle(
+                color = tealColor.copy(alpha = 0.15f),
+                radius = w * 0.18f,
+                center = ringCenter,
+                style = Stroke(width = 1.4f)
+            )
+            drawCircle(
+                color = goldColor.copy(alpha = 0.16f),
+                radius = w * 0.11f,
+                center = ringCenter,
+                style = Stroke(width = 1.2f)
             )
         }
 
         // Touch ripple halo when user interacts with the screen
         touchPoint?.let { tp ->
             drawCircle(
-                color = terracottaColor.copy(alpha = 0.12f),
-                radius = 140f + sin(timePhase * 3f) * 18f,
+                color = terracottaColor.copy(alpha = 0.14f),
+                radius = 120f + sin(timePhase * 3f) * 14f,
                 center = tp,
-                style = Stroke(width = 2f)
+                style = Stroke(width = 1.8f)
             )
             drawCircle(
-                color = tealColor.copy(alpha = 0.10f),
-                radius = 85f,
+                color = tealColor.copy(alpha = 0.12f),
+                radius = 70f,
                 center = tp,
-                style = Stroke(width = 1.5f)
+                style = Stroke(width = 1.3f)
             )
         }
 
-        // Interpolate each 3D cube across the narrative scroll stages + live ambient float + touch repulsion
-        particles.forEachIndexed { idx, p ->
+        // 3. Delicate Luminous Circular Constellation Nodes (No Dark or Grey Cubes!)
+        nodes.forEach { n ->
+            val floatX = cos(timePhase * n.speed + n.phase) * 10f
+            val floatY = sin(timePhase * n.speed + n.phase) * 10f
+
+            val orbitX = 0.5f + cos(n.orbitAngle + t * 3.2f + timePhase * 0.25f) * n.orbitRadius
+            val orbitY = 0.5f + sin(n.orbitAngle + t * 3.2f + timePhase * 0.25f) * n.orbitRadius
+
             val baseX: Float
             val baseY: Float
-            val alpha: Float
-            val color: Color
-
-            val floatOffsetX = cos(timePhase * p.driftSpeed + p.phase) * 14f
-            val floatOffsetY = sin(timePhase * p.driftSpeed + p.phase) * 14f
-
-            val orbitX = 0.5f + cos(p.orbitAngle + t * 4f + timePhase * 0.3f) * p.orbitRadius
-            val orbitY = 0.5f + sin(p.orbitAngle + t * 4f + timePhase * 0.3f) * p.orbitRadius * (w / h.coerceAtLeast(1f))
-
-            if (t < 0.32f) {
-                // Stage 0 -> Stage 1: Chaos Cloud to Validated Ledger Grid
-                val localT = (t / 0.32f).coerceIn(0f, 1f)
-                val ease = localT * localT * (3f - 2f * localT)
-                baseX = (p.chaosX + (p.gridX - p.chaosX) * ease) * w + floatOffsetX * (1f - ease * 0.6f)
-                baseY = (p.chaosY + (p.gridY - p.chaosY) * ease) * h + floatOffsetY * (1f - ease * 0.6f)
-                color = when {
-                    p.isAnomaly -> terracottaColor
-                    p.isValidated -> tealColor
-                    else -> sageColor
-                }
-                alpha = if (p.isAnomaly) 0.42f else 0.24f
-            } else if (t < 0.68f) {
-                // Stage 1 -> Stage 2 & 3: Validated Grid to Anomaly Wave & Orbital Constellation
-                val localT = ((t - 0.32f) / 0.36f).coerceIn(0f, 1f)
-                val ease = localT * localT * (3f - 2f * localT)
-                baseX = (p.gridX + (orbitX - p.gridX) * ease) * w + floatOffsetX * 0.5f
-                baseY = (p.gridY + (orbitY - p.gridY) * ease) * h + floatOffsetY * 0.5f
-                color = when {
-                    p.isAnomaly -> terracottaColor
-                    p.isValidated -> tealColor
-                    else -> sageColor
-                }
-                alpha = if (p.isAnomaly) 0.50f else 0.26f
+            if (t < 0.35f) {
+                val ease = (t / 0.35f).coerceIn(0f, 1f)
+                baseX = (n.peripheralX + (n.gridX - n.peripheralX) * ease) * w + floatX
+                baseY = (n.peripheralY + (n.gridY - n.peripheralY) * ease) * h + floatY
+            } else if (t < 0.72f) {
+                val ease = ((t - 0.35f) / 0.37f).coerceIn(0f, 1f)
+                baseX = (n.gridX + (orbitX - n.gridX) * ease) * w + floatX
+                baseY = (n.gridY + (orbitY - n.gridY) * ease) * h + floatY
             } else {
-                // Stage 3 -> Stage 4: Constellation to Clean Audit-Ready Horizon
-                val localT = ((t - 0.68f) / 0.32f).coerceIn(0f, 1f)
-                val ease = localT * localT * (3f - 2f * localT)
-                baseX = (orbitX + (p.gridX - orbitX) * ease) * w + floatOffsetX * 0.3f
-                baseY = (orbitY + (p.gridY - orbitY) * ease) * h + floatOffsetY * 0.3f
-                color = if (idx % 2 == 0) tealColor else terracottaColor
-                alpha = 0.28f
+                val ease = ((t - 0.72f) / 0.28f).coerceIn(0f, 1f)
+                baseX = (orbitX + (n.gridX - orbitX) * ease) * w + floatX
+                baseY = (orbitY + (n.gridY - orbitY) * ease) * h + floatY
             }
 
-            // Apply interactive touch/pointer repulsion nudge
             var finalX = baseX
             var finalY = baseY
             touchPoint?.let { tp ->
                 val dx = baseX - tp.x
                 val dy = baseY - tp.y
                 val distSq = dx * dx + dy * dy
-                val repelRadius = 180f
+                val repelRadius = 160f
                 if (distSq < repelRadius * repelRadius && distSq > 1f) {
                     val dist = sqrt(distSq)
-                    val force = (1f - dist / repelRadius) * 52f
-                    finalX += (dx / dist) * force
-                    finalY += (dy / dist) * force
+                    val push = (1f - dist / repelRadius) * 44f
+                    finalX += (dx / dist) * push
+                    finalY += (dy / dist) * push
                 }
             }
 
-            rotate(
-                degrees = (idx * 19f) + t * 240f + (timePhase * 25f),
-                pivot = Offset(finalX, finalY)
-            ) {
-                drawRect(
-                    color = color.copy(alpha = alpha),
-                    topLeft = Offset(finalX - p.sizeDp / 2f, finalY - p.sizeDp / 2f),
-                    size = Size(p.sizeDp, p.sizeDp)
-                )
-                if (p.isAnomaly) {
-                    drawRect(
-                        color = terracottaColor.copy(alpha = alpha * 0.6f),
-                        topLeft = Offset(finalX - p.sizeDp * 0.8f, finalY - p.sizeDp * 0.8f),
-                        size = Size(p.sizeDp * 1.6f, p.sizeDp * 1.6f),
-                        style = Stroke(width = 1.2f)
-                    )
-                }
+            val nodeColor = when (n.colorType) {
+                0 -> terracottaColor
+                1 -> tealColor
+                else -> goldColor
             }
+
+            drawCircle(
+                color = nodeColor.copy(alpha = 0.32f),
+                radius = n.radiusPx,
+                center = Offset(finalX, finalY)
+            )
+            drawCircle(
+                color = nodeColor.copy(alpha = 0.12f),
+                radius = n.radiusPx * 2.1f,
+                center = Offset(finalX, finalY)
+            )
         }
     }
 }

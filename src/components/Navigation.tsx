@@ -59,15 +59,13 @@ const Navigation: React.FC = () => {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 flex justify-center ${
-          isScrolled ? 'py-3 sm:py-4 px-4' : 'py-5 sm:py-6 px-4 sm:px-8 bg-transparent'
+          isScrolled ? 'py-2.5 sm:py-3 px-4' : 'py-3.5 sm:py-4 px-4 sm:px-8'
         }`}
       >
         <nav
           aria-label="Main Navigation"
-          className={`w-full max-w-7xl mx-auto flex items-center justify-between transition-all duration-300 ${
-            isScrolled
-              ? 'bg-[var(--card-bg)]/95 backdrop-blur-md px-5 py-2.5 rounded-full hairline-all shadow-xl max-w-5xl'
-              : ''
+          className={`w-full mx-auto flex items-center justify-between transition-all duration-300 bg-[var(--card-bg)]/92 backdrop-blur-xl px-5 sm:px-6 py-2.5 rounded-full hairline-all shadow-md ${
+            isScrolled ? 'max-w-5xl shadow-xl' : 'max-w-7xl'
           }`}
         >
           {/* Logo / Brand Name */}
