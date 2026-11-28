@@ -3,46 +3,30 @@
 @tailwind utilities;
 
 :root,
-html.light {
-  /* Editorial Research Journal Palette — Warm Cream & Ink Black */
-  --bg-canvas: #F3EDE2;
-  --bg-surface: #EBE3D5;
-  --bg-surface-elevated: #E4DBC9;
-  --card-bg: #F3EDE2;
-  --border-hairline: #C8C1B2;
-
-  /* Ink & Muted Label Tokens */
-  --text-primary: #141414;
-  --text-secondary: #2B2A27;
-  --text-muted: #8A8577;
-  --text-muted-readable: #5C574B;
-  --text-ink: #141414;
-
-  /* Accent 1: Tomato Red (#E4472B) & Accent 2: Mustard (#E8B33B) */
-  --accent: #E4472B;
-  --accent-small: #C9381E;
-  --accent-hover: #C9381E;
-  --accent-mustard: #E8B33B;
-}
-
+html.light,
 html.dark {
-  /* Inverted Editorial Palette — Ink Background & Warm Cream Text */
-  --bg-canvas: #141414;
-  --bg-surface: #1D1C1A;
-  --bg-surface-elevated: #262522;
-  --card-bg: #141414;
-  --border-hairline: #38352F;
+  /* Official Audit Working Paper ("Audit Ledger") Palette */
+  --bg-paper: #F4F1EA;
+  --bg-canvas: #F4F1EA;
+  --bg-surface: #ECE7DC;
+  --bg-surface-elevated: #E3DDD0;
+  --card-bg: #F4F1EA;
 
-  --text-primary: #F3EDE2;
-  --text-secondary: #D8D1C5;
-  --text-muted: #8A8577;
-  --text-muted-readable: #ACA697;
-  --text-ink: #F3EDE2;
+  /* Ink & Ruled Hairlines */
+  --text-ink: #111827;
+  --text-primary: #111827;
+  --text-secondary: #1F2937;
+  --text-muted: #4B5563;
+  --text-muted-readable: #374151;
+  --border-hairline: #C7C1B4;
+  --border-strong: #111827;
 
-  --accent: #E4472B;
-  --accent-small: #F05D43;
-  --accent-hover: #F05D43;
-  --accent-mustard: #E8B33B;
+  /* Oxblood Accent (#7A1F2B) & Signal Yellow (#F2E205) */
+  --accent-oxblood: #7A1F2B;
+  --accent: #7A1F2B;
+  --accent-small: #7A1F2B;
+  --accent-hover: #5E1620;
+  --signal-yellow: #F2E205;
 }
 
 @layer base {
@@ -51,68 +35,78 @@ html.dark {
     color-scheme: light;
   }
 
-  html.dark {
-    color-scheme: dark;
-  }
-
   body {
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 17.5px;
-    line-height: 1.62;
+    background-color: var(--bg-paper);
+    color: var(--text-ink);
+    /* Faint dotted working-paper grid */
+    background-image: radial-gradient(rgba(17, 24, 39, 0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: 0 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: var(--accent-mustard);
-    color: #141414;
+    background-color: var(--signal-yellow);
+    color: var(--text-ink);
   }
 
-  /* Visible focus state for keyboard accessibility */
+  /* High-contrast visible focus state */
   *:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-oxblood);
     outline-offset: 3px;
   }
 }
 
-/* Thin 1px horizontal and vertical editorial rules */
-.hairline-b {
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.hairline-t {
-  border-top: 1px solid var(--border-hairline);
-}
-
-.hairline-l {
-  border-left: 1px solid var(--border-hairline);
-}
-
-.hairline-r {
-  border-right: 1px solid var(--border-hairline);
-}
-
-.hairline-all {
-  border: 1px solid var(--border-hairline);
-}
-
-/* Editorial Monospace Metadata Label */
-.mono-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
+/* Official VERIFIED Audit Stamp (Rotated 2deg, Oxblood Border, IBM Plex Mono) */
+.verified-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border: 1.5px solid var(--accent-oxblood);
+  color: var(--accent-oxblood);
+  background-color: var(--signal-yellow);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted-readable);
+  transform: rotate(-2deg);
+  user-select: none;
 }
 
-/* Subtle Editorial Fade-In on Load */
-@keyframes editorialFadeIn {
+.verified-stamp-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border: 1.5px solid var(--accent-oxblood);
+  color: var(--accent-oxblood);
+  background-color: transparent;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(2deg);
+  user-select: none;
+  transition: background-color 0.2s ease;
+}
+
+.group:hover .verified-stamp-plain {
+  background-color: var(--signal-yellow);
+}
+
+/* Subtle Working-Paper Row Fade-In */
+@keyframes ledgerFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -121,34 +115,9 @@ html.dark {
 }
 
 .editorial-fade {
-  animation: editorialFadeIn 0.65s ease-out both;
+  animation: ledgerFadeIn 0.45s ease-out both;
 }
 
-/* Editorial Link Hover Underline Animation */
-.editorial-underline {
-  position: relative;
-  display: inline-block;
-}
-
-.editorial-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -4px;
-  width: 100%;
-  height: 2px;
-  background-color: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s ease;
-}
-
-.editorial-underline:hover::after,
-.editorial-underline:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

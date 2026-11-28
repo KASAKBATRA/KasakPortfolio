@@ -1,38 +1,34 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
-interface PaperRow {
-  index: string;
+interface PublicationEntry {
+  refCode: string;
   title: string;
   venue: string;
-  details: string;
-  year: string;
+  note: string;
   url: string;
 }
 
-const journalPapers: PaperRow[] = [
+const papersList: PublicationEntry[] = [
   {
-    index: '01',
+    refCode: 'PUB-02',
     title: 'Nutricaree: Bridging Nutrition Science and Digital Wellness',
     venue: 'IJEDR',
-    details: 'Volume 13, Issue 4 — Computational Dietetics & Digital Health',
-    year: '2025',
+    note: 'International Journal of Engineering Development and Research (Vol. 13, Issue 4)',
     url: 'https://www.ijedr.org/',
   },
   {
-    index: '02',
+    refCode: 'PUB-03',
     title: 'Data Science Solutions for Next Generation Cities',
     venue: 'IJPREMS',
-    details: 'Vol. 04, Issue 11, pp. 928–930 — Smart City Sensor Telemetry',
-    year: '2024',
+    note: 'International Journal of Progressive Research in Engineering Management and Science (Vol. 04, Issue 11)',
     url: 'https://www.ijprems.com/',
   },
   {
-    index: '03',
+    refCode: 'PUB-04',
     title: 'Image to Pencil Recognition using Machine Learning and OpenCV',
     venue: "NCBISF'24",
-    details: 'National Conference — Computer Vision & Edge Classification',
-    year: '2024',
+    note: 'National Conference Proceedings — Computer Vision & Machine Learning',
     url: 'https://github.com/jyotirana2005/Image-to-Pencil-Recognition-Using-ML-OpenCV',
   },
 ];
@@ -40,200 +36,132 @@ const journalPapers: PaperRow[] = [
 const Research: React.FC = () => {
   return (
     <section
-      id="writing"
-      aria-labelledby="writing-heading"
-      className="py-20 sm:py-28 border-b border-[var(--border-hairline)]"
+      id="publications"
+      aria-labelledby="aud-03-heading"
+      className="py-16 sm:py-24 border-b-2 border-[#111827]"
     >
-      {/* Hidden anchor alias for #research links */}
+      {/* Hidden anchor aliases for smooth compatibility */}
+      <div id="writing" className="sr-only" aria-hidden="true" />
       <div id="research" className="sr-only" aria-hidden="true" />
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="pb-10 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Section Reference Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-10 border-b-2 border-[#111827]">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#E4472B] font-semibold mb-2">
-              03 — WRITING &amp; PUBLICATIONS
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7A1F2B] font-bold">
+              REF // AUD-03
             </div>
             <h2
-              id="writing-heading"
-              className="font-serif text-4xl sm:text-5xl font-normal text-[var(--text-primary)] tracking-[-0.025em]"
+              id="aud-03-heading"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-[-0.03em] uppercase mt-1"
             >
-              Authored Book &amp; Papers.
+              AUD-03 Publications
             </h2>
           </div>
-          <div className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
-            1 MONOGRAPH · 3 PEER-REVIEWED PAPERS
+          <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#374151]">
+            VERIFIED BIBLIOGRAPHY // 04 WORKS
           </div>
         </div>
 
-        {/* 1. Featured Mustard Book Block ("Hello AI") with Typeset Mock Book Cover */}
-        <div className="my-12 bg-[#E8B33B] text-[#141414] border border-[#141414] p-7 sm:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Editorial Monograph Details (7 cols) */}
-            <div className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.14em]">
-                <span className="px-2.5 py-1 bg-[#141414] text-[#F3EDE2] font-semibold">
-                  FEATURED BOOK
-                </span>
-                <span className="text-[#141414]/80 font-medium">
-                  ELIVA PRESS · ISBN 9999331718
-                </span>
-              </div>
-
-              <h3
-                className="font-serif font-normal text-[#141414] tracking-[-0.025em] leading-[1.06]"
-                style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.35rem)' }}
-              >
-                Hello AI: A Friendly Introduction to Machine Learning
-              </h3>
-
-              <p className="text-[17.5px] leading-[1.62] text-[#141414]/90 max-w-[62ch]">
-                An accessible monograph introducing foundational machine learning paradigms, supervised regression, clustering geometry, and neural network intuition for students and practitioners.
-              </p>
-
-              <div className="grid grid-cols-3 gap-4 pt-3 border-t border-[#141414]/25 font-mono text-xs">
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.14em] text-[#141414]/70">
-                    AUTHOR
-                  </div>
-                  <div className="font-semibold text-[#141414] mt-0.5">Kasak</div>
+        {/* 1. Featured Entry at Top: Book "Hello AI" with Ink-Colored Cover Block */}
+        <article className="border-2 border-[#111827] bg-[#F4F1EA] p-6 sm:p-8 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Simple Cover Block in Ink Color (#111827) */}
+            <div className="lg:col-span-4 flex justify-center lg:justify-start">
+              <div className="w-full max-w-[270px] bg-[#111827] text-[#F4F1EA] border-2 border-[#111827] p-6 flex flex-col justify-between aspect-[4/5]">
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F1EA]/70 border-b border-[#F4F1EA]/20 pb-2">
+                  <span>MONOGRAPH // PUB-01</span>
+                  <span>BOOK</span>
                 </div>
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.14em] text-[#141414]/70">
-                    PUBLISHER
-                  </div>
-                  <div className="font-semibold text-[#141414] mt-0.5">Eliva Press</div>
-                </div>
-                <div>
-                  <div className="text-[10px] uppercase tracking-[0.14em] text-[#141414]/70">
-                    ISBN-10
-                  </div>
-                  <div className="font-semibold text-[#141414] mt-0.5">9999331718</div>
-                </div>
-              </div>
 
-              <div className="pt-3 flex flex-wrap items-center gap-6 font-mono text-xs uppercase tracking-[0.14em]">
-                <a
-                  href="https://www.amazon.in/dp/9999331718"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-[#141414] text-[#F3EDE2] hover:bg-[#E4472B] hover:text-white font-semibold transition-colors"
-                >
-                  <span>Order on Amazon</span>
-                  <ArrowUpRight size={14} />
-                </a>
-                <a
-                  href="https://www.elivapress.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[#141414] border-b border-[#141414] pb-0.5 hover:opacity-75 transition-opacity font-semibold"
-                >
-                  <span>Eliva Press Catalog</span>
-                  <ArrowUpRight size={13} />
-                </a>
-              </div>
-            </div>
-
-            {/* Right Column: Typeset Literary Mock Book Cover (5 cols) */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[290px] bg-[#F3EDE2] text-[#141414] border-2 border-[#141414] p-6 flex flex-col justify-between aspect-[3/4] relative">
-                {/* Spine rule on left edge of cover */}
-                <div
-                  className="absolute top-0 bottom-0 left-3 w-[1px] bg-[#141414]/30"
-                  aria-hidden="true"
-                />
-
-                <div className="pl-3 space-y-2">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#8A8577] border-b border-[#141414]/20 pb-2">
-                    <span>ELIVA PRESS</span>
-                    <span>MONOGRAPH</span>
+                <div className="my-6 space-y-2">
+                  <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#F4F1EA] leading-none">
+                    Hello AI
                   </div>
-                  <div className="pt-3 font-serif text-4xl leading-[0.95] tracking-tight text-[#141414]">
-                    Hello <span className="italic text-[#E4472B]">AI</span>.
-                  </div>
-                  <div className="font-serif text-base leading-snug text-[#141414]/85 pt-1">
+                  <div className="font-sans text-sm text-[#F4F1EA]/85 leading-snug">
                     A Friendly Introduction to Machine Learning
                   </div>
                 </div>
 
-                {/* Geometric diagram motif in center of book cover */}
-                <div className="pl-3 my-4 py-4 border-y border-[#141414]/20 flex items-center justify-between font-mono text-[10px] text-[#8A8577]">
-                  <span>f(x) = wx + b</span>
-                  <span className="w-2.5 h-2.5 bg-[#E4472B] inline-block" />
-                  <span>∇L(θ) → 0</span>
-                </div>
-
-                <div className="pl-3 flex items-end justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
-                  <div>
-                    <div className="text-[#8A8577]">AUTHOR</div>
-                    <div className="font-semibold text-[#141414] text-xs mt-0.5">KASAK</div>
-                  </div>
-                  <div className="text-right text-[#8A8577]">
-                    <div>ISBN</div>
-                    <div className="text-[#141414] font-medium mt-0.5">9999331718</div>
-                  </div>
+                <div className="pt-3 border-t border-[#F4F1EA]/20 font-mono text-[11px] uppercase tracking-[0.1em] text-[#F2E205]">
+                  Eliva Press, ISBN 9999331718
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* 2. Journal & Conference Papers Listed in a Clean Editorial Table */}
-        <div className="mt-14">
-          <div className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--text-muted-readable)] mb-4">
-            JOURNAL &amp; CONFERENCE PROCEEDINGS
-          </div>
+            {/* Right Ledger Description & VERIFIED Stamp */}
+            <div className="lg:col-span-8 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A1F2B] font-bold">
+                  PUB-01 // AUTHORED TEXTBOOK
+                </span>
+                {/* Small VERIFIED Stamp (Rotated 2deg, Oxblood Border, Mono Text) */}
+                <span className="verified-stamp">VERIFIED</span>
+              </div>
 
-          <div className="overflow-x-auto border-t border-[var(--border-hairline)]">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--border-hairline)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
-                  <th className="py-3.5 pr-4 font-normal w-16">NO.</th>
-                  <th className="py-3.5 px-4 font-normal">PUBLICATION TITLE</th>
-                  <th className="py-3.5 px-4 font-normal w-36">VENUE</th>
-                  <th className="py-3.5 px-4 font-normal w-24">YEAR</th>
-                  <th className="py-3.5 pl-4 font-normal text-right w-28">INDEX</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)]">
-                {journalPapers.map((paper) => (
-                  <tr
-                    key={paper.index}
-                    className="group hover:bg-[var(--bg-surface)]/50 transition-colors"
+              <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-[-0.025em]">
+                Hello AI: A Friendly Introduction to Machine Learning
+              </h3>
+
+              <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#111827] font-semibold">
+                PUBLISHER: ELIVA PRESS · ISBN: 9999331718 · AUTHOR: KASAK
+              </div>
+
+              <p className="font-sans text-[17px] leading-[1.6] text-[#1F2937] max-w-[64ch]">
+                Foundational machine learning textbook covering supervised regression, classification boundaries, unsupervised clustering, and neural network intuition for students and practitioners.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-6 font-mono text-xs uppercase tracking-[0.12em]">
+                <a
+                  href="https://www.amazon.in/dp/9999331718"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#7A1F2B] font-bold border-b-2 border-[#7A1F2B] pb-0.5 hover:bg-[#F2E205] hover:text-[#111827] transition-colors"
+                >
+                  <span>AMAZON CATALOG (ISBN 9999331718)</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* 2. Journal & Conference Papers List — Each with a Small Rotated VERIFIED Stamp */}
+        <div className="border-2 border-[#111827] bg-[#F4F1EA] divide-y divide-[#111827]">
+          {papersList.map((paper) => (
+            <article
+              key={paper.refCode}
+              className="group p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#ECE7DC]/60 transition-colors"
+            >
+              <div className="space-y-1.5 max-w-3xl">
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.12em]">
+                  <span className="text-[#7A1F2B] font-bold">{paper.refCode}</span>
+                  <span>·</span>
+                  <span className="font-bold text-[#111827]">{paper.venue}</span>
+                </div>
+
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#111827] group-hover:text-[#7A1F2B] transition-colors tracking-tight">
+                  <a
+                    href={paper.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-baseline gap-2"
                   >
-                    <td className="py-5 pr-4 font-mono text-xs text-[#8A8577] align-top">
-                      {paper.index}
-                    </td>
-                    <td className="py-5 px-4 align-top">
-                      <div className="font-serif text-xl sm:text-2xl text-[var(--text-primary)] group-hover:text-[#E4472B] transition-colors leading-snug">
-                        {paper.title}
-                      </div>
-                      <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1">
-                        {paper.details}
-                      </div>
-                    </td>
-                    <td className="py-5 px-4 font-mono text-xs uppercase tracking-[0.1em] text-[var(--text-primary)] font-semibold align-top">
-                      {paper.venue}
-                    </td>
-                    <td className="py-5 px-4 font-mono text-xs text-[var(--text-muted-readable)] align-top">
-                      {paper.year}
-                    </td>
-                    <td className="py-5 pl-4 font-mono text-xs text-right align-top">
-                      <a
-                        href={paper.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 uppercase tracking-[0.12em] text-[#E4472B] hover:underline font-semibold"
-                      >
-                        <span>Paper</span>
-                        <ArrowUpRight size={13} />
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    <span>{paper.title}</span>
+                    <ArrowUpRight size={15} className="text-[#7A1F2B] flex-shrink-0" />
+                  </a>
+                </h3>
+
+                <p className="font-sans text-[16px] text-[#374151] leading-[1.55]">
+                  {paper.note}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-4 self-start md:self-center flex-shrink-0">
+                <span className="verified-stamp-plain">VERIFIED</span>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

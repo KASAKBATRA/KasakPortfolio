@@ -1,51 +1,31 @@
 import React from 'react';
 
-interface SkillGroup {
-  number: string;
+interface SkillLedgerRow {
+  code: string;
   category: string;
-  items: { name: string; note: string }[];
+  tools: string;
 }
 
-const skillGroups: SkillGroup[] = [
+const skillRows: SkillLedgerRow[] = [
   {
-    number: '01',
+    code: 'CAT-01',
     category: 'Languages',
-    items: [
-      { name: 'Python', note: 'Data Pipelines & ML' },
-      { name: 'SQL', note: 'Audit Queries & Joins' },
-      { name: 'R', note: 'Statistical Modeling' },
-      { name: 'Java', note: 'Object-Oriented Systems' },
-    ],
+    tools: 'Python, SQL, R, Java',
   },
   {
-    number: '02',
+    code: 'CAT-02',
     category: 'Analytics & BI',
-    items: [
-      { name: 'KNIME', note: 'Automated Audit Workflows' },
-      { name: 'Power BI', note: 'Executive Dashboards' },
-      { name: 'Data Validation', note: 'Duplicate & Anomaly Rules' },
-      { name: 'ETL Pipelines', note: 'Public-Sector Reconciliation' },
-    ],
+    tools: 'KNIME, Power BI, Automated Audit Validation, ETL Pipelines',
   },
   {
-    number: '03',
+    code: 'CAT-03',
     category: 'ML & AI',
-    items: [
-      { name: 'Machine Learning', note: 'Regression & Classification' },
-      { name: 'OpenCV', note: 'Computer Vision & Edge Detection' },
-      { name: 'GeoPandas', note: 'Spatial Workforce Clustering' },
-      { name: 'Scikit-learn & Pandas', note: 'Feature Engineering' },
-    ],
+    tools: 'Machine Learning, OpenCV, GeoPandas, Scikit-learn, Pandas',
   },
   {
-    number: '04',
+    code: 'CAT-04',
     category: 'Data & Cloud',
-    items: [
-      { name: 'AWS S3', note: 'Cloud Object Storage' },
-      { name: 'MySQL', note: 'Relational Schema Design' },
-      { name: 'REST APIs', note: 'NREGA & GeM Integrations' },
-      { name: 'Git & Linux', note: 'Reproducible Research' },
-    ],
+    tools: 'AWS S3, MySQL, REST APIs (NREGA & GeM Integrations)',
   },
 ];
 
@@ -53,58 +33,68 @@ const Skills: React.FC = () => {
   return (
     <section
       id="skills"
-      aria-labelledby="skills-heading"
-      className="py-20 sm:py-28 border-b border-[var(--border-hairline)]"
+      aria-labelledby="aud-04-heading"
+      className="py-16 sm:py-24 border-b-2 border-[#111827]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="pb-10 border-b border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Section Reference Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b-2 border-[#111827]">
           <div>
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#E4472B] font-semibold mb-2">
-              04 — SKILLS
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7A1F2B] font-bold">
+              REF // AUD-04
             </div>
             <h2
-              id="skills-heading"
-              className="font-serif text-4xl sm:text-5xl font-normal text-[var(--text-primary)] tracking-[-0.025em]"
+              id="aud-04-heading"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-[-0.03em] uppercase mt-1"
             >
-              Technical Index.
+              AUD-04 Skills
             </h2>
           </div>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
-            LANGUAGES · ANALYTICS &amp; BI · ML &amp; AI · DATA &amp; CLOUD
-          </p>
+          <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#374151]">
+            TECHNICAL CAPABILITY MATRIX
+          </div>
         </div>
 
-        {/* 4-Column Grid of Pill-Free Labels Separated by Thin Rules */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-l border-[var(--border-hairline)]">
-          {skillGroups.map((group) => (
+        {/* Desktop Table: Categories on the Left, Tool Names on the Right, Separated by Hairlines */}
+        <div className="hidden sm:block border-2 border-[#111827] bg-[#F4F1EA]">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b-2 border-[#111827] bg-[#ECE7DC] font-mono text-xs uppercase tracking-[0.14em] text-[#111827]">
+                <th className="py-3.5 px-5 border-r border-[#111827] w-28 font-bold">Ref</th>
+                <th className="py-3.5 px-5 border-r border-[#111827] w-64 font-bold">Category</th>
+                <th className="py-3.5 px-5 font-bold">Verified Tools &amp; Methods</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#111827]">
+              {skillRows.map((row) => (
+                <tr key={row.code} className="hover:bg-[#ECE7DC]/70 transition-colors">
+                  <td className="py-5 px-5 border-r border-[#111827] font-mono text-xs uppercase tracking-[0.12em] text-[#7A1F2B] font-bold">
+                    {row.code}
+                  </td>
+                  <td className="py-5 px-5 border-r border-[#111827] font-display text-xl font-bold text-[#111827]">
+                    {row.category}
+                  </td>
+                  <td className="py-5 px-5 font-mono text-sm text-[#111827] tracking-wide">
+                    {row.tools}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Stacked Cards (No Horizontal Scroll) */}
+        <div className="sm:hidden space-y-3">
+          {skillRows.map((row) => (
             <div
-              key={group.category}
-              className="border-r border-b border-[var(--border-hairline)] p-6 sm:p-7 flex flex-col justify-between"
+              key={row.code}
+              className="border-2 border-[#111827] bg-[#F4F1EA] p-4 space-y-1.5"
             >
-              <div>
-                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8577] pb-3 border-b border-[var(--border-hairline)]">
-                  <span>GROUP {group.number}</span>
-                  <span className="w-2 h-2 bg-[#E8B33B]" aria-hidden="true" />
-                </div>
-
-                <h3 className="font-serif text-2xl text-[var(--text-primary)] mt-4 mb-5">
-                  {group.category}
-                </h3>
-
-                {/* Pill-Free Vertical Ledger Separated by Thin Rules */}
-                <ul className="divide-y divide-[var(--border-hairline)]">
-                  {group.items.map((item) => (
-                    <li key={item.name} className="py-3 flex flex-col">
-                      <span className="font-mono text-sm font-semibold text-[var(--text-primary)] tracking-tight">
-                        {item.name}
-                      </span>
-                      <span className="font-mono text-[11px] text-[var(--text-muted-readable)] mt-0.5">
-                        {item.note}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7A1F2B] font-bold">
+                {row.code} // {row.category}
+              </div>
+              <div className="font-mono text-sm text-[#111827] pt-1 border-t border-[#C7C1B4]">
+                {row.tools}
               </div>
             </div>
           ))}

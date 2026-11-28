@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.kasakportfolio.ui.theme.AccentMustard
 import com.example.kasakportfolio.ui.theme.AccentOrange
 import com.example.kasakportfolio.ui.theme.CanvasAlabaster
 import com.example.kasakportfolio.ui.theme.HairlineDark
@@ -47,10 +48,10 @@ fun PortfolioTopBar(
     modifier: Modifier = Modifier
 ) {
     val navLinks = listOf(
-        Triple(PortfolioScreen.HOME, "00 Index", "nav_home"),
-        Triple(PortfolioScreen.EXPERIENCE, "01 Experience", "nav_experience"),
-        Triple(PortfolioScreen.PROJECTS, "02 Projects", "nav_projects"),
-        Triple(PortfolioScreen.SKILLS, "04 Skills", "nav_skills")
+        Triple(PortfolioScreen.HOME, "AUD-00 Ledger", "nav_home"),
+        Triple(PortfolioScreen.EXPERIENCE, "AUD-01 Experience", "nav_experience"),
+        Triple(PortfolioScreen.PROJECTS, "AUD-02 Projects", "nav_projects"),
+        Triple(PortfolioScreen.SKILLS, "AUD-04 Skills", "nav_skills")
     )
 
     Column(
@@ -63,49 +64,71 @@ fun PortfolioTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 13.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Editorial Masthead Brand: "Kasak." with tomato red period
-            Text(
-                text = buildAnnotatedString {
-                    append("Kasak")
-                    withStyle(SpanStyle(color = AccentOrange)) {
-                        append(".")
-                    }
-                },
-                color = TextInk,
-                fontSize = 24.sp,
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Normal,
-                modifier = Modifier.clickable { onScreenSelected(PortfolioScreen.HOME) }
-            )
+            // Report Header Left: "KASAK / AI & DATA SCIENCE / PORTFOLIO"
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onScreenSelected(PortfolioScreen.HOME) }
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .background(AccentOrange)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.Bold)) {
+                            append("KASAK")
+                        }
+                        withStyle(SpanStyle(color = AccentOrange, fontWeight = FontWeight.Bold)) {
+                            append(" / ")
+                        }
+                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.Medium)) {
+                            append("AI & DATA SCIENCE")
+                        }
+                        withStyle(SpanStyle(color = AccentOrange, fontWeight = FontWeight.Bold)) {
+                            append(" / ")
+                        }
+                        withStyle(SpanStyle(color = TextLabelMuted, fontWeight = FontWeight.Normal)) {
+                            append("PORTFOLIO")
+                        }
+                    },
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    letterSpacing = 1.sp
+                )
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .border(1.dp, TextInk)
                         .clickable(onClick = onContactClick)
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                         .testTag("action_contact")
                 ) {
                     Text(
-                        text = "06 — CONTACT",
+                        text = "AUD-06",
                         color = TextInk,
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.2.sp
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(28.dp)
                         .border(1.dp, HairlineDark)
                         .clickable(onClick = onShareClick)
                         .testTag("action_share"),
@@ -115,22 +138,22 @@ fun PortfolioTopBar(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share Portfolio",
                         tint = TextInk,
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier.size(13.dp)
                     )
                 }
             }
         }
 
-        HorizontalDivider(color = HairlineDark, thickness = 1.dp)
+        HorizontalDivider(color = TextInk, thickness = 1.dp)
 
-        // Monospace Section Index Bar
+        // Monospace Section Anchor Reference Bar (AUD-00 .. AUD-04)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 9.dp)
+                .padding(horizontal = 20.dp, vertical = 8.dp)
                 .testTag("portfolio_bottom_nav"),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             navLinks.forEach { (screen, label, tag) ->
@@ -138,8 +161,9 @@ fun PortfolioTopBar(
                 val parts = label.split(" ")
                 Row(
                     modifier = Modifier
+                        .background(if (isSelected) AccentMustard else CanvasAlabaster)
                         .clickable { onScreenSelected(screen) }
-                        .padding(vertical = 2.dp)
+                        .padding(horizontal = 6.dp, vertical = 3.dp)
                         .testTag(tag),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -147,16 +171,17 @@ fun PortfolioTopBar(
                         text = parts.firstOrNull() ?: "",
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
-                        color = if (isSelected) AccentOrange else TextLabelMuted
+                        fontWeight = FontWeight.Bold,
+                        color = AccentOrange
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = parts.drop(1).joinToString(" ").uppercase(),
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) AccentOrange else TextMuted,
-                        letterSpacing = 1.1.sp
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = TextInk,
+                        letterSpacing = 1.sp
                     )
                 }
             }

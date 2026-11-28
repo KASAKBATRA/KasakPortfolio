@@ -4,76 +4,78 @@ const Education: React.FC = () => {
   return (
     <section
       id="education"
-      aria-labelledby="education-heading"
-      className="py-20 sm:py-28 border-b border-[var(--border-hairline)]"
+      aria-labelledby="aud-05-heading"
+      className="py-16 sm:py-24 border-b-2 border-[#111827]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Section Heading (4 cols) */}
-          <div className="lg:col-span-4 space-y-3">
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#E4472B] font-semibold">
-              05 — EDUCATION
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Section Reference Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b-2 border-[#111827]">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7A1F2B] font-bold">
+              REF // AUD-05
             </div>
             <h2
-              id="education-heading"
-              className="font-serif text-4xl sm:text-5xl font-normal text-[var(--text-primary)] tracking-[-0.025em] leading-[1.05]"
+              id="aud-05-heading"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-[-0.03em] uppercase mt-1"
             >
-              Academic Standing.
+              AUD-05 Education
             </h2>
-            <p className="text-[16px] text-[var(--text-muted-readable)] leading-relaxed pt-1">
-              Undergraduate specialization in Artificial Intelligence &amp; Data Science and national examination qualifications.
-            </p>
           </div>
+          <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#374151]">
+            ACADEMIC &amp; NATIONAL EXAM RECORD
+          </div>
+        </div>
 
-          {/* Right Column: Editorial Degree & Examination Ledger (8 cols) */}
-          <div className="lg:col-span-8 border-t border-[var(--border-hairline)]">
-            {/* Primary Degree Row */}
-            <div className="py-8 border-b border-[var(--border-hairline)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted-readable)]">
-                <span className="text-[#E4472B] font-semibold">2022 – 2026 · NEW DELHI</span>
-                <span className="px-2 py-0.5 bg-[#E8B33B] text-[#141414] font-semibold">
-                  94.5% AGGREGATE
-                </span>
+        {/* Academic Ledger Box */}
+        <div className="border-2 border-[#111827] bg-[#F4F1EA] divide-y divide-[#111827]">
+          {/* Primary Degree Row */}
+          <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A1F2B] font-bold">
+                DEGREE // 2022 – 2026 · 94.5% AGGREGATE
               </div>
-
-              <h3 className="font-serif text-3xl sm:text-4xl text-[var(--text-primary)] tracking-tight mt-3">
+              <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#111827] tracking-tight">
                 B.Tech, Artificial Intelligence &amp; Data Science
               </h3>
-
-              <div className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-muted-readable)] mt-1.5">
-                Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU)
-              </div>
-
-              <p className="text-[17.5px] leading-[1.62] text-[var(--text-secondary)] max-w-[65ch] mt-3">
-                Graduated with distinction (94.5%), focusing on statistical machine learning, database management systems, computer vision, and large-scale data engineering.
+              <p className="font-sans text-[17px] text-[#1F2937] leading-[1.6]">
+                Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU), New Delhi.
               </p>
             </div>
+            <div className="self-start md:self-center">
+              <span className="verified-stamp">VERIFIED</span>
+            </div>
+          </div>
 
-            {/* National Competitive Qualifications Sub-Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]">
-              <div className="py-6 sm:pr-6">
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8577]">
-                  GRADUATE APTITUDE TEST IN ENGINEERING
+          {/* GATE 2026 & UGC NET Rows */}
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#111827]">
+            <div className="p-6 flex items-start justify-between gap-4">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A1F2B] font-bold">
+                  EXAM-01 // NATIONAL QUALIFICATION
                 </div>
-                <div className="font-serif text-2xl text-[var(--text-primary)] mt-1">
-                  GATE 2026 Qualified
+                <div className="font-display text-2xl font-bold text-[#111827] mt-1">
+                  Qualified GATE 2026
                 </div>
-                <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1">
+                <div className="font-mono text-xs text-[#374151] mt-1">
                   Artificial Intelligence &amp; Data Science (DA)
                 </div>
               </div>
+              <span className="verified-stamp-plain">VERIFIED</span>
+            </div>
 
-              <div className="py-6 sm:pl-6">
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8577]">
-                  UNIVERSITY GRANTS COMMISSION
+            <div className="p-6 flex items-start justify-between gap-4">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A1F2B] font-bold">
+                  EXAM-02 // NATIONAL QUALIFICATION
                 </div>
-                <div className="font-serif text-2xl text-[var(--text-primary)] mt-1">
-                  UGC NET Qualified
+                <div className="font-display text-2xl font-bold text-[#111827] mt-1">
+                  Qualified UGC NET
                 </div>
-                <div className="font-mono text-xs text-[var(--text-muted-readable)] mt-1">
+                <div className="font-mono text-xs text-[#374151] mt-1">
                   Computer Science &amp; Applications
                 </div>
               </div>
+              <span className="verified-stamp-plain">VERIFIED</span>
             </div>
           </div>
         </div>

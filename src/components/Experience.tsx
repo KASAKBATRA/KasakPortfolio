@@ -1,47 +1,34 @@
 import React from 'react';
 
-interface ExperienceEntry {
+interface LedgerExperienceRow {
   id: string;
+  period: string;
   role: string;
   organization: string;
-  period: string;
-  location: string;
-  summary: string;
-  tags: string[];
-  isCurrent?: boolean;
+  scope: string;
 }
 
-const experiences: ExperienceEntry[] = [
+const experienceRows: LedgerExperienceRow[] = [
   {
-    id: 'cag-yp',
+    id: 'AUD-01-A',
+    period: 'Sep 2026 – Present',
     role: 'Young Professional',
     organization: 'Office of the Comptroller & Auditor General of India (CAG)',
-    period: 'Sep 2026 – Present',
-    location: 'New Delhi',
-    summary:
-      'Working in data analytics and remote audit across public-sector datasets, designing anomaly detection workflows and analytical reporting pipelines using SQL and Python.',
-    tags: ['Data Analytics', 'Remote Audit', 'Anomaly Detection', 'SQL', 'Python'],
-    isCurrent: true,
+    scope: 'Data analytics, remote audit, anomaly detection, SQL, Python.',
   },
   {
-    id: 'dics-faculty',
+    id: 'AUD-01-B',
+    period: 'Jul – Sep 2026',
     role: 'Software Faculty',
     organization: 'Delhi Institute of Computer Science',
-    period: 'Jul – Sep 2026',
-    location: 'New Delhi',
-    summary:
-      'Taught core computer science curricula and practical programming laboratories across Python, Machine Learning, Data Structures & Algorithms (DSA), and Database Management Systems (DBMS).',
-    tags: ['Python', 'ML', 'DSA', 'DBMS'],
+    scope: 'Python, ML, DSA, DBMS.',
   },
   {
-    id: 'cag-intern',
+    id: 'AUD-01-C',
+    period: 'Jan – Jul 2026',
     role: 'Data Analytics Intern',
     organization: 'Office of the Comptroller & Auditor General of India (CAG)',
-    period: 'Jan – Jul 2026',
-    location: 'New Delhi',
-    summary:
-      'Engineered automated KNIME audit workflows for large-scale data validation, built REST APIs for NREGA and GeM datasets, and integrated cloud storage pipelines with AWS S3.',
-    tags: ['KNIME Audit Workflows', 'REST APIs (NREGA & GeM)', 'AWS S3 Integration'],
+    scope: 'KNIME audit workflows, REST APIs for NREGA and GeM, AWS S3 integration.',
   },
 ];
 
@@ -49,72 +36,85 @@ const Experience: React.FC = () => {
   return (
     <section
       id="experience"
-      aria-labelledby="experience-heading"
-      className="py-20 sm:py-28 border-b border-[var(--border-hairline)]"
+      aria-labelledby="aud-01-heading"
+      className="py-16 sm:py-24 border-b-2 border-[#111827]"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Section Title Column (4 cols) */}
-          <div className="lg:col-span-4 space-y-3">
-            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#E4472B] font-semibold">
-              01 — EXPERIENCE
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Section Reference Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b-2 border-[#111827]">
+          <div>
+            <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#7A1F2B] font-bold">
+              REF // AUD-01
             </div>
             <h2
-              id="experience-heading"
-              className="font-serif text-4xl sm:text-5xl font-normal text-[var(--text-primary)] tracking-[-0.025em] leading-[1.05]"
+              id="aud-01-heading"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#111827] tracking-[-0.03em] uppercase mt-1"
             >
-              Audit &amp; Teaching Chronicle.
+              AUD-01 Experience
             </h2>
-            <p className="text-[16px] text-[var(--text-muted-readable)] leading-relaxed pt-1">
-              Public-sector data analytics, remote audit engineering, and technical instruction.
-            </p>
           </div>
+          <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#374151]">
+            SCHEDULE OF APPOINTMENTS // 03 ENTRIES
+          </div>
+        </div>
 
-          {/* Right Vertical Timeline Column (8 cols) with Thin Rule & Tomato Red Dot Markers */}
-          <div className="lg:col-span-8">
-            <div className="relative pl-7 sm:pl-10 border-l border-[var(--border-hairline)] space-y-14">
-              {experiences.map((exp) => (
-                <article key={exp.id} className="relative group">
-                  {/* Tomato Red Timeline Dot Marker */}
-                  <span
-                    className={`absolute -left-[33px] sm:-left-[45px] top-2 w-2.5 h-2.5 rounded-full bg-[#E4472B] ring-4 ring-[var(--bg-canvas)]`}
-                    aria-hidden="true"
-                  />
-
-                  {/* Dates & Organization in Monospace */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-muted-readable)]">
-                    <span className="text-[#E4472B] font-semibold">{exp.period}</span>
-                    <span>—</span>
-                    <span>{exp.organization}</span>
-                  </div>
-
-                  {/* Role Title in Display Serif */}
-                  <h3 className="font-serif text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight mt-2">
-                    {exp.role}
-                  </h3>
-
-                  {/* Readable Body Paragraph (~68ch max width) */}
-                  <p className="text-[17.5px] leading-[1.62] text-[var(--text-secondary)] max-w-[66ch] mt-3">
-                    {exp.summary}
-                  </p>
-
-                  {/* Monospace Metadata Tags */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-4 font-mono text-xs uppercase tracking-[0.1em] text-[var(--text-muted-readable)]">
-                    {exp.tags.map((tag, idx) => (
-                      <React.Fragment key={tag}>
-                        <span>{tag}</span>
-                        {idx < exp.tags.length - 1 && (
-                          <span className="text-[#E8B33B]" aria-hidden="true">
-                            ·
-                          </span>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </article>
+        {/* Desktop Ruled Table: Period | Role | Organization | Scope */}
+        <div className="hidden md:block border-2 border-[#111827] bg-[#F4F1EA]">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b-2 border-[#111827] bg-[#ECE7DC] font-mono text-xs uppercase tracking-[0.14em] text-[#111827]">
+                <th className="py-3.5 px-4 border-r border-[#111827] w-48 font-bold">Period</th>
+                <th className="py-3.5 px-4 border-r border-[#111827] w-56 font-bold">Role</th>
+                <th className="py-3.5 px-4 border-r border-[#111827] w-72 font-bold">Organization</th>
+                <th className="py-3.5 px-4 font-bold">Scope</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#111827]">
+              {experienceRows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="hover:bg-[#ECE7DC]/70 transition-colors align-top"
+                >
+                  <td className="py-5 px-4 border-r border-[#111827] font-mono text-xs uppercase tracking-[0.08em] text-[#7A1F2B] font-semibold">
+                    {row.period}
+                  </td>
+                  <td className="py-5 px-4 border-r border-[#111827] font-display text-xl font-bold text-[#111827] tracking-tight">
+                    {row.role}
+                  </td>
+                  <td className="py-5 px-4 border-r border-[#111827] font-mono text-xs uppercase tracking-[0.06em] text-[#111827] leading-relaxed">
+                    {row.organization}
+                  </td>
+                  <td className="py-5 px-4 font-sans text-[17px] leading-[1.6] text-[#1F2937]">
+                    {row.scope}
+                  </td>
+                </tr>
               ))}
-            </div>
-          </div>
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Stacked Cards (No Horizontal Scroll) */}
+        <div className="md:hidden space-y-4">
+          {experienceRows.map((row) => (
+            <article
+              key={row.id}
+              className="border-2 border-[#111827] bg-[#F4F1EA] p-4 space-y-2.5"
+            >
+              <div className="flex items-center justify-between border-b border-[#C7C1B4] pb-2 font-mono text-xs uppercase tracking-[0.1em]">
+                <span className="text-[#7A1F2B] font-bold">{row.period}</span>
+                <span className="text-[#374151]">{row.id}</span>
+              </div>
+              <h3 className="font-display text-2xl font-bold text-[#111827] tracking-tight">
+                {row.role}
+              </h3>
+              <div className="font-mono text-xs uppercase tracking-[0.06em] text-[#111827] font-medium">
+                {row.organization}
+              </div>
+              <p className="font-sans text-[17px] leading-[1.6] text-[#1F2937] pt-1 border-t border-[#C7C1B4]">
+                {row.scope}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
