@@ -5,21 +5,20 @@
 :root,
 html.light,
 html.dark {
-  /* Wall of Portfolios / Framer Craft Palette */
-  --bg-canvas: #FAF8F5;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F3EFEA;
-  --bg-dark-card: #121316;
-
-  --text-primary: #121316;
-  --text-secondary: #3F3F46;
-  --text-muted: #71717A;
-  --border-hairline: #E4E2DD;
-
-  --accent-coral: #FF5436;
-  --accent-indigo: #4F46E5;
-  --accent-emerald: #10B981;
-  --accent-amber: #F59E0B;
+  /* Dhiraj Chouhan (dhirajchouhanux.com) Figma Canvas Aesthetic */
+  --figma-canvas: #F5F5F7;
+  --figma-surface: #FFFFFF;
+  --figma-toolbar: #1E1E1E;
+  --figma-panel: #2C2C2C;
+  --figma-blue: #0D99FF;
+  --figma-purple: #9747FF;
+  --figma-green: #14AE5C;
+  --figma-orange: #F24822;
+  --figma-amber: #FFCD29;
+  --text-primary: #1E1E1E;
+  --text-secondary: #4A4A4F;
+  --text-muted: #75757A;
+  --border-hairline: #E5E5EA;
 }
 
 @layer base {
@@ -29,13 +28,8 @@ html.dark {
   }
 
   body {
-    background-color: var(--bg-canvas);
+    background-color: var(--figma-canvas);
     color: var(--text-primary);
-    background-image:
-      radial-gradient(at 18% 12%, rgba(255, 84, 54, 0.06) 0px, transparent 45%),
-      radial-gradient(at 84% 18%, rgba(79, 70, 229, 0.06) 0px, transparent 45%),
-      radial-gradient(rgba(18, 19, 22, 0.055) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.6;
@@ -45,78 +39,100 @@ html.dark {
   }
 
   ::selection {
-    background-color: #FF5436;
+    background-color: #0D99FF;
     color: #FFFFFF;
   }
 
   *:focus-visible {
-    outline: 2px solid #FF5436;
-    outline-offset: 3px;
+    outline: 2px solid #0D99FF;
+    outline-offset: 2px;
   }
 }
 
-/* Framer-style Spring Hover & 3D Card Lift */
-.wop-card {
+/* Figma Dotted / Ruled Canvas Grid */
+.figma-grid-bg {
+  background-color: #F5F5F7;
+  background-image:
+    radial-gradient(rgba(30, 30, 30, 0.13) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.figma-grid-lines {
+  background-color: #F5F5F7;
+  background-image:
+    linear-gradient(to right, rgba(13, 153, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 153, 255, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Figma Blue Selection Box & Resize Corner Handles */
+.figma-selection-box {
+  position: relative;
+  border: 1.5px solid #0D99FF;
+}
+
+.figma-component-box {
+  position: relative;
+  border: 1.5px solid #9747FF;
+}
+
+.figma-handle {
+  width: 8px;
+  height: 8px;
   background: #FFFFFF;
-  border: 1px solid rgba(18, 19, 22, 0.08);
-  box-shadow: 0 4px 20px -4px rgba(18, 19, 22, 0.05), 0 1px 3px rgba(18, 19, 22, 0.03);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease;
+  border: 1.5px solid #0D99FF;
+  position: absolute;
+  z-index: 20;
 }
 
-.wop-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 48px -12px rgba(18, 19, 22, 0.11), 0 4px 12px rgba(18, 19, 22, 0.04);
-  border-color: rgba(18, 19, 22, 0.18);
+.figma-handle-purple {
+  width: 8px;
+  height: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #9747FF;
+  position: absolute;
+  z-index: 20;
 }
 
-/* Interactive 3D Polaroid / Sticker Fan Cards (Niharika & Dhiraj style) */
-.polaroid-card {
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
-  transform-style: preserve-3d;
-}
-
-.polaroid-card:hover {
-  transform: translateY(-10px) rotate(0deg) scale(1.03) !important;
-  box-shadow: 0 30px 60px -15px rgba(18, 19, 22, 0.18);
-  z-index: 30;
-}
-
-/* 3D Book-Flip / Case Study Slide Transition */
-@keyframes framerSlideFlip {
-  0% {
-    opacity: 0.4;
-    transform: perspective(1600px) rotateY(-28deg) scale(0.96);
+/* Floating Collaborative Multiplayer Cursor Animation */
+@keyframes cursorFloatA {
+  0%, 100% {
+    transform: translate(0px, 0px);
   }
-  100% {
-    opacity: 1;
-    transform: perspective(1600px) rotateY(0deg) scale(1);
+  50% {
+    transform: translate(8px, -6px);
   }
 }
 
-.animate-framer-flip {
-  animation: framerSlideFlip 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Subtle Marquee Animation */
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0%);
+@keyframes cursorFloatB {
+  0%, 100% {
+    transform: translate(0px, 0px);
   }
-  100% {
-    transform: translateX(-50%);
+  50% {
+    transform: translate(-7px, 5px);
   }
 }
 
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 28s linear infinite;
+.animate-cursor-a {
+  animation: cursorFloatA 4.2s ease-in-out infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+.animate-cursor-b {
+  animation: cursorFloatB 5s ease-in-out infinite;
+}
+
+/* Artboard Card Hover */
+.artboard-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E5E5EA;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.artboard-card:hover {
+  border-color: #0D99FF;
+  box-shadow: 0 20px 45px -12px rgba(13, 153, 255, 0.14);
+  transform: translateY(-3px);
 }
 
 @media (prefers-reduced-motion: reduce) {

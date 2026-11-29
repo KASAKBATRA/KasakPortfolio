@@ -1,457 +1,181 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { MessageSquare, X, Send, Sparkles, AlertCircle, Bot, ArrowDownRight, Download, ExternalLink, RefreshCw } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageSquare, Send, Sparkles, X } from 'lucide-react';
 
-interface ChatMessage {
+interface Message {
   id: string;
-  sender: 'user' | 'assistant';
+  sender: 'user' | 'kasak';
   text: string;
-  timestamp: string;
-  suggestChips?: string[];
-  actionLink?: { label: string; url: string; isDownload?: boolean };
 }
 
-const DEFAULT_CHIPS = [
-  "What is Kasak's role at CAG?",
-  "Tell me about MapMyWork",
-  "Research papers & Book",
-  "GATE & UGC NET Scores",
-  "Download Resume",
-  "How to get in touch?"
+const PRESET_QUESTIONS = [
+  "What is Kasak's role at CAG of India?",
+  'Tell me about her book "Hello AI"',
+  'What are her GATE 2026 & UGC NET credentials?',
+  'Summarize her Python, SQL & KNIME projects',
 ];
 
-const INITIAL_MESSAGES: ChatMessage[] = [
+const KNOWLEDGE_BASE: { keywords: string[]; answer: string }[] = [
   {
-    id: 'intro-msg',
-    sender: 'assistant',
-    text: "Hello! I am Kasak's portfolio assistant. Grounded in her public sector audit work at CAG, published machine learning textbook, research papers, and technical projects. How can I help you today?",
-    timestamp: 'Just now',
-    suggestChips: ["Role at CAG", "View Projects", "Academic Merit", "Contact Kasak"]
-  }
+    keywords: ['cag', 'audit', 'role', 'young professional', 'experience', 'intern', 'nrega', 'gem'],
+    answer:
+      'Kasak works at the Office of the Comptroller & Auditor General of India (CAG) as a Young Professional (Sep 2026 – Present) and previously as a Data Analytics Intern (Jan – Jul 2026). She builds automated KNIME, Python, and SQL remote-audit workflows over 11,200+ NREGA and GeM procurement records with AWS S3 integration.',
+  },
+  {
+    keywords: ['book', 'hello ai', 'author', 'eliva', 'isbn', 'publication', 'paper', 'research'],
+    answer:
+      'Kasak authored the book "Hello AI: A Friendly Introduction to Machine Learning" (Eliva Press, ISBN: 9999331718) and published 3 peer-reviewed research papers in IJEDR (Nutricaree), IJPREMS (Web Cloning), and NCBISF\'24 (Emotions Memoria).',
+  },
+  {
+    keywords: ['gate', 'net', 'ugc', 'education', 'degree', 'btech', 'percentage', 'score', '94.5'],
+    answer:
+      'Kasak graduated with a 94.5% aggregate in B.Tech (Artificial Intelligence & Data Science) from GGSIPU (2022–2026). She has qualified both GATE 2026 (Data Science & AI) and UGC NET (Computer Science & Applications).',
+  },
+  {
+    keywords: ['project', 'mapmywork', 'campushire', 'skill', 'python', 'sql', 'knime', 'gis'],
+    answer:
+      'Her key projects include: (1) CAG Remote Audit & Data Integration Pipeline (KNIME, Python, REST APIs, AWS S3), (2) MapMyWork Geospatial Workforce Intelligence (Python, GeoPandas, Folium), and (3) CampusHire SQL Placement Verification Engine.',
+  },
 ];
 
-// Comprehensive grounded knowledge response generator
-function getGroundedReply(rawQuery: string): { text: string; suggestChips?: string[]; actionLink?: { label: string; url: string; isDownload?: boolean } } {
-  const q = rawQuery.toLowerCase().trim().replace(/[?!.,;:]/g, '');
-
-  // 1. Casual Greetings & conversational pleasantries (English, Hindi, Hinglish)
-  if (/^(hi|hie|hii|hiii|hello|helo|hey|heyy|heya|yo|sup|namaste|hola|greetings)\b/.test(q) || q === 'hi' || q === 'hie' || q === 'hey') {
-    return {
-      text: "Hey there! 👋 Wonderful to connect with you. I can tell you all about Kasak's remote audit engineering at CAG, her published book 'Hello AI', her 94.5% B.Tech distinction, or her machine learning projects. What would you like to know?",
-      suggestChips: ["What does she do at CAG?", "Show me her projects", "Tell me about Hello AI", "Download Resume"]
-    };
-  }
-
-  if (/^(kaise ho|kya haal|kya haal hai|kya chal raha hai|sab theek|kese ho|how are you|how do you do)/.test(q)) {
-    return {
-      text: "Main bilkul badiya hoon! 😊 (I'm doing great!). I am here to help you explore Kasak Batra's portfolio, research publications, government audit pipelines, and qualifications. Aap Kasak ke baare mein kya janna chahenge?",
-      suggestChips: ["Role at CAG", "Top Projects", "Published Papers", "Contact Email"]
-    };
-  }
-
-  if (/^(hmm+|hmmm|ok|okay|k|cool|nice|great|awesome|acha|accha|theek|sahi|got it|understood|thx|thanks|thank you)/.test(q)) {
-    return {
-      text: "Awesome! Let me know if you'd like to dive into any specific topic, like her KNIME data pipelines, MapMyWork GIS tool, or her software faculty experience at DICS.",
-      suggestChips: ["MapMyWork project", "CAG Audit Pipelines", "GATE 2026 Qualification", "Get in touch"]
-    };
-  }
-
-  // 2. Who is Kasak / About / Introduction
-  if (q.includes('who is kasak') || q.includes('about kasak') || q.includes('introduce') || q.includes('profile') || q.includes('kasak kon hai') || q.includes('tell me about') || q === 'who are you') {
-    return {
-      text: "Kasak Batra is an AI & Data Science graduate (94.5% aggregate) working as a Young Professional in Data Analytics at the Office of the Comptroller & Auditor General of India (CAG). She has qualified both GATE 2026 (AI & Data Science) and UGC NET (Computer Science Applications), authored the machine learning textbook 'Hello AI' (Eliva Press), and published 3 peer-reviewed research papers.",
-      suggestChips: ["Her work at CAG", "GATE & UGC NET", "Research & Book", "Technical Skills"]
-    };
-  }
-
-  // 3. CAG / Job / Work / Experience / Remote Audit
-  if (q.includes('cag') || q.includes('job') || q.includes('audit') || q.includes('role') || q.includes('comptroller') || q.includes('work') || q.includes('experience') || q.includes('office')) {
-    return {
-      text: "At the Office of the Comptroller & Auditor General of India (CAG), Kasak serves as a Young Professional in Data Analytics. Her core contributions include:\n\n• Developing automated KNIME ETL pipelines for data validation, duplicate isolation, and anomaly detection.\n• Building REST APIs moving large-scale NREGA and GeM procurement records between databases and AWS S3.\n• Executing SQL-based telemetry analytics on national welfare datasets.\n• Evaluating Multimodal Vision Language Models (VLMs) for product-image consistency in government procurement.",
-      suggestChips: ["Projects stack", "Published Research", "Education details", "Contact Kasak"]
-    };
-  }
-
-  // 4. Teaching / DICS / Faculty / Mentorship
-  if (q.includes('teach') || q.includes('faculty') || q.includes('dics') || q.includes('mentor') || q.includes('student') || q.includes('delhi institute')) {
-    return {
-      text: "Kasak served as a Software Faculty member at Delhi Institute of Computer Science (DICS) from July to September 2026. She trained over 150+ students in Python, C, C++, Java, SQL, Data Structures & Algorithms (DSA), Operating Systems, and Machine Learning. She also mentored hackathon teams with Codeveda!",
-      suggestChips: ["Her Qualifications", "Machine Learning Skills", "Role at CAG"]
-    };
-  }
-
-  // 5. Book & Publications ("Hello AI", Papers, Research)
-  if (q.includes('book') || q.includes('hello ai') || q.includes('author') || q.includes('isbn') || q.includes('eliva') || q.includes('amazon')) {
-    return {
-      text: "Kasak authored the book \"Hello AI: A Friendly Introduction to Machine Learning\" published internationally with Eliva Press (ISBN: 9999331718). It serves as an intuitive guide to machine learning paradigms, foundational algorithms, regression, and neural networks, and is available on Amazon India.",
-      actionLink: { label: "View on Amazon India", url: "https://www.amazon.in/dp/9999331718" },
-      suggestChips: ["Her Research Papers", "View Projects", "Academic Scores"]
-    };
-  }
-
-  if (q.includes('research') || q.includes('paper') || q.includes('publication') || q.includes('journal') || q.includes('nutricaree') || q.includes('smart cit') || q.includes('pencil')) {
-    return {
-      text: "Kasak has authored 3 peer-reviewed research publications:\n1. \"Nutricaree: Bridging Nutrition Science and Digital Wellness\" – IJEDR Journal, Vol. 13, Issue 4 (Nov 2025)\n2. \"Data Science Solutions for Next Generation Cities\" – IJPREMS Journal, Vol. 04, Issue 11 (Nov 2024)\n3. \"Image to Pencil Recognition using Machine Learning and OpenCV\" – presented at NCBISF'24 National Conference.",
-      suggestChips: ["Hello AI Book", "OpenCV Vision", "CAG Experience"]
-    };
-  }
-
-  // 6. MapMyWork
-  if (q.includes('mapmywork') || q.includes('map') || q.includes('geospatial') || q.includes('gis') || q.includes('geopandas')) {
-    return {
-      text: "MapMyWork is Kasak's interactive geospatial workforce mapping application. Built with Python, GeoPandas, Pandas, and Matplotlib, it visualizes workforce distribution across Indian cities with custom user-driven filters, density clustering, and clickable map pins showing regional telemetry.",
-      actionLink: { label: "View GitHub Repository", url: "https://github.com/KASAKBATRA/MapMyWork-Workforce-mapping-with-user-input-" },
-      suggestChips: ["CampusHire Project", "EmotionsMemoria", "Skills used"]
-    };
-  }
-
-  // 7. CampusHire Analytics
-  if (q.includes('campushire') || q.includes('placement') || q.includes('candidate') || q.includes('hire')) {
-    return {
-      text: "CampusHire Analytics is an automated candidate verification and placement telemetry system with a SQL backend and responsive web UI. It automates credential checking, recruiter verification, and candidate audit logs for campus recruitment drives.",
-      actionLink: { label: "View GitHub Repository", url: "https://github.com/KASAKBATRA/CampusHire_Analytics" },
-      suggestChips: ["MapMyWork", "EmotionsMemoria", "CAG Audit Analytics"]
-    };
-  }
-
-  // 8. EmotionsMemoria
-  if (q.includes('emotion') || q.includes('memoria')) {
-    return {
-      text: "EmotionsMemoria is an interactive live web application created by Kasak that transforms digital photos into sentimental memory capsules using AI emotion detection wheels, color-coded sentiment spectrums, and preservation certificates.",
-      actionLink: { label: "Open Live App", url: "https://emotionsmemoria.netlify.app/" },
-      suggestChips: ["Other Projects", "Skills & Tech", "Contact Kasak"]
-    };
-  }
-
-  // 9. Projects general
-  if (q.includes('project') || q.includes('github') || q.includes('portfolio') || q.includes('code')) {
-    return {
-      text: "Kasak's highlighted technical systems include:\n• MapMyWork: Geospatial workforce intelligence (Python, GeoPandas, GIS)\n• CampusHire Analytics: Automated placement verification (SQL, JS)\n• CAG Audit Analytics: Automated KNIME pipelines, REST APIs, AWS S3\n• EmotionsMemoria: AI emotion detection memory web app (Live on Netlify)\n\nAll code is available on her GitHub: github.com/KASAKBATRA",
-      actionLink: { label: "Visit GitHub Profile", url: "https://github.com/KASAKBATRA" },
-      suggestChips: ["MapMyWork", "CAG Pipelines", "Hello AI Book"]
-    };
-  }
-
-  // 10. Education, Scores, Marks, College, B.Tech
-  if (q.includes('education') || q.includes('score') || q.includes('mark') || q.includes('percentage') || q.includes('percent') || q.includes('94.5') || q.includes('btech') || q.includes('college') || q.includes('degree') || q.includes('adgitm') || q.includes('school')) {
-    return {
-      text: "Kasak's academic pedigree includes:\n• B.Tech in Artificial Intelligence & Data Science: 94.5% aggregate (Class of 2026) at Dr. Akhilesh Das Gupta Institute of Professional Studies (ADGITM / GGSIPU)\n• CBSE Class XII: 89.0% (2022)\n• CBSE Class X: 84.0% (2020)\n• Consistent distinction holder and EPAM Scholar (2024–25).",
-      suggestChips: ["GATE 2026 Qualified", "UGC NET Qualified", "View Certifications"]
-    };
-  }
-
-  // 11. GATE & UGC NET
-  if (q.includes('gate') || q.includes('net') || q.includes('ugc') || q.includes('exam') || q.includes('competitive') || q.includes('qualified')) {
-    return {
-      text: "Kasak has qualified two prestigious national competitive examinations:\n1. GATE 2026 Qualified in the dedicated Artificial Intelligence & Data Science (DA) paper.\n2. UGC NET Qualified in Computer Science & Applications (certified for Assistant Professorship by NTA).",
-      suggestChips: ["B.Tech Percentage", "Role at CAG", "Download Resume"]
-    };
-  }
-
-  // 12. Skills & Tech Stack
-  if (q.includes('skill') || q.includes('tech') || q.includes('stack') || q.includes('python') || q.includes('sql') || q.includes('knime') || q.includes('tool') || q.includes('language')) {
-    return {
-      text: "Kasak's technical competencies span:\n• Programming: Python, SQL, R, Java, C, JavaScript, HTML, CSS\n• Data Analytics: SQL, KNIME, Power BI, ETL, Data Validation, Data Cleaning\n• Machine Learning: Regression, Classification, Clustering, NLP, Feature Engineering, OpenCV\n• Cloud & Storage: AWS S3, MySQL, Neon Database\n• Libraries: NumPy, Pandas, Scikit-learn, Matplotlib, GeoPandas",
-      suggestChips: ["Projects built", "Role at CAG", "Download Resume"]
-    };
-  }
-
-  // 13. Resume / CV
-  if (q.includes('resume') || q.includes('cv') || q.includes('biodata')) {
-    return {
-      text: "You can download Kasak Batra's official verified resume directly. It includes complete details on her CAG Young Professional role, research papers, GATE/UGC NET qualifications, and project links.",
-      actionLink: { label: "Download Kasak_Resume.pdf", url: "/Kasak_Resume.pdf", isDownload: true },
-      suggestChips: ["Contact Kasak", "Role at CAG", "View Projects"]
-    };
-  }
-
-  // 14. Contact / Email / Location / Reach out
-  if (q.includes('contact') || q.includes('email') || q.includes('reach') || q.includes('hire') || q.includes('phone') || q.includes('linkedin') || q.includes('connect') || q.includes('mail') || q.includes('location') || q.includes('where')) {
-    return {
-      text: "You can reach Kasak directly via:\n• Email: arorakasak2005@gmail.com\n• LinkedIn: linkedin.com/in/kasak-batra\n• Location: New Delhi, India (IST / UTC+5:30)\n\nShe is open to data analytics, AI/ML research collaborations, sovereign audit consulting, and guest lecturing opportunities.",
-      actionLink: { label: "Compose Email to Kasak", url: "mailto:arorakasak2005@gmail.com?subject=Collaboration%20Inquiry%20via%20Portfolio" },
-      suggestChips: ["Download Resume", "View LinkedIn", "Explore Projects"]
-    };
-  }
-
-  // 15. Beyond Work / NSS / Volunteering
-  if (q.includes('beyond') || q.includes('nss') || q.includes('volunteer') || q.includes('social') || q.includes('para') || q.includes('codeveda')) {
-    return {
-      text: "Beyond technical work, Kasak served as the Graphics Head for the National Service Scheme (NSS), leading visual identity campaigns for community health and blood donation drives. She also mentored 15+ student teams at the Codeveda Hackathon and volunteered at the Khelo India Para Games.",
-      suggestChips: ["Education & Honors", "Her Book Hello AI", "Contact Details"]
-    };
-  }
-
-  // Default fallback with helpful context
-  return {
-    text: `Kasak Batra is an AI & Data Science specialist (94.5% aggregate) working in data analytics and remote audit at CAG. She has qualified GATE 2026 and UGC NET, published 3 research papers, and authored 'Hello AI' (Eliva Press).\n\nFeel free to ask me specifically about her projects (MapMyWork, CampusHire, CAG pipelines), published papers, skills, or download her resume!`,
-    suggestChips: ["Role at CAG", "MapMyWork Project", "Published Book", "Download Resume", "Contact Email"]
-  };
-}
-
-const AskKasakDrawer: React.FC = () => {
+export const AskKasakDrawer: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 'welcome',
+      sender: 'kasak',
+      text: "Hi! I'm Kasak's Figma Canvas Inspect Assistant. Ask me anything about her work at CAG of India, GATE 2026 & UGC NET credentials, or her book 'Hello AI'.",
+    },
+  ]);
 
-  const userMessageCount = messages.filter(m => m.sender === 'user').length;
+  const handleAsk = (questionText: string) => {
+    const trimmed = questionText.trim();
+    if (!trimmed) return;
 
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
-
-  const handleSendMessage = (textToSend?: string) => {
-    const question = (textToSend || input).trim();
-    if (!question || loading) return;
-
-    if (userMessageCount >= 25) {
-      setErrorMsg("Session limit reached! Feel free to email Kasak directly at arorakasak2005@gmail.com.");
-      return;
-    }
-
-    if (question.length > 300) {
-      setErrorMsg("Questions must be under 300 characters.");
-      return;
-    }
-
-    setErrorMsg(null);
-    setInput('');
-
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
+    const userMsg: Message = {
+      id: `u-${Date.now()}`,
       sender: 'user',
-      text: question,
-      timestamp: timeStr
+      text: trimmed,
     };
 
-    setMessages(prev => [...prev, userMsg]);
-    setLoading(true);
+    const lower = trimmed.toLowerCase();
+    const matched = KNOWLEDGE_BASE.find((item) =>
+      item.keywords.some((kw) => lower.includes(kw))
+    );
 
-    // Natural simulated typing delay for realistic interaction
-    setTimeout(() => {
-      const response = getGroundedReply(question);
+    const replyText = matched
+      ? matched.answer
+      : 'Kasak is a B.Tech AI & Data Science graduate (94.5%), GATE 2026 & UGC NET qualified, published author of "Hello AI" (ISBN 9999331718), and Young Professional in Data Analytics & Remote Audit at CAG of India. Reach her directly at arorakasak2005@gmail.com!';
 
-      const assistantMsg: ChatMessage = {
-        id: `asst-${Date.now()}`,
-        sender: 'assistant',
-        text: response.text,
-        timestamp: timeStr,
-        suggestChips: response.suggestChips,
-        actionLink: response.actionLink
-      };
+    const botMsg: Message = {
+      id: `k-${Date.now() + 1}`,
+      sender: 'kasak',
+      text: replyText,
+    };
 
-      setMessages(prev => [...prev, assistantMsg]);
-      setLoading(false);
-    }, 450);
-  };
-
-  const handleResetChat = () => {
-    setMessages(INITIAL_MESSAGES);
-    setErrorMsg(null);
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInput('');
   };
 
   return (
     <>
-      {/* Wall of Portfolios Floating Pill Assistant Trigger */}
-      <div className="fixed bottom-5 right-5 z-40">
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#121316] text-white hover:bg-[#FF5436] shadow-[0_14px_30px_rgba(18,19,22,0.28)] transition-all focus:outline-none"
-          aria-expanded={isOpen}
-          aria-label="Open Ask Kasak Portfolio Assistant"
-        >
-          <span className="w-2 h-2 rounded-full bg-[#FF5436]" aria-hidden="true" />
-          <span className="font-mono text-xs uppercase tracking-wider font-bold">
-            Ask Kasak
-          </span>
-          <MessageSquare size={14} />
-        </button>
-      </div>
+      {/* Floating Figma Comment Trigger */}
+      <button
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-10 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#1E1E1E] px-4 py-2.5 font-mono text-xs font-bold text-white shadow-lg transition-transform hover:-translate-y-0.5 hover:border-[#0D99FF]"
+        aria-label="Open Figma Canvas Inspect Assistant"
+      >
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0D99FF] text-white">
+          <MessageSquare className="h-3 w-3" />
+        </span>
+        <span>Inspect // Ask Kasak</span>
+      </button>
 
-      {/* Tactile Rounded Assistant Panel */}
+      {/* Modal Drawer */}
       {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="assistant-title"
-          className="fixed bottom-16 right-4 sm:right-5 z-50 w-[94vw] sm:w-[400px] max-h-[80vh] h-[520px] rounded-3xl border border-black/10 bg-white/95 backdrop-blur-xl shadow-[0_25px_70px_rgba(18,19,22,0.22)] flex flex-col overflow-hidden"
-        >
-          {/* Header */}
-          <div className="p-4 border-b border-black/10 bg-[#121316] text-white flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5436]" />
-              <div>
-                <h4 id="assistant-title" className="font-display font-bold text-base tracking-tight text-white leading-tight">
-                  Ask Kasak — Portfolio Guide
-                </h4>
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
-                  CAG AUDIT · CASE STUDIES · HELLO AI
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleResetChat}
-                className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
-                title="Reset thread"
-                aria-label="Reset thread"
-              >
-                <RefreshCw size={12} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
-                aria-label="Close Assistant"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Prompt Bar */}
-          <div className="p-2.5 bg-[#FAF8F5] border-b border-black/[0.06] flex gap-1.5 overflow-x-auto no-scrollbar">
-            {DEFAULT_CHIPS.map((chip, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleSendMessage(chip)}
-                className="whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-mono bg-white text-[#121316] border border-black/10 hover:border-[#FF5436] hover:text-[#FF5436] transition-colors flex-shrink-0"
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
-
-          {/* Message Thread */}
-          <div
-            className="flex-1 p-4 overflow-y-auto space-y-3.5 font-sans text-xs bg-[#FAF8F5]/60"
-            aria-live="polite"
-          >
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
-              >
-                <div
-                  className={`max-w-[88%] p-3.5 rounded-2xl leading-relaxed whitespace-pre-wrap ${
-                    msg.sender === 'user'
-                      ? 'bg-[#121316] text-white font-medium'
-                      : 'bg-white border border-black/[0.08] text-[#121316] shadow-sm'
-                  }`}
-                >
-                  {msg.text}
-
-                  {msg.actionLink && (
-                    <div className="mt-3 pt-2.5 border-t border-black/10">
-                      <a
-                        href={msg.actionLink.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        download={msg.actionLink.isDownload ? 'Kasak_Resume.pdf' : undefined}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FF5436] text-white font-mono text-[11px] uppercase tracking-wider font-semibold"
-                      >
-                        {msg.actionLink.isDownload ? <Download size={12} /> : <ExternalLink size={12} />}
-                        <span>{msg.actionLink.label}</span>
-                      </a>
-                    </div>
-                  )}
-
-                  {msg.suggestChips && msg.suggestChips.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-black/[0.06] flex flex-wrap gap-1.5">
-                      {msg.suggestChips.map((chip, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => handleSendMessage(chip)}
-                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-[#FAF8F5] hover:bg-[#121316] hover:text-white text-[#121316] border border-black/10 transition-colors"
-                        >
-                          → {chip}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <span className="font-mono text-[9px] text-[#71717A] mt-1 px-1">
-                  {msg.timestamp}
+        <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/40 p-4 sm:p-6">
+          <div className="flex h-[480px] w-full max-w-md flex-col overflow-hidden rounded-lg border-2 border-[#0D99FF] bg-white shadow-2xl">
+            {/* Dark Figma Header */}
+            <div className="flex items-center justify-between bg-[#1E1E1E] px-4 py-3 text-white">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[#0D99FF]" />
+                <span className="font-mono text-xs font-bold">
+                  Comment #01 // Ask_Kasak_Inspector
                 </span>
               </div>
-            ))}
+              <button
+                onClick={() => setIsOpen(false)}
+                className="rounded p-1 text-white/70 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-            {loading && (
-              <div className="flex items-center gap-2 p-3 rounded-2xl bg-white border border-black/10 text-[#3F3F46] font-mono text-[11px] max-w-[70%]">
-                <span className="w-2 h-2 rounded-full bg-[#FF5436] animate-ping" />
-                <span>Thinking...</span>
+            {/* Messages */}
+            <div className="flex-1 space-y-3 overflow-y-auto bg-[#F5F5F7] p-4">
+              {messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`flex ${
+                    m.sender === 'user' ? 'justify-end' : 'justify-start'
+                  }`}
+                >
+                  <div
+                    className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
+                      m.sender === 'user'
+                        ? 'bg-[#0D99FF] font-medium text-white'
+                        : 'border border-black/10 bg-white text-[#1E1E1E]'
+                    }`}
+                  >
+                    {m.text}
+                  </div>
+                </div>
+              ))}
+
+              {/* Quick Prompts */}
+              <div className="pt-2">
+                <div className="mb-1.5 font-mono text-[10px] uppercase text-[#6E6E73]">
+                  Quick Inspect Queries:
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_QUESTIONS.map((q) => (
+                    <button
+                      key={q}
+                      onClick={() => handleAsk(q)}
+                      className="rounded border border-black/15 bg-white px-2.5 py-1 text-left font-mono text-[10px] font-medium text-[#1E1E1E] transition-colors hover:border-[#0D99FF] hover:text-[#0D99FF]"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
+            </div>
 
-            {errorMsg && (
-              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-[#121316] font-mono text-[11px] flex items-center gap-2">
-                <AlertCircle size={14} className="flex-shrink-0 text-amber-600" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Input Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSendMessage();
-            }}
-            className="p-3 border-t border-black/[0.08] bg-white"
-          >
-            <div className="flex items-center gap-2">
+            {/* Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAsk(input);
+              }}
+              className="flex items-center gap-2 border-t border-black/10 bg-white p-3"
+            >
               <input
-                ref={inputRef}
                 type="text"
                 value={input}
-                maxLength={300}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about CAG, Hello AI, projects..."
-                className="flex-1 px-3.5 py-2 rounded-full bg-[#FAF8F5] text-[#121316] border border-black/10 focus:outline-none focus:border-[#FF5436] text-xs font-sans placeholder:text-[#71717A]"
+                placeholder="Ask about CAG audit, GATE 2026, Hello AI..."
+                className="flex-1 rounded border border-black/15 bg-[#F5F5F7] px-3 py-2 text-xs text-[#1E1E1E] placeholder-[#6E6E73] focus:border-[#0D99FF] focus:outline-none"
               />
               <button
                 type="submit"
-                disabled={!input.trim() || loading}
-                className="px-4 py-2 rounded-full bg-[#FF5436] hover:bg-[#121316] text-white font-mono text-xs uppercase font-semibold disabled:opacity-40 transition-colors flex-shrink-0"
-                aria-label="Send message"
+                className="inline-flex items-center justify-center rounded bg-[#0D99FF] p-2 text-white hover:bg-[#0D99FF]/90"
               >
-                <Send size={13} />
+                <Send className="h-4 w-4" />
               </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       )}
     </>
   );
 };
-
-export default AskKasakDrawer;

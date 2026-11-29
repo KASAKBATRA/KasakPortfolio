@@ -2,57 +2,74 @@ package com.example.kasakportfolio.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Wall of Portfolios / Framer Craft Palette (Niharika, Dhiraj, Hardik & Poorvi inspired)
-// Warm Alabaster Canvas (#FAF8F5) + Crisp White Cards + Obsidian Dark Cards (#121316) + Craft Coral (#FF5436)
-val CanvasAlabaster = Color(0xFFFAF8F5)
-val SurfaceCream = Color(0xFFFFFFFF)
-val SurfaceSand = Color(0xFFF3EFEA)
-val HairlineSand = Color(0xFFE4E2DD)
+// Dhiraj Chouhan Figma Workspace & Artboard Palette
+val CanvasAlabaster = Color(0xFFF5F5F7)      // Figma Canvas Light Grey (#F5F5F7)
+val SurfaceCream = Color(0xFFFFFFFF)         // Pure Crisp White Artboard (#FFFFFF)
+val SurfaceElevatedCream = Color(0xFFEAEAEF) // Figma Subtle Secondary Surface
+val TextInk = Color(0xFF1E1E1E)              // Figma Toolbar Dark / Primary Ink (#1E1E1E)
+val TextSlate = Color(0xFF333336)            // Secondary Body Ink
+val TextMuted = Color(0xFF6E6E73)            // Muted Labels & Coordinates
+val AccentOrange = Color(0xFF0D99FF)         // Figma Selection Blue (#0D99FF)
+val AccentTeal = Color(0xFF14AE5C)           // Figma Success / Prototype Green (#14AE5C)
+val AccentMustard = Color(0xFF9747FF)        // Figma Master Component Purple (#9747FF)
+val BorderHairline = Color(0x261E1E1E)       // 15% Ink Hairline Rule
 
-val AccentOrange = Color(0xFFFF5436) // Craft Coral (#FF5436)
-val AccentOrangeHover = Color(0xFFE04124)
-val AccentOrangeMuted = Color(0x22FF5436)
-val AccentMustard = Color(0xFF4F46E5) // Craft Indigo (#4F46E5)
-val AccentTeal = Color(0xFF10B981)
-val AccentTealMuted = Color(0x2210B981)
+// Dark Mode / Figma Toolbar Equivalents
+val DarkCanvas = Color(0xFF1E1E1E)
+val DarkSurface = Color(0xFF2C2C2C)
+val DarkElevated = Color(0xFF383838)
+val DarkTextPrimary = Color(0xFFF5F5F7)
+val DarkTextSecondary = Color(0xFFB3B3B8)
+val DarkBorder = Color(0x33FFFFFF)
 
-val TextInk = Color(0xFF121316) // Obsidian Ink (#121316)
-val TextMuted = Color(0xFF3F3F46)
-val TextLabelMuted = Color(0xFF71717A)
-val TextFaint = Color(0xFF71717A)
-
-val StatusGreen = Color(0xFF10B981)
-val StatusAmber = Color(0xFFF59E0B)
-
-// Legacy symbol aliases
+// Legacy Compatibility Aliases across all screens
+val SurfaceSand = SurfaceElevatedCream
+val HairlineSand = BorderHairline
 val CanvasDark = CanvasAlabaster
 val SurfaceDark = SurfaceCream
-val SurfaceElevatedDark = SurfaceCream
-val HairlineDark = HairlineSand
+val SurfaceElevatedDark = SurfaceElevatedCream
+val HairlineDark = BorderHairline
+val CardBackground = SurfaceCream
+val CardBorder = BorderHairline
+val AccentGreen = AccentTeal
+
+val PrimaryBlue = AccentOrange
+val AccentCyan = AccentOrange
+val AccentPurple = AccentMustard
+val AccentPink = Color(0xFFF24822)
+val AccentEmerald = AccentTeal
+val AccentAmber = AccentMustard
 
 val Slate950 = CanvasAlabaster
-val Slate900 = CanvasAlabaster
-val Slate800 = SurfaceCream
-val Slate700 = SurfaceSand
-val Slate600 = HairlineSand
-val Slate400 = TextMuted
-val Slate300 = TextMuted
+val Slate900 = SurfaceCream
+val Slate800 = SurfaceElevatedCream
+val Slate700 = BorderHairline
+val Slate400 = TextSlate
+val Slate300 = TextInk
 val Slate200 = TextInk
 val Slate100 = TextInk
 
-val PrimaryBlue = AccentOrange
-val PrimaryBlueLight = AccentOrangeHover
-val PrimaryBlueDark = AccentOrange
-
-val AccentCyan = AccentMustard
-val AccentCyanLight = AccentMustard
-val AccentPurple = AccentMustard
-val AccentPurpleLight = AccentMustard
-val AccentPink = AccentOrange
-val AccentPinkLight = AccentOrangeHover
-val AccentGreen = StatusGreen
-val AccentYellow = StatusAmber
-
-val CardBackground = SurfaceCream
-val CardBorder = HairlineSand
-val GlassBackground = SurfaceCream
+val PrimaryIndigo = AccentOrange
+val PrimaryIndigoLight = Color(0xFFE5F4FF)
+val PrimaryIndigoDark = Color(0xFF007BE5)
+val SecondaryTeal = AccentTeal
+val SecondaryTealLight = Color(0xFFE3F9ED)
+val TertiaryAmber = AccentMustard
+val TertiaryAmberLight = Color(0xFFF3E8FF)
+val TertiaryCoral = AccentOrange
+val NeutralBackgroundLight = CanvasAlabaster
+val NeutralSurfaceLight = SurfaceCream
+val NeutralCardLight = SurfaceCream
+val TextPrimaryLight = TextInk
+val TextSecondaryLight = TextSlate
+val DividerLight = BorderHairline
+val NeutralBackgroundDark = DarkCanvas
+val NeutralSurfaceDark = DarkSurface
+val NeutralCardDark = DarkElevated
+val TextPrimaryDark = DarkTextPrimary
+val TextSecondaryDark = DarkTextSecondary
+val DividerDark = DarkBorder
+val VerifiedGreen = AccentTeal
+val VerifiedGreenBg = Color(0xFFE3F9ED)
+val BadgeGold = AccentMustard
+val BadgeGoldBg = Color(0xFFF3E8FF)

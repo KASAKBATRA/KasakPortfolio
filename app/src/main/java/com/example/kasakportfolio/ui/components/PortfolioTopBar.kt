@@ -12,14 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,16 +31,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.kasakportfolio.ui.theme.AccentOrange
-import com.example.kasakportfolio.ui.theme.CanvasAlabaster
-import com.example.kasakportfolio.ui.theme.HairlineDark
-import com.example.kasakportfolio.ui.theme.SurfaceCream
-import com.example.kasakportfolio.ui.theme.SurfaceSand
-import com.example.kasakportfolio.ui.theme.TextInk
-import com.example.kasakportfolio.ui.theme.TextLabelMuted
-import com.example.kasakportfolio.ui.theme.TextMuted
 
 @Composable
 fun PortfolioTopBar(
@@ -48,140 +43,229 @@ fun PortfolioTopBar(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val navLinks = listOf(
-        Triple(PortfolioScreen.HOME, "Overview", "nav_home"),
-        Triple(PortfolioScreen.PROJECTS, "Case Studies", "nav_projects"),
-        Triple(PortfolioScreen.EXPERIENCE, "Experience", "nav_experience"),
-        Triple(PortfolioScreen.SKILLS, "Stack", "nav_skills")
-    )
-
-    Column(
+    // Dhiraj Chouhan's Dark Figma Workspace Toolbar (#1E1E1E)
+    Surface(
+        color = Color(0xFF1E1E1E),
         modifier = modifier
             .fillMaxWidth()
-            .background(CanvasAlabaster)
-            .statusBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 8.dp)
             .testTag("portfolio_top_bar")
     ) {
-        // Framer / Wall of Portfolios Floating Rounded Pill Dock
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(SurfaceCream)
-                .border(1.dp, HairlineDark, RoundedCornerShape(28.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Left Monogram Circle + Identity
+                // Left: Figma Tool Icons + File Name
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onScreenSelected(PortfolioScreen.HOME) }
+                    modifier = Modifier.weight(1f)
                 ) {
+                    // Active Move Cursor Tool Icon (#0D99FF)
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(TextInk),
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xFF0D99FF))
+                            .clickable { onScreenSelected(PortfolioScreen.HOME) },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "K",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            text = "↖",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
                             color = Color.White
                         )
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Frame / Hash Tool Icon
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xFF2C2C2C))
+                            .clickable { onScreenSelected(PortfolioScreen.PROJECTS) },
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = "Kasak",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextInk
-                        )
-                        Text(
-                            text = "AI & Data · CAG of India",
-                            fontSize = 10.sp,
+                            text = "#",
                             fontFamily = FontFamily.Monospace,
-                            color = TextLabelMuted
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = Color(0xFFB3B3B8)
                         )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Column(
+                        modifier = Modifier
+                            .clickable { onScreenSelected(PortfolioScreen.HOME) }
+                            .testTag("brand_home_button")
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "Drafts / ",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                color = Color(0xFF9E9EA6)
+                            )
+                            Text(
+                                text = "Kasak_Portfolio_2026.fig",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF14AE5C))
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "CAG Audit & AI Canvas · 100%",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp,
+                                color = Color(0xFFB3B3B8)
+                            )
+                        }
                     }
                 }
 
-                // Right Coral CTA Pill & Share Button
+                // Right: Multiplayer Avatars + Share + Contact/Resume Button
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(AccentOrange)
-                            .clickable(onClick = onContactClick)
-                            .padding(horizontal = 14.dp, vertical = 7.dp)
-                            .testTag("action_contact")
-                    ) {
-                        Text(
-                            text = "Let's Talk ↗",
-                            color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                    // Multiplayer Avatar Stack (K, R, A)
+                    Row(horizontalArrangement = Arrangement.spacedBy((-4).dp)) {
+                        listOf(
+                            "K" to Color(0xFF0D99FF),
+                            "R" to Color(0xFFF24822),
+                            "A" to Color(0xFF9747FF)
+                        ).forEach { (letter, bg) ->
+                            Box(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(CircleShape)
+                                    .background(bg)
+                                    .border(1.dp, Color(0xFF1E1E1E), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = letter,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 9.sp,
+                                    color = Color.White
+                                )
+                            }
+                        }
                     }
 
-                    Box(
+                    IconButton(
+                        onClick = onShareClick,
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(SurfaceSand)
-                            .clickable(onClick = onShareClick)
-                            .testTag("action_share"),
-                        contentAlignment = Alignment.Center
+                            .size(28.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xFF2C2C2C))
+                            .testTag("top_bar_share_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,
                             contentDescription = "Share Portfolio",
-                            tint = TextInk,
+                            tint = Color.White,
                             modifier = Modifier.size(14.dp)
+                        )
+                    }
+
+                    // Figma Blue Share / Contact Button
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xFF0D99FF))
+                            .clickable { onContactClick() }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .testTag("top_bar_contact_button")
+                    ) {
+                        Text(
+                            text = "Share / Hire ↗",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            color = Color.White
                         )
                     }
                 }
             }
 
-            // Pill Navigation Tabs
+            // Secondary Figma Artboard Switcher Bar (#2C2C2C)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp)
+                    .background(Color(0xFF2C2C2C))
                     .horizontalScroll(rememberScrollState())
-                    .testTag("portfolio_bottom_nav"),
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                navLinks.forEach { (screen, label, tag) ->
-                    val isSelected = currentScreen == screen
+                Text(
+                    text = "ARTBOARDS:",
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF9E9EA6)
+                )
+                PortfolioScreen.entries.forEach { screen ->
+                    val selected = screen == currentScreen
+                    val frameLabel = when (screen) {
+                        PortfolioScreen.HOME -> "Frame 01 // Hero_Canvas"
+                        PortfolioScreen.EXPERIENCE -> "Frame 03 // Career_Flow"
+                        PortfolioScreen.SKILLS -> "Frame 05 // Sys_Tokens"
+                        PortfolioScreen.PROJECTS -> "❖ Case_Studies (03)"
+                    }
+                    val navTag = "nav_${screen.name.lowercase()}"
                     Box(
                         modifier = Modifier
-                            .clip(CircleShape)
-                            .background(if (isSelected) TextInk else SurfaceSand)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(
+                                if (selected) Color(0xFF0D99FF) else Color(0xFF1E1E1E)
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (selected) Color(0xFF0D99FF) else Color(0xFF3E3E42),
+                                shape = RoundedCornerShape(3.dp)
+                            )
                             .clickable { onScreenSelected(screen) }
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                            .testTag(tag)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .testTag(navTag)
                     ) {
                         Text(
-                            text = label,
-                            fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) Color.White else TextMuted
+                            text = frameLabel,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 10.sp,
+                            color = if (selected) Color.White else Color(0xFFD4D4D8)
                         )
                     }
                 }
             }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = Color(0xFF000000)
+            )
         }
     }
 }
