@@ -36,7 +36,7 @@ const PERSONA_CARDS: {
     cta: 'Highlight Recruiter View',
   },
   {
-    id: 'auditor',
+    id: 'audit_lead',
     label: 'Audit Lead checking the numbers',
     roleTitle: 'Public Sector & Financial Audit Lead',
     color: '#0D99FF',
@@ -275,3 +275,5 @@ export const Contact: React.FC<ContactProps> = ({
     </footer>
   );
 };
+
+export default Contact;

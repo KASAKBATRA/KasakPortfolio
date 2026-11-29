@@ -186,3 +186,5 @@ export const Education: React.FC<EducationProps> = ({
     </section>
   );
 };
+
+export default Education;
