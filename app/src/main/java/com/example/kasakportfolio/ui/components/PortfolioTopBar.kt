@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
@@ -23,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,10 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kasakportfolio.ui.theme.AccentMustard
 import com.example.kasakportfolio.ui.theme.AccentOrange
-import com.example.kasakportfolio.ui.theme.CanvasAlabaster
 import com.example.kasakportfolio.ui.theme.HairlineDark
+import com.example.kasakportfolio.ui.theme.SurfaceCream
 import com.example.kasakportfolio.ui.theme.TextInk
-import com.example.kasakportfolio.ui.theme.TextLabelMuted
 import com.example.kasakportfolio.ui.theme.TextMuted
 
 @Composable
@@ -48,27 +51,27 @@ fun PortfolioTopBar(
     modifier: Modifier = Modifier
 ) {
     val navLinks = listOf(
-        Triple(PortfolioScreen.HOME, "AUD-00 Ledger", "nav_home"),
-        Triple(PortfolioScreen.EXPERIENCE, "AUD-01 Experience", "nav_experience"),
-        Triple(PortfolioScreen.PROJECTS, "AUD-02 Projects", "nav_projects"),
-        Triple(PortfolioScreen.SKILLS, "AUD-04 Skills", "nav_skills")
+        Triple(PortfolioScreen.HOME, "01 3D Deck", "nav_home"),
+        Triple(PortfolioScreen.EXPERIENCE, "02 Experience", "nav_experience"),
+        Triple(PortfolioScreen.PROJECTS, "03 Projects", "nav_projects"),
+        Triple(PortfolioScreen.SKILLS, "05 Skills", "nav_skills")
     )
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(CanvasAlabaster)
+            .background(SurfaceCream)
             .statusBarsPadding()
             .testTag("portfolio_top_bar")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 13.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Report Header Left: "KASAK / AI & DATA SCIENCE / PORTFOLIO"
+            // 3D Tech Brand Header: "KASAK / AI & DATA SCIENCE / 3D DECK"
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -77,31 +80,42 @@ fun PortfolioTopBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(7.dp)
-                        .background(AccentOrange)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
+                        .size(26.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(AccentOrange, AccentMustard)
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "3D",
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    )
+                }
+                Spacer(modifier = Modifier.width(9.dp))
                 Text(
                     text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.Bold)) {
+                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.ExtraBold)) {
                             append("KASAK")
                         }
                         withStyle(SpanStyle(color = AccentOrange, fontWeight = FontWeight.Bold)) {
                             append(" / ")
                         }
-                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.Medium)) {
+                        withStyle(SpanStyle(color = TextInk, fontWeight = FontWeight.SemiBold)) {
                             append("AI & DATA SCIENCE")
                         }
-                        withStyle(SpanStyle(color = AccentOrange, fontWeight = FontWeight.Bold)) {
-                            append(" / ")
-                        }
-                        withStyle(SpanStyle(color = TextLabelMuted, fontWeight = FontWeight.Normal)) {
-                            append("PORTFOLIO")
+                        withStyle(SpanStyle(color = AccentMustard, fontWeight = FontWeight.Bold)) {
+                            append(" / 3D")
                         }
                     },
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.sp
+                    letterSpacing = 0.8.sp
                 )
             }
 
@@ -111,25 +125,27 @@ fun PortfolioTopBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .border(1.dp, TextInk)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(TextInk)
                         .clickable(onClick = onContactClick)
-                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                         .testTag("action_contact")
                 ) {
                     Text(
-                        text = "AUD-06",
-                        color = TextInk,
+                        text = "SLIDE 07 // CONTACT",
+                        color = Color(0xFF38BDF8),
                         fontSize = 9.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        letterSpacing = 0.8.sp
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .size(28.dp)
-                        .border(1.dp, HairlineDark)
+                        .size(30.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(1.dp, HairlineDark, RoundedCornerShape(8.dp))
                         .clickable(onClick = onShareClick)
                         .testTag("action_share"),
                     contentAlignment = Alignment.Center
@@ -138,22 +154,22 @@ fun PortfolioTopBar(
                         imageVector = Icons.Default.Share,
                         contentDescription = "Share Portfolio",
                         tint = TextInk,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                 }
             }
         }
 
-        HorizontalDivider(color = TextInk, thickness = 1.dp)
+        HorizontalDivider(color = HairlineDark, thickness = 1.dp)
 
-        // Monospace Section Anchor Reference Bar (AUD-00 .. AUD-04)
+        // Slide Deck Chapter Pills
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(horizontal = 18.dp, vertical = 8.dp)
                 .testTag("portfolio_bottom_nav"),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             navLinks.forEach { (screen, label, tag) ->
@@ -161,9 +177,10 @@ fun PortfolioTopBar(
                 val parts = label.split(" ")
                 Row(
                     modifier = Modifier
-                        .background(if (isSelected) AccentMustard else CanvasAlabaster)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (isSelected) TextInk else Color(0xFFF1F5F9))
                         .clickable { onScreenSelected(screen) }
-                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                         .testTag(tag),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -172,7 +189,7 @@ fun PortfolioTopBar(
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        color = AccentOrange
+                        color = if (isSelected) Color(0xFF38BDF8) else AccentOrange
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
@@ -180,8 +197,8 @@ fun PortfolioTopBar(
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = TextInk,
-                        letterSpacing = 1.sp
+                        color = if (isSelected) Color.White else TextMuted,
+                        letterSpacing = 0.8.sp
                     )
                 }
             }

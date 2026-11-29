@@ -5,28 +5,29 @@
 :root,
 html.light,
 html.dark {
-  /* Official Audit Working Paper ("Audit Ledger") Palette */
-  --bg-paper: #F4F1EA;
-  --bg-canvas: #F4F1EA;
-  --bg-surface: #ECE7DC;
-  --bg-surface-elevated: #E3DDD0;
-  --card-bg: #F4F1EA;
+  /* Cyber-Arctic Holographic Tech Deck Palette (Not black, not boring paper) */
+  --bg-paper: #EDF2FB;
+  --bg-canvas: #EDF2FB;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F8FAFC;
+  --card-bg: rgba(255, 255, 255, 0.88);
 
-  /* Ink & Ruled Hairlines */
-  --text-ink: #111827;
-  --text-primary: #111827;
-  --text-secondary: #1F2937;
-  --text-muted: #4B5563;
-  --text-muted-readable: #374151;
-  --border-hairline: #C7C1B4;
-  --border-strong: #111827;
+  /* Crisp Tech Slate Ink & Holographic Borders */
+  --text-ink: #0F172A;
+  --text-primary: #0F172A;
+  --text-secondary: #1E293B;
+  --text-muted: #475569;
+  --text-muted-readable: #334155;
+  --border-hairline: #CBD5E1;
+  --border-strong: #4F46E5;
 
-  /* Oxblood Accent (#7A1F2B) & Signal Yellow (#F2E205) */
-  --accent-oxblood: #7A1F2B;
-  --accent: #7A1F2B;
-  --accent-small: #7A1F2B;
-  --accent-hover: #5E1620;
-  --signal-yellow: #F2E205;
+  /* Quantum Indigo (#4F46E5), Electric Cyan (#06B6D4) & Signal Amber/Coral */
+  --accent-oxblood: #4F46E5;
+  --accent: #4F46E5;
+  --accent-cyan: #06B6D4;
+  --accent-small: #06B6D4;
+  --accent-hover: #4338CA;
+  --signal-yellow: #38BDF8;
 }
 
 @layer base {
@@ -36,12 +37,16 @@ html.dark {
   }
 
   body {
-    background-color: var(--bg-paper);
+    background-color: var(--bg-canvas);
     color: var(--text-ink);
-    /* Faint dotted working-paper grid */
-    background-image: radial-gradient(rgba(17, 24, 39, 0.16) 1px, transparent 1px);
-    background-size: 20px 20px;
-    background-position: 0 0;
+    background-image:
+      radial-gradient(at 12% 15%, rgba(6, 182, 212, 0.13) 0px, transparent 48%),
+      radial-gradient(at 88% 22%, rgba(79, 70, 229, 0.14) 0px, transparent 52%),
+      radial-gradient(at 50% 85%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
+      linear-gradient(to right, rgba(79, 70, 229, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(79, 70, 229, 0.05) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    background-attachment: fixed;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size: 17px;
     line-height: 1.6;
@@ -51,32 +56,67 @@ html.dark {
   }
 
   ::selection {
-    background-color: var(--signal-yellow);
-    color: var(--text-ink);
+    background-color: #06B6D4;
+    color: #0F172A;
   }
 
-  /* High-contrast visible focus state */
   *:focus-visible {
-    outline: 2px solid var(--accent-oxblood);
+    outline: 2px solid #4F46E5;
     outline-offset: 3px;
   }
 }
 
-/* Official VERIFIED Audit Stamp (Rotated 2deg, Oxblood Border, IBM Plex Mono) */
+/* 3D Book Page-Turn / PowerPoint 3D Flip Keyframe Animation */
+@keyframes bookPageTurn3D {
+  0% {
+    transform: perspective(2200px) rotateY(0deg) rotateX(0deg) scale(1);
+    box-shadow: 0 24px 70px -15px rgba(15, 23, 42, 0.15);
+  }
+  38% {
+    transform: perspective(2200px) rotateY(-68deg) rotateX(8deg) translateZ(-90px) scale(0.95);
+    box-shadow: -35px 35px 90px -10px rgba(79, 70, 229, 0.35);
+  }
+  65% {
+    transform: perspective(2200px) rotateY(16deg) rotateX(-3deg) translateZ(20px) scale(1.01);
+  }
+  100% {
+    transform: perspective(2200px) rotateY(0deg) rotateX(0deg) translateZ(0px) scale(1);
+    box-shadow: 0 24px 70px -15px rgba(15, 23, 42, 0.15);
+  }
+}
+
+.animate-book-page-turn {
+  animation: bookPageTurn3D 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3D Interactive Hover Tilt Cards */
+.tech-card-3d {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  transform-style: preserve-3d;
+}
+
+.tech-card-3d:hover {
+  transform: perspective(1200px) rotateX(3deg) rotateY(-4deg) translateY(-4px);
+  box-shadow: 0 20px 45px -12px rgba(79, 70, 229, 0.22), 0 0 20px rgba(6, 182, 212, 0.18);
+  border-color: rgba(6, 182, 212, 0.75);
+}
+
+/* Holographic Tech Badge / Verified Chip */
 .verified-stamp {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.18rem 0.55rem;
-  border: 1.5px solid var(--accent-oxblood);
-  color: var(--accent-oxblood);
-  background-color: var(--signal-yellow);
+  padding: 0.22rem 0.65rem;
+  border: 1.5px solid #06B6D4;
+  border-radius: 6px;
+  color: #0E7490;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(79, 70, 229, 0.12));
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  transform: rotate(-2deg);
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.2);
   user-select: none;
 }
 
@@ -84,38 +124,24 @@ html.dark {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.18rem 0.55rem;
-  border: 1.5px solid var(--accent-oxblood);
-  color: var(--accent-oxblood);
-  background-color: transparent;
+  padding: 0.22rem 0.65rem;
+  border: 1.5px solid #6366F1;
+  border-radius: 6px;
+  color: #4F46E5;
+  background-color: rgba(79, 70, 229, 0.08);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  transform: rotate(2deg);
   user-select: none;
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .group:hover .verified-stamp-plain {
-  background-color: var(--signal-yellow);
-}
-
-/* Subtle Working-Paper Row Fade-In */
-@keyframes ledgerFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.editorial-fade {
-  animation: ledgerFadeIn 0.45s ease-out both;
+  background-color: #4F46E5;
+  color: #FFFFFF;
+  box-shadow: 0 0 15px rgba(79, 70, 229, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
