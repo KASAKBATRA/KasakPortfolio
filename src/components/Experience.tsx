@@ -1,161 +1,155 @@
 import React from 'react';
-import { Briefcase, CheckCircle2, Database, Terminal } from 'lucide-react';
+import { Briefcase, Sparkles, CheckCircle2 } from 'lucide-react';
 
-interface LedgerExperienceRow {
+interface ExperienceCardItem {
   id: string;
   period: string;
   role: string;
   organization: string;
-  scope: string;
+  location: string;
+  badge: string;
+  monogram: string;
+  accentBg: string;
+  highlights: string[];
   stack: string[];
-  status: string;
 }
 
-const experienceRows: LedgerExperienceRow[] = [
+const experiences: ExperienceCardItem[] = [
   {
-    id: 'AUD-01-A',
+    id: 'cag-yp',
     period: 'Sep 2026 – Present',
-    role: 'Young Professional',
+    role: 'Young Professional (Data Analytics)',
     organization: 'Office of the Comptroller & Auditor General of India (CAG)',
-    scope:
-      'Leading data analytics, remote audit pipelines, anomaly detection, and SQL/Python telemetry analysis across sovereign public datasets.',
-    stack: ['SQL', 'Python', 'Remote Audit', 'Anomaly Detection', 'Risk Analytics'],
-    status: 'ACTIVE NODE',
+    location: 'New Delhi, India',
+    badge: 'CURRENT ROLE',
+    monogram: 'CAG',
+    accentBg: 'bg-[#121316] text-white',
+    highlights: [
+      'Spearheading data analytics and remote audit workflows to support data-driven public sector audit operations.',
+      'Applying SQL, Python, and statistical variance screening to isolate high-risk anomalies and generate audit insights.',
+    ],
+    stack: ['SQL', 'Python', 'Remote Audit', 'Anomaly Detection', 'Analytical Reporting'],
   },
   {
-    id: 'AUD-01-B',
-    period: 'Jul – Sep 2026',
+    id: 'dics-faculty',
+    period: 'Jul 2026 – Sep 2026',
     role: 'Software Faculty',
     organization: 'Delhi Institute of Computer Science (DICS)',
-    scope:
-      'Trained 150+ engineering students in Python, Machine Learning, Data Structures & Algorithms (DSA), and DBMS with hands-on lab projects.',
-    stack: ['Python', 'Machine Learning', 'DSA', 'DBMS', 'Mentorship'],
-    status: 'VERIFIED',
+    location: 'New Delhi, India',
+    badge: '150+ STUDENTS MENTORED',
+    monogram: 'DICS',
+    accentBg: 'bg-[#FF5436] text-white',
+    highlights: [
+      'Trained 150+ undergraduate learners across Python, Machine Learning, Data Structures & Algorithms (DSA), and DBMS.',
+      'Designed hands-on coding labs, SQL query workshops, and end-to-end applied ML capstones.',
+    ],
+    stack: ['Python', 'Machine Learning', 'DSA', 'DBMS', 'Technical Pedagogy'],
   },
   {
-    id: 'AUD-01-C',
-    period: 'Jan – Jul 2026',
+    id: 'cag-intern',
+    period: 'Jan 2026 – Jul 2026',
     role: 'Data Analytics Intern',
     organization: 'Office of the Comptroller & Auditor General of India (CAG)',
-    scope:
-      'Engineered automated KNIME audit workflows, REST APIs for NREGA and GeM procurement records, and scalable AWS S3 storage integrations.',
-    stack: ['KNIME', 'REST APIs', 'NREGA & GeM', 'AWS S3', 'ETL Pipelines'],
-    status: 'VERIFIED',
+    location: 'New Delhi, India',
+    badge: 'ETL & CLOUD PIPELINES',
+    monogram: 'CAG',
+    accentBg: 'bg-indigo-600 text-white',
+    highlights: [
+      'Engineered automated KNIME data validation workflows for duplicate detection and outlier isolation.',
+      'Built REST API connectors integrating large-scale NREGA and GeM procurement records with AWS S3 storage.',
+    ],
+    stack: ['KNIME', 'REST APIs', 'NREGA & GeM', 'AWS S3', 'Data Validation'],
   },
 ];
 
 const Experience: React.FC = () => {
   return (
-    <section id="experience" aria-labelledby="aud-01-heading" className="p-6 sm:p-10">
-      {/* Section Reference Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 mb-8 border-b border-slate-200">
-        <div>
-          <div className="font-mono text-xs uppercase tracking-[0.16em] text-indigo-600 font-bold flex items-center gap-2">
-            <Database size={13} className="text-cyan-600" />
-            <span>REF // AUD-01 · CAREER TELEMETRY</span>
+    <section id="experience" aria-labelledby="experience-heading" className="py-16 sm:py-24 bg-white/60 border-y border-black/[0.06]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.08] font-mono text-xs uppercase tracking-wider text-indigo-600 font-semibold mb-3 shadow-sm">
+              <Briefcase size={12} />
+              <span>02 // EXPERIENCE &amp; IMPACT</span>
+            </div>
+            <h2
+              id="experience-heading"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#121316] tracking-[-0.03em]"
+            >
+              Where I&apos;ve{' '}
+              <span className="font-serif italic font-normal text-[#FF5436]">
+                engineered &amp; taught.
+              </span>
+            </h2>
           </div>
-          <h2
-            id="aud-01-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-[-0.03em] mt-1"
-          >
-            AUD-01 Experience
-          </h2>
+          <p className="text-sm text-[#71717A] font-mono uppercase tracking-wider">
+            PUBLIC SECTOR AUDIT · DATA ENGINEERING · PEDAGOGY
+          </p>
         </div>
-        <div className="font-mono text-xs uppercase tracking-[0.12em] text-slate-500">
-          3D TIMELINE LEDGER // 03 ROLES
-        </div>
-      </div>
 
-      {/* Desktop Ruled Tech Table: Period | Role | Organization | Scope */}
-      <div className="hidden md:block rounded-xl border border-indigo-200/90 bg-white/90 overflow-hidden shadow-sm">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-indigo-200 bg-slate-900 text-slate-100 font-mono text-xs uppercase tracking-[0.14em]">
-              <th className="py-3.5 px-4 border-r border-slate-700 w-48 font-bold text-cyan-300">
-                Period
-              </th>
-              <th className="py-3.5 px-4 border-r border-slate-700 w-56 font-bold">Role</th>
-              <th className="py-3.5 px-4 border-r border-slate-700 w-72 font-bold">
-                Organization
-              </th>
-              <th className="py-3.5 px-4 font-bold">Scope &amp; Stack</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {experienceRows.map((row) => (
-              <tr
-                key={row.id}
-                className="hover:bg-indigo-50/50 transition-colors align-top group"
-              >
-                <td className="py-5 px-4 border-r border-slate-200 font-mono text-xs uppercase tracking-[0.08em] text-indigo-600 font-bold">
-                  <div>{row.period}</div>
-                  <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-[10px] text-cyan-700">
-                    <CheckCircle2 size={10} />
-                    {row.status}
-                  </span>
-                </td>
-                <td className="py-5 px-4 border-r border-slate-200 font-display text-xl font-bold text-slate-900 tracking-tight">
-                  {row.role}
-                </td>
-                <td className="py-5 px-4 border-r border-slate-200 font-mono text-xs uppercase tracking-[0.06em] text-slate-700 leading-relaxed font-semibold">
-                  {row.organization}
-                </td>
-                <td className="py-5 px-4 space-y-3">
-                  <p className="font-sans text-[16px] leading-[1.6] text-slate-700">
-                    {row.scope}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {row.stack.map((tech) => (
+        {/* Tactile Experience Cards */}
+        <div className="space-y-6">
+          {experiences.map((exp) => (
+            <article
+              key={exp.id}
+              className="wop-card rounded-3xl p-6 sm:p-8 bg-white border border-black/[0.08]"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left Column (4 cols): Monogram, Period & Org */}
+                <div className="lg:col-span-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-12 h-12 rounded-2xl ${exp.accentBg} font-display font-extrabold text-sm flex items-center justify-center shadow-sm`}
+                    >
+                      {exp.monogram}
+                    </div>
+                    <div>
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-black/10 font-mono text-[10px] font-bold text-[#121316]">
+                        {exp.badge}
+                      </span>
+                      <div className="font-mono text-xs text-[#71717A] mt-1">
+                        {exp.period}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-2xl font-extrabold text-[#121316]">
+                      {exp.role}
+                    </h3>
+                    <div className="text-sm font-medium text-[#3F3F46] mt-0.5">
+                      {exp.organization}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column (8 cols): Key Contributions & Stack Pills */}
+                <div className="lg:col-span-8 space-y-4 lg:pl-6 lg:border-l border-black/[0.07]">
+                  <ul className="space-y-2.5">
+                    {exp.highlights.map((bullet, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-[15px] text-[#3F3F46] leading-relaxed">
+                        <CheckCircle2 size={16} className="text-[#FF5436] flex-shrink-0 mt-1" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {exp.stack.map((skill) => (
                       <span
-                        key={tech}
-                        className="px-2.5 py-0.5 rounded-md bg-slate-100 group-hover:bg-indigo-100/80 text-slate-700 group-hover:text-indigo-800 font-mono text-[11px] font-medium transition-colors"
+                        key={skill}
+                        className="px-3 py-1 rounded-full bg-[#FAF8F5] border border-black/[0.07] font-mono text-xs text-[#121316] font-medium"
                       >
-                        {tech}
+                        {skill}
                       </span>
                     ))}
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile 3D Tilt Stacked Cards */}
-      <div className="md:hidden space-y-4">
-        {experienceRows.map((row) => (
-          <article
-            key={row.id}
-            className="tech-card-3d rounded-xl border border-indigo-200 bg-white p-4 space-y-2.5"
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 pb-2 font-mono text-xs uppercase tracking-[0.1em]">
-              <span className="text-indigo-600 font-bold">{row.period}</span>
-              <span className="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 border border-cyan-200 text-[10px] font-bold">
-                {row.status}
-              </span>
-            </div>
-            <h3 className="font-display text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <Briefcase size={18} className="text-indigo-600" />
-              <span>{row.role}</span>
-            </h3>
-            <div className="font-mono text-xs uppercase tracking-[0.06em] text-slate-600 font-semibold">
-              {row.organization}
-            </div>
-            <p className="font-sans text-[16px] leading-[1.6] text-slate-700 pt-2 border-t border-slate-100">
-              {row.scope}
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {row.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px] font-semibold"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </article>
-        ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

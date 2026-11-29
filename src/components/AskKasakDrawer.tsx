@@ -274,41 +274,41 @@ const AskKasakDrawer: React.FC = () => {
 
   return (
     <>
-      {/* 3D Tech AI Assistant Trigger (Bottom Right) */}
+      {/* Wall of Portfolios Floating Pill Assistant Trigger */}
       <div className="fixed bottom-5 right-5 z-40">
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-400/50 text-white hover:bg-indigo-600 shadow-[0_12px_30px_rgba(79,70,229,0.35)] transition-all focus:outline-none"
+          className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#121316] text-white hover:bg-[#FF5436] shadow-[0_14px_30px_rgba(18,19,22,0.28)] transition-all focus:outline-none"
           aria-expanded={isOpen}
-          aria-label="Open Ask Kasak 3D Tech Assistant"
+          aria-label="Open Ask Kasak Portfolio Assistant"
         >
-          <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" aria-hidden="true" />
-          <span className="font-mono text-xs uppercase tracking-[0.14em] font-bold">
-            Ask Kasak AI
+          <span className="w-2 h-2 rounded-full bg-[#FF5436]" aria-hidden="true" />
+          <span className="font-mono text-xs uppercase tracking-wider font-bold">
+            Ask Kasak
           </span>
-          <MessageSquare size={14} className="text-cyan-300" />
+          <MessageSquare size={14} />
         </button>
       </div>
 
-      {/* Frosted 3D Tech Assistant Panel */}
+      {/* Tactile Rounded Assistant Panel */}
       {isOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="assistant-title"
-          className="fixed bottom-16 right-4 sm:right-5 z-50 w-[94vw] sm:w-[400px] max-h-[80vh] h-[520px] rounded-2xl border border-indigo-300 bg-white/95 backdrop-blur-xl shadow-[0_25px_70px_rgba(15,23,42,0.35)] flex flex-col overflow-hidden"
+          className="fixed bottom-16 right-4 sm:right-5 z-50 w-[94vw] sm:w-[400px] max-h-[80vh] h-[520px] rounded-3xl border border-black/10 bg-white/95 backdrop-blur-xl shadow-[0_25px_70px_rgba(18,19,22,0.22)] flex flex-col overflow-hidden"
         >
           {/* Header */}
-          <div className="p-4 border-b border-slate-800 bg-slate-900 text-white flex items-center justify-between">
+          <div className="p-4 border-b border-black/10 bg-[#121316] text-white flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5436]" />
               <div>
                 <h4 id="assistant-title" className="font-display font-bold text-base tracking-tight text-white leading-tight">
-                  Ask Kasak — Neural Index
+                  Ask Kasak — Portfolio Guide
                 </h4>
-                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-cyan-300">
-                  SLIDES 01..07 · CAG AUDIT · 3D DECK
+                <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-400">
+                  CAG AUDIT · CASE STUDIES · HELLO AI
                 </p>
               </div>
             </div>
@@ -317,7 +317,7 @@ const AskKasakDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetChat}
-                className="w-7 h-7 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-colors"
+                className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
                 title="Reset thread"
                 aria-label="Reset thread"
               >
@@ -326,7 +326,7 @@ const AskKasakDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="w-7 h-7 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-colors"
+                className="w-7 h-7 rounded-full border border-white/15 bg-white/10 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
                 aria-label="Close Assistant"
               >
                 <X size={14} />
@@ -335,13 +335,13 @@ const AskKasakDrawer: React.FC = () => {
           </div>
 
           {/* Quick Prompt Bar */}
-          <div className="p-2.5 bg-slate-50 border-b border-indigo-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="p-2.5 bg-[#FAF8F5] border-b border-black/[0.06] flex gap-1.5 overflow-x-auto no-scrollbar">
             {DEFAULT_CHIPS.map((chip, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(chip)}
-                className="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-mono bg-white text-slate-800 border border-indigo-200 hover:border-indigo-500 hover:text-indigo-600 transition-colors flex-shrink-0"
+                className="whitespace-nowrap px-3 py-1 rounded-full text-[11px] font-mono bg-white text-[#121316] border border-black/10 hover:border-[#FF5436] hover:text-[#FF5436] transition-colors flex-shrink-0"
               >
                 {chip}
               </button>
@@ -350,7 +350,7 @@ const AskKasakDrawer: React.FC = () => {
 
           {/* Message Thread */}
           <div
-            className="flex-1 p-4 overflow-y-auto space-y-3.5 font-sans text-xs bg-slate-50/60"
+            className="flex-1 p-4 overflow-y-auto space-y-3.5 font-sans text-xs bg-[#FAF8F5]/60"
             aria-live="polite"
           >
             {messages.map((msg) => (
@@ -359,22 +359,22 @@ const AskKasakDrawer: React.FC = () => {
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[88%] p-3.5 rounded-xl leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[88%] p-3.5 rounded-2xl leading-relaxed whitespace-pre-wrap ${
                     msg.sender === 'user'
-                      ? 'bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-medium'
-                      : 'bg-white border border-indigo-100 text-slate-800 shadow-sm'
+                      ? 'bg-[#121316] text-white font-medium'
+                      : 'bg-white border border-black/[0.08] text-[#121316] shadow-sm'
                   }`}
                 >
                   {msg.text}
 
                   {msg.actionLink && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-200">
+                    <div className="mt-3 pt-2.5 border-t border-black/10">
                       <a
                         href={msg.actionLink.url}
                         target="_blank"
                         rel="noopener noreferrer"
                         download={msg.actionLink.isDownload ? 'Kasak_Resume.pdf' : undefined}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-mono text-[11px] uppercase tracking-wider font-semibold"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FF5436] text-white font-mono text-[11px] uppercase tracking-wider font-semibold"
                       >
                         {msg.actionLink.isDownload ? <Download size={12} /> : <ExternalLink size={12} />}
                         <span>{msg.actionLink.label}</span>
@@ -383,13 +383,13 @@ const AskKasakDrawer: React.FC = () => {
                   )}
 
                   {msg.suggestChips && msg.suggestChips.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
+                    <div className="mt-3 pt-2.5 border-t border-black/[0.06] flex flex-wrap gap-1.5">
                       {msg.suggestChips.map((chip, i) => (
                         <button
                           key={i}
                           type="button"
                           onClick={() => handleSendMessage(chip)}
-                          className="px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors"
+                          className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-[#FAF8F5] hover:bg-[#121316] hover:text-white text-[#121316] border border-black/10 transition-colors"
                         >
                           → {chip}
                         </button>
@@ -397,21 +397,21 @@ const AskKasakDrawer: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <span className="font-mono text-[9px] text-slate-400 mt-1 px-1">
+                <span className="font-mono text-[9px] text-[#71717A] mt-1 px-1">
                   {msg.timestamp}
                 </span>
               </div>
             ))}
 
             {loading && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-white border border-indigo-100 text-slate-600 font-mono text-[11px] max-w-[70%]">
-                <span className="w-2 h-2 rounded-full bg-cyan-500 animate-ping" />
-                <span>Querying telemetry...</span>
+              <div className="flex items-center gap-2 p-3 rounded-2xl bg-white border border-black/10 text-[#3F3F46] font-mono text-[11px] max-w-[70%]">
+                <span className="w-2 h-2 rounded-full bg-[#FF5436] animate-ping" />
+                <span>Thinking...</span>
               </div>
             )}
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-slate-900 font-mono text-[11px] flex items-center gap-2">
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-[#121316] font-mono text-[11px] flex items-center gap-2">
                 <AlertCircle size={14} className="flex-shrink-0 text-amber-600" />
                 <span>{errorMsg}</span>
               </div>
@@ -426,7 +426,7 @@ const AskKasakDrawer: React.FC = () => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 border-t border-indigo-100 bg-white"
+            className="p-3 border-t border-black/[0.08] bg-white"
           >
             <div className="flex items-center gap-2">
               <input
@@ -436,12 +436,12 @@ const AskKasakDrawer: React.FC = () => {
                 maxLength={300}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about CAG, Hello AI, projects..."
-                className="flex-1 px-3 py-2 rounded-lg bg-slate-50 text-slate-900 border border-indigo-200 focus:outline-none focus:border-indigo-600 text-xs font-sans placeholder:text-slate-400"
+                className="flex-1 px-3.5 py-2 rounded-full bg-[#FAF8F5] text-[#121316] border border-black/10 focus:outline-none focus:border-[#FF5436] text-xs font-sans placeholder:text-[#71717A]"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className="px-3.5 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-mono text-xs uppercase font-semibold disabled:opacity-40 transition-opacity flex-shrink-0"
+                className="px-4 py-2 rounded-full bg-[#FF5436] hover:bg-[#121316] text-white font-mono text-xs uppercase font-semibold disabled:opacity-40 transition-colors flex-shrink-0"
                 aria-label="Send message"
               >
                 <Send size={13} />

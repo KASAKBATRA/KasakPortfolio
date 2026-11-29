@@ -1,301 +1,324 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowDownRight, Terminal, Cpu, Sparkles, Activity, Download } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowDownRight,
+  BookOpen,
+  Sparkles,
+  Activity,
+  Award,
+  Database,
+  RotateCw,
+  CheckCircle2,
+  MapPin,
+} from 'lucide-react';
 
 interface BarSample {
   id: string;
   batch: string;
   heightPct: number;
   valueLabel: string;
-  records: string;
+  detail: string;
   isOutlier?: boolean;
 }
 
 const anomalyBars: BarSample[] = [
-  { id: 'B-01', batch: 'B01', heightPct: 36, valueLabel: '1.1σ', records: '1,420 rows · CLEAN' },
-  { id: 'B-02', batch: 'B02', heightPct: 44, valueLabel: '1.3σ', records: '1,890 rows · CLEAN' },
-  { id: 'B-03', batch: 'B03', heightPct: 31, valueLabel: '0.9σ', records: '1,105 rows · CLEAN' },
-  { id: 'B-04', batch: 'B04', heightPct: 49, valueLabel: '1.5σ', records: '2,040 rows · CLEAN' },
-  { id: 'B-05', batch: 'B05', heightPct: 93, valueLabel: '3.8σ', records: '14 FLAGGED ANOMALIES', isOutlier: true },
-  { id: 'B-06', batch: 'B06', heightPct: 39, valueLabel: '1.2σ', records: '1,530 rows · CLEAN' },
-  { id: 'B-07', batch: 'B07', heightPct: 42, valueLabel: '1.3σ', records: '1,680 rows · CLEAN' },
+  { id: 'B-01', batch: 'B01', heightPct: 38, valueLabel: '1.1σ', detail: '1,420 NREGA records · Verified' },
+  { id: 'B-02', batch: 'B02', heightPct: 46, valueLabel: '1.3σ', detail: '1,890 GeM records · Verified' },
+  { id: 'B-03', batch: 'B03', heightPct: 33, valueLabel: '0.9σ', detail: '1,105 records · Verified' },
+  { id: 'B-04', batch: 'B04', heightPct: 52, valueLabel: '1.5σ', detail: '2,040 records · Verified' },
+  { id: 'B-05', batch: 'B05', heightPct: 94, valueLabel: '3.8σ', detail: '14 Procurement Anomalies Flagged', isOutlier: true },
+  { id: 'B-06', batch: 'B06', heightPct: 41, valueLabel: '1.2σ', detail: '1,530 records · Verified' },
 ];
 
 const Hero: React.FC = () => {
-  const [btechScore, setBtechScore] = useState(94.5);
-  const [pubCount, setPubCount] = useState(4);
-  const [selectedBar, setSelectedBar] = useState<BarSample>(anomalyBars[4]);
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    let frame = 0;
-    const totalFrames = 28;
-    setBtechScore(0);
-    setPubCount(0);
-
-    const timer = setInterval(() => {
-      frame += 1;
-      const progress = Math.min(frame / totalFrames, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setBtechScore(Number((94.5 * eased).toFixed(1)));
-      setPubCount(Math.round(4 * eased));
-      if (frame >= totalFrames) {
-        clearInterval(timer);
-        setBtechScore(94.5);
-        setPubCount(4);
-      }
-    }, 24);
-
-    return () => clearInterval(timer);
-  }, []);
+  const [activeBar, setActiveBar] = useState<BarSample>(anomalyBars[4]);
+  const [activeCard, setActiveCard] = useState<number>(1);
+  const [bookRotated, setBookRotated] = useState<boolean>(false);
 
   return (
-    <section id="hero" aria-label="AI & Audit Telemetry Hero" className="p-6 sm:p-10">
-      {/* Top Tech Telemetry Status Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-8 border-b border-slate-200 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-600">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]" />
-          <span className="text-indigo-600 font-bold">NODE // CAG-DA-2026</span>
-          <span>·</span>
-          <span>NEW DELHI, INDIA</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="verified-stamp">
-            <Sparkles size={11} />
-            AI &amp; AUDIT TELEMETRY ONLINE
-          </span>
-        </div>
-      </div>
-
-      {/* Two-Column 3D Tech Hero */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-start">
-        {/* Left Column (7 cols): Identity, Headline, 3D Stat Cards, CTA */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 font-mono text-xs uppercase tracking-[0.14em] text-indigo-700 font-semibold">
-            <Cpu size={13} className="text-cyan-600" />
-            <span>AI &amp; DATA SCIENCE ENGINEER · REMOTE AUDIT @ CAG</span>
+    <section id="hero" aria-label="Introduction" className="pt-10 sm:pt-16 pb-16 overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Top Availability & Location Pill (Wall of Portfolios Signature) */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/[0.08] shadow-sm text-xs font-medium text-[#121316]">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Young Professional (Data Analytics) @ CAG of India</span>
           </div>
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F3EFEA] text-xs font-medium text-[#3F3F46]">
+            <MapPin size={12} className="text-[#FF5436]" />
+            <span>New Delhi, India</span>
+          </div>
+        </div>
 
+        {/* Expressive Headline with Inline Craft Badges (Niharika / Dhiraj / Poorvi Style) */}
+        <div className="max-w-4xl mx-auto text-center space-y-6">
           <h1
-            className="font-display font-extrabold text-slate-900 tracking-[-0.04em] leading-[0.95]"
-            style={{
-              fontSize: 'clamp(3.6rem, 8.5vw, 6.4rem)',
-            }}
+            className="font-display font-extrabold text-[#121316] tracking-[-0.035em] leading-[1.08]"
+            style={{ fontSize: 'clamp(2.35rem, 5.4vw, 4.35rem)' }}
           >
-            Kasak
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">
-              .
-            </span>
+            Hi, I&apos;m{' '}
+            <span className="relative inline-block text-[#FF5436]">
+              Kasak
+            </span>{' '}
+            — I turn messy data into{' '}
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-2xl bg-[#121316] text-white font-serif italic font-normal text-[0.88em] shadow-md align-middle -rotate-1">
+              <Sparkles size={18} className="text-[#FF5436]" />
+              audit-ready insight
+            </span>{' '}
+            &amp; build intelligent{' '}
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 mx-1 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-mono text-[0.55em] uppercase tracking-wider align-middle rotate-1">
+              AI + SQL + GIS
+            </span>{' '}
+            systems.
           </h1>
 
-          <p
-            className="font-display font-bold text-slate-800 tracking-[-0.025em] leading-[1.15]"
-            style={{
-              fontSize: 'clamp(1.65rem, 3.1vw, 2.45rem)',
-            }}
-          >
-            I turn messy data into{' '}
-            <span className="px-2 py-0.5 rounded-lg bg-gradient-to-r from-indigo-600/10 to-cyan-500/15 text-indigo-700 border border-indigo-300/70">
-              audit-ready
-            </span>{' '}
-            insight.
+          <p className="text-base sm:text-lg text-[#3F3F46] max-w-2xl mx-auto leading-relaxed">
+            AI &amp; Data Science graduate (<strong className="text-[#121316]">94.5% aggregate</strong>) engineering automated audit pipelines at the{' '}
+            <strong className="text-[#121316]">Office of the Comptroller &amp; Auditor General of India</strong>, published author of{' '}
+            <em className="font-serif text-lg text-[#121316]">Hello AI</em>, and{' '}
+            <strong className="text-[#121316]">GATE 2026 &amp; UGC NET</strong> qualified researcher.
           </p>
 
-          <p className="text-[17px] leading-[1.65] text-slate-600 max-w-[62ch]">
-            B.Tech graduate in Artificial Intelligence &amp; Data Science working in data analytics and remote audit at the{' '}
-            <strong className="font-semibold text-slate-900">
-              Office of the Comptroller &amp; Auditor General of India (CAG)
-            </strong>
-            . Published machine learning author (<em>Hello AI</em>) and researcher building automated SQL, Python &amp; KNIME anomaly engines.
-          </p>
-
-          {/* 3D Interactive Tilt Stat Boxes */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-2xl">
-            <div className="tech-card-3d rounded-xl p-4 bg-gradient-to-br from-white to-indigo-50/60 border border-indigo-200/90">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-600 font-bold">
-                01 // B.TECH AI &amp; DS
-              </div>
-              <div className="font-display text-3xl font-extrabold text-slate-900 mt-1">
-                {btechScore.toFixed(1)}%
-              </div>
-              <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                GGSIPU Distinction
-              </div>
-            </div>
-
-            <div className="tech-card-3d rounded-xl p-4 bg-gradient-to-br from-white to-cyan-50/60 border border-cyan-200/90">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-700 font-bold">
-                02 // NATIONAL EXAMS
-              </div>
-              <div className="font-display text-2xl font-extrabold text-slate-900 mt-1">
-                GATE &amp; NET
-              </div>
-              <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                GATE 2026 (DA) · UGC NET
-              </div>
-            </div>
-
-            <div className="tech-card-3d rounded-xl p-4 bg-gradient-to-br from-white to-indigo-50/60 border border-indigo-200/90">
-              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-600 font-bold">
-                03 // PUBLICATIONS
-              </div>
-              <div className="font-display text-3xl font-extrabold text-slate-900 mt-1">
-                0{pubCount} Works
-              </div>
-              <div className="font-mono text-[11px] text-slate-500 mt-0.5">
-                1 ML Book · 3 Papers
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="pt-2 flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-[0.12em]">
+          {/* Primary CTAs */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3.5">
             <a
-              href="#experience"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white hover:from-indigo-500 hover:to-cyan-500 font-bold shadow-[0_10px_25px_-5px_rgba(79,70,229,0.4)] transition-all"
+              href="#projects"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#121316] hover:bg-[#FF5436] text-white text-sm font-semibold transition-all shadow-[0_14px_30px_-8px_rgba(18,19,22,0.35)]"
             >
-              <span>FLIP TO EXPERIENCE (SLIDE 02)</span>
-              <ArrowDownRight size={15} />
+              <span>Explore Case Studies</span>
+              <ArrowDownRight size={16} />
             </a>
-
             <a
-              href="/Kasak_Resume.pdf"
-              download="Kasak_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold hover:border-indigo-500 hover:text-indigo-600 transition-colors"
+              href="#contact"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#F3EFEA] text-[#121316] border border-black/10 text-sm font-semibold transition-all"
             >
-              <Download size={14} />
-              <span>DOWNLOAD RESUME (PDF)</span>
+              <span>Let&apos;s Collaborate</span>
             </a>
           </div>
         </div>
 
-        {/* Right Column (5 cols): 3D Dark Sapphire Telemetry Terminal + Fig. 1 Interactive Anomaly Chart */}
-        <div className="lg:col-span-5 w-full">
-          <figure
-            aria-label="Fig. 1 — Anomaly detection, sample"
-            className="tech-card-3d rounded-2xl bg-slate-900 text-slate-100 border border-indigo-500/40 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.5)] overflow-hidden"
+        {/* =====================================================================
+            TACTILE 3D FAN-OUT POLAROID / INTERACTIVE CRAFT DECK
+            (Inspired by Niharika Giria, Dhiraj Chouhan & Hardik Agarwal)
+        ===================================================================== */}
+        <div className="mt-14 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* CARD 01 (5 Cols): Dark Obsidian Interactive Telemetry Widget (Hardik Agarwal Style) */}
+          <div
+            onMouseEnter={() => setActiveCard(0)}
+            className={`polaroid-card lg:col-span-5 rounded-3xl bg-[#121316] text-white p-6 sm:p-7 border border-white/10 shadow-2xl flex flex-col justify-between lg:-rotate-2 ${
+              activeCard === 0 ? 'ring-2 ring-[#FF5436]' : ''
+            }`}
           >
-            {/* Terminal Window Top Bar */}
-            <div className="flex items-center justify-between px-4 py-3 bg-slate-950/90 border-b border-slate-800 font-mono text-[11px]">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                <span className="ml-1.5 text-cyan-300 font-semibold flex items-center gap-1.5">
-                  <Terminal size={12} />
-                  cag_audit_pipeline.py
+            <div>
+              <div className="flex items-center justify-between text-xs font-mono text-zinc-400 pb-4 border-b border-white/10">
+                <span className="inline-flex items-center gap-2 text-white font-semibold">
+                  <span className="w-2 h-2 rounded-full bg-[#FF5436]" />
+                  FIG. 1 // CAG AUDIT TELEMETRY
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white/10 text-amber-300 text-[10px]">
+                  Z &gt; 2.5σ
                 </span>
               </div>
-              <span className="text-amber-300 font-bold">Z &gt; 2.5σ</span>
-            </div>
 
-            {/* Live Simulated Code Telemetry Snippet */}
-            <div className="px-4 py-3 bg-slate-950/50 border-b border-slate-800 font-mono text-[11px] space-y-1 text-slate-300">
-              <div>
-                <span className="text-indigo-400">&gt;&gt;&gt;</span>{' '}
-                <span className="text-cyan-300">knime_etl</span>.scan_procurement(dataset=
-                <span className="text-amber-300">'GeM_NREGA_2026'</span>)
-              </div>
-              <div className="text-emerald-400 flex items-center justify-between">
-                <span>[OK] 11,085 records reconciled via AWS S3</span>
-                <span className="text-amber-300 font-bold">1 OUTLIER</span>
-              </div>
-            </div>
-
-            {/* Interactive 3D Bar Chart: Fig. 1 — Anomaly detection, sample */}
-            <div className="p-5">
-              <div className="relative pt-7 pb-3 px-2 border-b border-slate-800">
-                {/* 2.5σ Threshold Laser Line */}
+              {/* Interactive Mini Anomaly Chart */}
+              <div className="mt-5 relative pt-5 pb-2">
                 <div
-                  className="absolute left-0 right-0 border-t border-dashed border-rose-400/80 flex justify-end pr-1"
+                  className="absolute left-0 right-0 border-t border-dashed border-[#FF5436]/70 flex justify-end"
                   style={{ top: '34%' }}
-                  aria-hidden="true"
                 >
-                  <span className="font-mono text-[9px] uppercase tracking-wider text-rose-300 bg-slate-900 px-1.5 -mt-2.5">
-                    2.5σ AUDIT LIMIT
+                  <span className="font-mono text-[9px] text-[#FF5436] bg-[#121316] px-1.5 -mt-2">
+                    2.5σ THRESHOLD
                   </span>
                 </div>
 
-                {/* 7 Interactive 3D Bars */}
-                <div className="h-44 flex items-end justify-between gap-2.5 pt-4">
+                <div className="h-36 flex items-end justify-between gap-2.5 pt-3">
                   {anomalyBars.map((bar) => {
-                    const isSelected = selectedBar.id === bar.id;
+                    const isSelected = activeBar.id === bar.id;
                     return (
                       <button
-                        type="button"
                         key={bar.id}
-                        onMouseEnter={() => setSelectedBar(bar)}
-                        onClick={() => setSelectedBar(bar)}
+                        type="button"
+                        onMouseEnter={() => setActiveBar(bar)}
+                        onClick={() => setActiveBar(bar)}
                         className="flex-1 h-full flex flex-col justify-end items-center group focus:outline-none"
                       >
                         <span
-                          className={`font-mono text-[10px] mb-1.5 px-1.5 py-0.5 rounded ${
+                          className={`font-mono text-[9px] mb-1 px-1.5 py-0.5 rounded-full ${
                             bar.isOutlier
-                              ? 'bg-amber-400 text-slate-950 font-extrabold shadow-[0_0_12px_rgba(251,191,36,0.7)]'
+                              ? 'bg-[#FF5436] text-white font-bold'
                               : isSelected
-                              ? 'bg-cyan-500/30 text-cyan-200 font-bold'
-                              : 'text-slate-400'
+                              ? 'bg-white/20 text-white'
+                              : 'text-zinc-500'
                           }`}
                         >
                           {bar.valueLabel}
                         </span>
-
                         <div
-                          className={`w-full rounded-t-md transition-all duration-300 ${
+                          className={`w-full rounded-t-xl transition-all duration-300 ${
                             bar.isOutlier
-                              ? 'bg-gradient-to-t from-amber-500 via-amber-400 to-yellow-300 shadow-[0_0_20px_rgba(251,191,36,0.55)] border border-yellow-200'
+                              ? 'bg-gradient-to-t from-[#FF5436] to-amber-400 shadow-[0_0_20px_rgba(255,84,54,0.5)]'
                               : isSelected
-                              ? 'bg-gradient-to-t from-indigo-500 to-cyan-400 shadow-[0_0_14px_rgba(6,182,212,0.4)]'
-                              : 'bg-gradient-to-t from-indigo-900/90 to-indigo-500/70 hover:to-cyan-400'
+                              ? 'bg-indigo-400'
+                              : 'bg-zinc-800 hover:bg-zinc-600'
                           }`}
                           style={{ height: `${bar.heightPct}%` }}
                         />
+                        <span className="font-mono text-[10px] text-zinc-400 mt-1.5">
+                          {bar.batch}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
               </div>
-
-              {/* X-Axis Labels */}
-              <div className="flex items-center justify-between gap-2.5 pt-2 px-2 font-mono text-[10px] uppercase text-slate-400">
-                {anomalyBars.map((bar) => (
-                  <div
-                    key={bar.id}
-                    className={`flex-1 text-center ${
-                      bar.isOutlier ? 'text-amber-300 font-bold' : ''
-                    }`}
-                  >
-                    {bar.batch}
-                  </div>
-                ))}
-              </div>
-
-              {/* Live Selected Bar Telemetry Readout */}
-              <div className="mt-4 p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between font-mono text-xs">
-                <div className="flex items-center gap-2">
-                  <Activity size={14} className={selectedBar.isOutlier ? 'text-amber-400' : 'text-cyan-400'} />
-                  <span className="text-slate-300 font-bold">{selectedBar.batch}:</span>
-                  <span className={selectedBar.isOutlier ? 'text-amber-300 font-bold' : 'text-cyan-300'}>
-                    {selectedBar.records}
-                  </span>
-                </div>
-                <span className="text-slate-400">{selectedBar.valueLabel}</span>
-              </div>
-
-              {/* Figure Caption */}
-              <figcaption className="mt-3 pt-3 border-t border-slate-800/90 font-mono text-xs text-slate-300 leading-relaxed">
-                <div className="font-bold uppercase tracking-[0.1em] text-cyan-300">
-                  Fig. 1 — Anomaly detection, sample
-                </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  Hover or tap bars to inspect batch telemetry. Batch B05 flagged at 3.8σ variance via SQL &amp; KNIME pipeline.
-                </div>
-              </figcaption>
             </div>
-          </figure>
+
+            <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono">
+              <div className="flex items-center gap-2 text-zinc-300">
+                <Activity size={13} className="text-[#FF5436]" />
+                <span>{activeBar.batch}: {activeBar.detail}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* CARD 02 (4 Cols): Tactile 3D Book Card "Hello AI" (Niharika Giria Style) */}
+          <div
+            onMouseEnter={() => setActiveCard(1)}
+            onClick={() => setBookRotated(!bookRotated)}
+            className="polaroid-card lg:col-span-4 rounded-3xl bg-gradient-to-br from-[#FFF6F3] via-white to-[#FEF3C7]/50 p-6 sm:p-7 border border-black/[0.08] shadow-xl flex flex-col justify-between cursor-pointer"
+            style={{ perspective: '1200px' }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF5436]/10 text-[#FF5436] font-mono text-[11px] font-semibold">
+                <BookOpen size={12} />
+                PUBLISHED AUTHOR
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#71717A]">
+                <RotateCw size={11} />
+                3D Flip
+              </span>
+            </div>
+
+            {/* Interactive 3D Tilting Miniature Book */}
+            <div className="my-5 flex justify-center">
+              <div
+                className="relative w-40 aspect-[4/5] rounded-r-2xl rounded-l-sm bg-[#121316] text-white p-4 flex flex-col justify-between shadow-[14px_18px_35px_rgba(18,19,22,0.28)] transition-transform duration-500"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: bookRotated
+                    ? 'rotateY(-28deg) rotateX(8deg) scale(1.05)'
+                    : 'rotateY(-12deg) rotateX(3deg)',
+                }}
+              >
+                <div className="flex items-center justify-between font-mono text-[8px] uppercase tracking-widest text-zinc-400 border-b border-white/15 pb-1.5">
+                  <span>ELIVA PRESS</span>
+                  <span>ML BOOK</span>
+                </div>
+                <div>
+                  <div className="font-display text-2xl font-extrabold tracking-tight text-white leading-none">
+                    Hello AI
+                  </div>
+                  <div className="text-[10px] text-zinc-300 mt-1 leading-snug">
+                    A Friendly Introduction to Machine Learning
+                  </div>
+                </div>
+                <div className="font-mono text-[9px] text-[#FF5436] font-semibold pt-1.5 border-t border-white/15">
+                  ISBN 9999331718
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2 border-t border-black/[0.06]">
+              <div>
+                <div className="font-display font-bold text-sm text-[#121316]">
+                  Hello AI — Textbook
+                </div>
+                <div className="font-mono text-[11px] text-[#71717A]">
+                  Available on Amazon India
+                </div>
+              </div>
+              <a
+                href="https://www.amazon.in/dp/9999331718"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="px-3 py-1.5 rounded-full bg-[#121316] hover:bg-[#FF5436] text-white font-mono text-[10px] uppercase font-semibold transition-colors"
+              >
+                Amazon ↗
+              </a>
+            </div>
+          </div>
+
+          {/* CARD 03 (3 Cols): Merit & Credentials Passport Sticker Card (Dhiraj / Poorvi Style) */}
+          <div
+            onMouseEnter={() => setActiveCard(2)}
+            className="polaroid-card lg:col-span-3 rounded-3xl bg-white p-6 sm:p-7 border border-black/[0.08] shadow-xl flex flex-col justify-between lg:rotate-2"
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-mono text-[11px] font-semibold">
+                <Award size={12} />
+                CREDENTIALS
+              </span>
+              <span className="font-mono text-[11px] text-emerald-600 font-bold">
+                VERIFIED
+              </span>
+            </div>
+
+            <div className="my-5 space-y-4">
+              <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-black/[0.06]">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
+                  B.TECH AI &amp; DATA SCIENCE
+                </div>
+                <div className="font-display text-3xl font-extrabold text-[#121316] mt-0.5">
+                  94.5%
+                </div>
+                <div className="text-xs text-[#3F3F46]">GGSIPU · Distinction</div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#121316]">
+                  <CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" />
+                  <span>GATE 2026 Qualified (DA)</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#121316]">
+                  <CheckCircle2 size={14} className="text-emerald-600 flex-shrink-0" />
+                  <span>UGC NET Qualified (CS)</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#121316]">
+                  <Database size={14} className="text-indigo-600 flex-shrink-0" />
+                  <span>1 Book + 3 Research Papers</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-black/[0.06] font-mono text-[11px] text-[#71717A]">
+              EPAM Scholar · 150+ Students Mentored
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Craft Marquee Strip */}
+      <div className="mt-16 border-y border-black/[0.08] bg-white/70 py-3.5 overflow-hidden">
+        <div className="animate-marquee font-mono text-xs uppercase tracking-[0.18em] text-[#3F3F46] flex items-center gap-8">
+          <span>REMOTE AUDIT ANALYTICS @ CAG</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>KNIME &amp; AWS S3 ETL PIPELINES</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>GEOPANDAS SPATIAL INTELLIGENCE</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>AUTHOR OF &ldquo;HELLO AI&rdquo; (ISBN 9999331718)</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>GATE 2026 &amp; UGC NET QUALIFIED</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>94.5% B.TECH AI &amp; DATA SCIENCE</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>REMOTE AUDIT ANALYTICS @ CAG</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>KNIME &amp; AWS S3 ETL PIPELINES</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>GEOPANDAS SPATIAL INTELLIGENCE</span>
+          <span className="text-[#FF5436]">✦</span>
+          <span>AUTHOR OF &ldquo;HELLO AI&rdquo; (ISBN 9999331718)</span>
         </div>
       </div>
     </section>

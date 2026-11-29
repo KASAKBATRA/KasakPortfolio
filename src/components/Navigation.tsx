@@ -1,19 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Cpu, BookOpen } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 
 interface NavAnchor {
-  refId: string;
   label: string;
   href: string;
 }
 
 const navAnchors: NavAnchor[] = [
-  { refId: '01', label: 'Experience', href: '#experience' },
-  { refId: '02', label: 'Projects', href: '#projects' },
-  { refId: '03', label: 'Publications', href: '#publications' },
-  { refId: '04', label: 'Skills', href: '#skills' },
-  { refId: '05', label: 'Education', href: '#education' },
-  { refId: '06', label: 'Contact', href: '#contact' },
+  { label: 'Work', href: '#projects' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Writing', href: '#publications' },
+  { label: 'Stack', href: '#skills' },
+  { label: 'Credentials', href: '#education' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 const Navigation: React.FC = () => {
@@ -22,7 +21,7 @@ const Navigation: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const ids = ['hero', 'experience', 'projects', 'publications', 'skills', 'education', 'contact'];
+      const ids = ['hero', 'projects', 'experience', 'publications', 'skills', 'education', 'contact'];
       for (const id of ids) {
         const el = document.getElementById(id);
         if (el) {
@@ -40,87 +39,87 @@ const Navigation: React.FC = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-indigo-200/80 shadow-sm">
+    <header className="sticky top-4 z-50 px-4 sm:px-6">
       <nav
-        aria-label="3D Tech Portfolio Navigation"
-        className="max-w-6xl mx-auto px-4 sm:px-8 h-15 py-3 flex items-center justify-between gap-4"
+        aria-label="Primary Portfolio Navigation"
+        className="max-w-4xl mx-auto h-14 px-3 sm:px-4 rounded-full bg-white/85 backdrop-blur-xl border border-black/[0.08] shadow-[0_10px_30px_-10px_rgba(18,19,22,0.1)] flex items-center justify-between gap-2"
       >
-        {/* Left Tech Brand Header */}
+        {/* Left Identity Pill */}
         <a
           href="#hero"
-          className="inline-flex items-center gap-2.5 font-mono text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] text-slate-900 hover:text-indigo-600 transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full hover:bg-black/[0.04] transition-colors"
         >
-          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-[0_0_15px_rgba(79,70,229,0.35)]">
-            <Cpu size={14} />
+          <span className="w-8 h-8 rounded-full bg-[#121316] text-white font-display font-bold text-sm flex items-center justify-center shadow-sm">
+            K
           </span>
-          <span>
-            KASAK <span className="text-indigo-600">/</span> AI &amp; DATA SCIENCE{' '}
-            <span className="hidden sm:inline text-cyan-600">/ 3D DECK</span>
-          </span>
+          <div className="flex flex-col">
+            <span className="font-display font-bold text-sm text-[#121316] leading-none">
+              Kasak
+            </span>
+            <span className="font-mono text-[10px] text-[#71717A] leading-tight mt-0.5">
+              AI &amp; Data · CAG
+            </span>
+          </div>
         </a>
 
-        {/* Desktop Slide Section Anchors */}
-        <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em]">
+        {/* Center Floating Links */}
+        <div className="hidden md:flex items-center gap-1">
           {navAnchors.map((item) => {
             const isActive = activeId === item.href.replace('#', '');
             return (
               <a
-                key={item.refId}
+                key={item.label}
                 href={item.href}
-                className={`px-2.5 py-1.5 rounded-lg transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
                   isActive
-                    ? 'bg-slate-900 text-white font-bold shadow-[0_4px_14px_rgba(79,70,229,0.28)]'
-                    : 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-600'
+                    ? 'bg-[#121316] text-white font-semibold shadow-sm'
+                    : 'text-[#3F3F46] hover:text-[#121316] hover:bg-black/[0.04]'
                 }`}
               >
-                <span className={isActive ? 'text-cyan-400 mr-1' : 'text-indigo-600 font-bold mr-1'}>
-                  {item.refId}
-                </span>
-                <span>{item.label}</span>
+                {item.label}
               </a>
             );
           })}
         </div>
 
-        {/* Right 3D Book-Flip Status Badge & Mobile Menu */}
+        {/* Right Resume CTA & Mobile Trigger */}
         <div className="flex items-center gap-2">
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 font-mono text-[10px] uppercase tracking-wider text-indigo-700 font-semibold">
-            <BookOpen size={11} className="text-cyan-600" />
-            <span>3D PAGE-FLIP</span>
-          </div>
+          <a
+            href="/Kasak_Resume.pdf"
+            download="Kasak_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FF5436] hover:bg-[#121316] text-white text-xs font-semibold transition-colors shadow-sm"
+          >
+            <span>Resume</span>
+            <ArrowUpRight size={13} />
+          </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white font-mono text-xs uppercase tracking-wider text-slate-900 hover:bg-indigo-50 flex items-center gap-1.5"
-            aria-label={mobileOpen ? 'Close slide index' : 'Open slide index'}
+            className="md:hidden w-9 h-9 rounded-full border border-black/10 bg-white flex items-center justify-center text-[#121316]"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
-            <span>SLIDES</span>
-            {mobileOpen ? <X size={14} /> : <Menu size={14} />}
+            {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Slide Drawer */}
+      {/* Mobile Dropdown Card */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white/95 backdrop-blur-xl border-b border-indigo-200 px-4 py-4">
-          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-indigo-600 font-bold pb-2 border-b border-slate-200">
-            3D SLIDE DECK // CHAPTER JUMP
-          </div>
-          <div className="divide-y divide-slate-100">
-            {navAnchors.map((item) => (
-              <a
-                key={item.refId}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="py-2.5 flex items-center justify-between font-mono text-xs uppercase tracking-[0.1em] text-slate-900 hover:bg-indigo-50 px-2 rounded"
-              >
-                <span className="font-bold text-indigo-600">SLIDE {item.refId}</span>
-                <span>{item.label}</span>
-              </a>
-            ))}
-          </div>
+        <div className="md:hidden mt-2 max-w-md mx-auto rounded-3xl bg-white/95 backdrop-blur-xl border border-black/10 shadow-xl p-4 space-y-1">
+          {navAnchors.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className="block px-4 py-2.5 rounded-2xl text-sm font-medium text-[#121316] hover:bg-[#F3EFEA]"
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
       )}
     </header>

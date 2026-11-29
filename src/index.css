@@ -5,29 +5,21 @@
 :root,
 html.light,
 html.dark {
-  /* Cyber-Arctic Holographic Tech Deck Palette (Not black, not boring paper) */
-  --bg-paper: #EDF2FB;
-  --bg-canvas: #EDF2FB;
+  /* Wall of Portfolios / Framer Craft Palette */
+  --bg-canvas: #FAF8F5;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FAFC;
-  --card-bg: rgba(255, 255, 255, 0.88);
+  --bg-subtle: #F3EFEA;
+  --bg-dark-card: #121316;
 
-  /* Crisp Tech Slate Ink & Holographic Borders */
-  --text-ink: #0F172A;
-  --text-primary: #0F172A;
-  --text-secondary: #1E293B;
-  --text-muted: #475569;
-  --text-muted-readable: #334155;
-  --border-hairline: #CBD5E1;
-  --border-strong: #4F46E5;
+  --text-primary: #121316;
+  --text-secondary: #3F3F46;
+  --text-muted: #71717A;
+  --border-hairline: #E4E2DD;
 
-  /* Quantum Indigo (#4F46E5), Electric Cyan (#06B6D4) & Signal Amber/Coral */
-  --accent-oxblood: #4F46E5;
-  --accent: #4F46E5;
-  --accent-cyan: #06B6D4;
-  --accent-small: #06B6D4;
-  --accent-hover: #4338CA;
-  --signal-yellow: #38BDF8;
+  --accent-coral: #FF5436;
+  --accent-indigo: #4F46E5;
+  --accent-emerald: #10B981;
+  --accent-amber: #F59E0B;
 }
 
 @layer base {
@@ -38,17 +30,14 @@ html.dark {
 
   body {
     background-color: var(--bg-canvas);
-    color: var(--text-ink);
+    color: var(--text-primary);
     background-image:
-      radial-gradient(at 12% 15%, rgba(6, 182, 212, 0.13) 0px, transparent 48%),
-      radial-gradient(at 88% 22%, rgba(79, 70, 229, 0.14) 0px, transparent 52%),
-      radial-gradient(at 50% 85%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
-      linear-gradient(to right, rgba(79, 70, 229, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(79, 70, 229, 0.05) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-    background-attachment: fixed;
+      radial-gradient(at 18% 12%, rgba(255, 84, 54, 0.06) 0px, transparent 45%),
+      radial-gradient(at 84% 18%, rgba(79, 70, 229, 0.06) 0px, transparent 45%),
+      radial-gradient(rgba(18, 19, 22, 0.055) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -56,92 +45,78 @@ html.dark {
   }
 
   ::selection {
-    background-color: #06B6D4;
-    color: #0F172A;
+    background-color: #FF5436;
+    color: #FFFFFF;
   }
 
   *:focus-visible {
-    outline: 2px solid #4F46E5;
+    outline: 2px solid #FF5436;
     outline-offset: 3px;
   }
 }
 
-/* 3D Book Page-Turn / PowerPoint 3D Flip Keyframe Animation */
-@keyframes bookPageTurn3D {
-  0% {
-    transform: perspective(2200px) rotateY(0deg) rotateX(0deg) scale(1);
-    box-shadow: 0 24px 70px -15px rgba(15, 23, 42, 0.15);
-  }
-  38% {
-    transform: perspective(2200px) rotateY(-68deg) rotateX(8deg) translateZ(-90px) scale(0.95);
-    box-shadow: -35px 35px 90px -10px rgba(79, 70, 229, 0.35);
-  }
-  65% {
-    transform: perspective(2200px) rotateY(16deg) rotateX(-3deg) translateZ(20px) scale(1.01);
-  }
-  100% {
-    transform: perspective(2200px) rotateY(0deg) rotateX(0deg) translateZ(0px) scale(1);
-    box-shadow: 0 24px 70px -15px rgba(15, 23, 42, 0.15);
-  }
+/* Framer-style Spring Hover & 3D Card Lift */
+.wop-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 19, 22, 0.08);
+  box-shadow: 0 4px 20px -4px rgba(18, 19, 22, 0.05), 0 1px 3px rgba(18, 19, 22, 0.03);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease;
 }
 
-.animate-book-page-turn {
-  animation: bookPageTurn3D 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+.wop-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 48px -12px rgba(18, 19, 22, 0.11), 0 4px 12px rgba(18, 19, 22, 0.04);
+  border-color: rgba(18, 19, 22, 0.18);
 }
 
-/* 3D Interactive Hover Tilt Cards */
-.tech-card-3d {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+/* Interactive 3D Polaroid / Sticker Fan Cards (Niharika & Dhiraj style) */
+.polaroid-card {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
   transform-style: preserve-3d;
 }
 
-.tech-card-3d:hover {
-  transform: perspective(1200px) rotateX(3deg) rotateY(-4deg) translateY(-4px);
-  box-shadow: 0 20px 45px -12px rgba(79, 70, 229, 0.22), 0 0 20px rgba(6, 182, 212, 0.18);
-  border-color: rgba(6, 182, 212, 0.75);
+.polaroid-card:hover {
+  transform: translateY(-10px) rotate(0deg) scale(1.03) !important;
+  box-shadow: 0 30px 60px -15px rgba(18, 19, 22, 0.18);
+  z-index: 30;
 }
 
-/* Holographic Tech Badge / Verified Chip */
-.verified-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.65rem;
-  border: 1.5px solid #06B6D4;
-  border-radius: 6px;
-  color: #0E7490;
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(79, 70, 229, 0.12));
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  box-shadow: 0 0 14px rgba(6, 182, 212, 0.2);
-  user-select: none;
+/* 3D Book-Flip / Case Study Slide Transition */
+@keyframes framerSlideFlip {
+  0% {
+    opacity: 0.4;
+    transform: perspective(1600px) rotateY(-28deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) scale(1);
+  }
 }
 
-.verified-stamp-plain {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.65rem;
-  border: 1.5px solid #6366F1;
-  border-radius: 6px;
-  color: #4F46E5;
-  background-color: rgba(79, 70, 229, 0.08);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  user-select: none;
-  transition: all 0.2s ease;
+.animate-framer-flip {
+  animation: framerSlideFlip 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.group:hover .verified-stamp-plain {
-  background-color: #4F46E5;
-  color: #FFFFFF;
-  box-shadow: 0 0 15px rgba(79, 70, 229, 0.4);
+/* Subtle Marquee Animation */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
