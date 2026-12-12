@@ -6,7 +6,9 @@ export default {
       fontFamily: {
         display: ['"Inter Tight"', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['"Inter Tight"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         handwriting: ['Caveat', 'cursive'],
+        serifAuthor: ['"Cormorant Garamond"', 'Georgia', 'serif'],
       },
       colors: {
         forest: '#14261F',

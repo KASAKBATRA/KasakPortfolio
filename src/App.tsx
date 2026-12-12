@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import CampusHirePage from './pages/CampusHirePage';
+import AuthorPage from './pages/AuthorPage';
 
 function App() {
   return (
@@ -9,6 +10,7 @@ function App() {
         <main id="main-content" className="focus:outline-none">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/author" element={<AuthorPage />} />
             <Route path="/campushire" element={<CampusHirePage />} />
             <Route path="/about" element={<Navigate to="/#about" replace />} />
             <Route path="/work" element={<Navigate to="/#work" replace />} />

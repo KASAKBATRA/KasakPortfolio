@@ -1,9 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
-
-gsap.registerPlugin(ScrollTrigger);
+import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 
 interface BeyondPost {
   id: string;
@@ -107,82 +103,18 @@ const BEYOND_POSTS: BeyondPost[] = [
   },
 ];
 
-const TOOLBOX_LINE =
-  'Python, SQL, R, Java, C, JavaScript, React, HTML, CSS · Excel, Power BI, KNIME, ETL · NumPy, Pandas, GeoPandas, Scikit-learn, Matplotlib, OpenCV · AWS S3, MySQL, Neon · Git, GitHub, VS Code, Cursor, GitHub Copilot, Claude';
-
 const Education: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const sliderShellRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const toolboxRef = useRef<HTMLDivElement>(null);
 
-  const [direction, setDirection] = useState<'rtl' | 'ltr'>('rtl');
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const pausedByInteractionRef = useRef(false);
-  const directionRef = useRef<'rtl' | 'ltr'>('rtl');
   const isPlayingRef = useRef(true);
 
-  directionRef.current = direction;
   isPlayingRef.current = isPlaying;
 
-  // 3D scroll reveal on section container and toolbox
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
-      if (sliderShellRef.current) {
-        gsap.fromTo(
-          sliderShellRef.current,
-          {
-            transformPerspective: 1300,
-            rotateX: 14,
-            y: 40,
-            scale: 0.97,
-            transformOrigin: '50% 100%',
-          },
-          {
-            transformPerspective: 1300,
-            rotateX: 0,
-            y: 0,
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: sliderShellRef.current,
-              start: 'top 94%',
-              end: 'top 52%',
-              scrub: 0.55,
-            },
-          }
-        );
-      }
-
-      if (toolboxRef.current) {
-        gsap.fromTo(
-          toolboxRef.current,
-          { transformPerspective: 1200, rotateX: 18, y: 28, transformOrigin: '50% 100%' },
-          {
-            transformPerspective: 1200,
-            rotateX: 0,
-            y: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: toolboxRef.current,
-              start: 'top 94%',
-              end: 'top 62%',
-              scrub: 0.5,
-            },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // Continuous seamless left-to-right / right-to-left glide on the LinkedIn feed track
+  // Continuous seamless horizontal glide on the LinkedIn-style feed track
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
@@ -204,17 +136,9 @@ const Education: React.FC = () => {
       if (isPlayingRef.current && !pausedByInteractionRef.current && activeIndex === null) {
         const halfWidth = track.scrollWidth / 2;
         if (halfWidth > 0) {
-          const delta = speedPxPerSec * dt;
-          if (directionRef.current === 'rtl') {
-            track.scrollLeft += delta;
-            if (track.scrollLeft >= halfWidth) {
-              track.scrollLeft -= halfWidth;
-            }
-          } else {
-            track.scrollLeft -= delta;
-            if (track.scrollLeft <= 1) {
-              track.scrollLeft += halfWidth;
-            }
+          track.scrollLeft += speedPxPerSec * dt;
+          if (track.scrollLeft >= halfWidth) {
+            track.scrollLeft -= halfWidth;
           }
         }
       }
@@ -266,18 +190,18 @@ const Education: React.FC = () => {
   const loopedPosts = [...BEYOND_POSTS, ...BEYOND_POSTS];
 
   return (
-    <section
-      ref={sectionRef}
-      className="bg-[#F0F1EF] text-[#16181A] pt-10 sm:pt-14 pb-20 sm:pb-28 perspective-stage"
-    >
-      <div className="max-w-[1160px] mx-auto px-6 sm:px-10 preserve-3d">
-        {/* Header + clean slider controls */}
+    <section className="bg-[#14261F] text-[#F0F1EF] py-20 sm:py-28">
+      <div className="max-w-[1160px] mx-auto px-6 sm:px-10">
+        {/* Header + clean minimal icon controls (no Right -> Left text button) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div>
-            <h2 className="font-display font-extrabold text-[46px] sm:text-[62px] lg:text-[74px] leading-[1] tracking-[-0.04em] text-[#16181A]">
+            <p className="font-mono text-[12px] font-medium tracking-[0.14em] uppercase text-[#5BD69C]">
+              Community &amp; Recognition
+            </p>
+            <h2 className="mt-2 font-display font-extrabold text-[44px] sm:text-[60px] lg:text-[72px] leading-[0.98] tracking-[-0.04em] text-white">
               Beyond the day job
             </h2>
-            <p className="mt-3 text-[15px] text-[#45494C]">
+            <p className="mt-3 text-[15px] leading-[1.64] text-[#C8D4CE] max-w-[540px] text-justify [hyphens:auto]">
               Certifications, mentorship moments, and community highlights—hover to pause or click
               any post to view full size.
             </p>
@@ -286,21 +210,9 @@ const Education: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setDirection((prev) => (prev === 'rtl' ? 'ltr' : 'rtl'))}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#DCDFD9] px-3.5 py-2 text-[13px] font-semibold text-[#16181A] hover:bg-[#14261F] hover:text-[#F0F1EF] hover:border-[#14261F] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-              aria-label={`Switch slide direction. Currently sliding ${
-                direction === 'rtl' ? 'right to left' : 'left to right'
-              }`}
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-              <span>{direction === 'rtl' ? 'Right → Left' : 'Left → Right'}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setIsPlaying((prev) => !prev)}
               aria-label={isPlaying ? 'Pause sliding feed' : 'Play sliding feed'}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#DCDFD9] text-[#16181A] hover:bg-[#14261F] hover:text-[#F0F1EF] hover:border-[#14261F] transition-colors shrink-0"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#1C332A] border border-[#325446] text-[#F0F1EF] hover:bg-[#F0F1EF] hover:text-[#14261F] hover:border-[#F0F1EF] transition-colors shrink-0"
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             </button>
@@ -309,7 +221,7 @@ const Education: React.FC = () => {
               type="button"
               onClick={() => stepCarousel('prev')}
               aria-label="Scroll previous post"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#DCDFD9] text-[#16181A] hover:bg-[#14261F] hover:text-[#F0F1EF] hover:border-[#14261F] transition-colors shrink-0"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#1C332A] border border-[#325446] text-[#F0F1EF] hover:bg-[#F0F1EF] hover:text-[#14261F] hover:border-[#F0F1EF] transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -318,7 +230,7 @@ const Education: React.FC = () => {
               type="button"
               onClick={() => stepCarousel('next')}
               aria-label="Scroll next post"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#DCDFD9] text-[#16181A] hover:bg-[#14261F] hover:text-[#F0F1EF] hover:border-[#14261F] transition-colors shrink-0"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#1C332A] border border-[#325446] text-[#F0F1EF] hover:bg-[#F0F1EF] hover:text-[#14261F] hover:border-[#F0F1EF] transition-colors shrink-0"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -328,8 +240,7 @@ const Education: React.FC = () => {
 
       {/* Full-bleed LinkedIn-style horizontal sliding feed */}
       <div
-        ref={sliderShellRef}
-        className="relative mt-10 sm:mt-12 scroll-3d-item"
+        className="relative mt-10 sm:mt-12"
         onMouseEnter={() => {
           pausedByInteractionRef.current = true;
         }}
@@ -343,14 +254,14 @@ const Education: React.FC = () => {
           pausedByInteractionRef.current = false;
         }}
       >
-        {/* Subtle desktop edge fades */}
+        {/* Subtle desktop edge fades matching Dark Forest backdrop */}
         <div
           aria-hidden="true"
-          className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-16 lg:w-24 z-10 bg-gradient-to-r from-[#F0F1EF] to-transparent"
+          className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-16 lg:w-24 z-10 bg-gradient-to-r from-[#14261F] to-transparent"
         />
         <div
           aria-hidden="true"
-          className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-16 lg:w-24 z-10 bg-gradient-to-l from-[#F0F1EF] to-transparent"
+          className="hidden md:block pointer-events-none absolute inset-y-0 right-0 w-16 lg:w-24 z-10 bg-gradient-to-l from-[#14261F] to-transparent"
         />
 
         <div
@@ -364,7 +275,7 @@ const Education: React.FC = () => {
             return (
               <article
                 key={`${post.id}-${idx}`}
-                className="group w-[310px] sm:w-[366px] shrink-0 rounded-[20px] bg-white border border-[#E3E5E0] overflow-hidden flex flex-col transition-transform duration-300 hover:-translate-y-1"
+                className="group w-[310px] sm:w-[366px] shrink-0 rounded-[20px] bg-white text-[#16181A] border border-[#2C4B3E]/40 overflow-hidden flex flex-col transition-transform duration-300 hover:-translate-y-1 shadow-[0_24px_48px_-22px_rgba(4,12,8,0.65)]"
               >
                 {/* Top media frame (LinkedIn post image on top) */}
                 <button
@@ -390,7 +301,6 @@ const Education: React.FC = () => {
 
                 {/* Bottom LinkedIn-style caption block */}
                 <div className="p-5 sm:p-6 flex flex-col flex-1">
-                  {/* Author mini-header */}
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-full bg-[#22332C] overflow-hidden shrink-0 flex items-end justify-center">
                       <img
@@ -407,15 +317,13 @@ const Education: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Caption title & body */}
                   <h3 className="mt-4 font-display font-extrabold text-[19px] leading-[1.2] tracking-[-0.02em] text-[#16181A]">
                     {post.title}
                   </h3>
-                  <p className="mt-2 text-[14px] leading-[1.58] text-[#45494C] flex-1">
+                  <p className="mt-2 text-[14px] leading-[1.62] text-[#45494C] flex-1 text-justify [hyphens:auto]">
                     {post.caption}
                   </p>
 
-                  {/* Subtle hairline footer */}
                   <div className="mt-5 pt-3.5 border-t border-[#ECEEE9] flex items-center justify-between gap-3 text-[12.5px]">
                     <span className="text-[#6C7175] truncate">{post.footnote}</span>
                     <button
@@ -430,18 +338,6 @@ const Education: React.FC = () => {
               </article>
             );
           })}
-        </div>
-      </div>
-
-      {/* Toolbox single clean line */}
-      <div className="max-w-[1160px] mx-auto px-6 sm:px-10 preserve-3d">
-        <div ref={toolboxRef} className="mt-16 sm:mt-20 scroll-3d-item">
-          <h3 className="font-display font-extrabold text-[24px] sm:text-[26px] tracking-[-0.025em] text-[#16181A]">
-            Toolbox
-          </h3>
-          <p className="mt-3 text-[15px] sm:text-[15.5px] leading-[1.7] text-[#35393C] max-w-[1060px]">
-            {TOOLBOX_LINE}
-          </p>
         </div>
       </div>
 
@@ -506,7 +402,9 @@ const Education: React.FC = () => {
               <h3 className="mt-2 font-display font-extrabold text-[22px] sm:text-[24px] tracking-[-0.025em] text-[#16181A]">
                 {activePost.title}
               </h3>
-              <p className="mt-2 text-[15px] leading-[1.6] text-[#45494C]">{activePost.caption}</p>
+              <p className="mt-2 text-[15px] leading-[1.64] text-[#45494C] text-justify [hyphens:auto]">
+                {activePost.caption}
+              </p>
             </div>
           </div>
         </div>

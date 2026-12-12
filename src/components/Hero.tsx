@@ -1,202 +1,95 @@
 import React, { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const QUALITIES = [
+  {
+    id: 'storyteller',
+    tag: 'Python · SQL · Power BI',
+    title: 'Analytical Storyteller',
+    detail: 'Turns raw spreadsheets & audit logs into clear human narratives',
+  },
+  {
+    id: 'builder',
+    tag: 'ML · React · Mentorship',
+    title: 'Curious Builder & Mentor',
+    detail: 'Ships working AI tools & loves helping ideas click in classrooms',
+  },
+  {
+    id: 'craft',
+    tag: 'GeoPandas · KNIME · UI',
+    title: 'Detail-Driven Visualiser',
+    detail: 'Obsesses over clarity, clean dashboards & thoughtful design',
+  },
+];
+
 const Hero: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
-  const archRef = useRef<HTMLDivElement>(null);
-  const portraitImgRef = useRef<HTMLImageElement>(null);
-  const cardLeftRef = useRef<HTMLDivElement>(null);
-  const cardTopRightRef = useRef<HTMLDivElement>(null);
-  const cardMidRightRef = useRef<HTMLDivElement>(null);
-  const introRef = useRef<HTMLDivElement>(null);
+  const arrowsRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Multi-plane 3D scroll depth across all viewports (stronger choreography on desktop)
+      if (arrowsRef.current) {
+        const paths = arrowsRef.current.querySelectorAll<SVGPathElement>('[data-arrow-path]');
+        paths.forEach((path, idx) => {
+          const length = path.getTotalLength();
+          gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+          gsap.to(path, {
+            strokeDashoffset: 0,
+            duration: 0.75,
+            delay: 0.2 + idx * 0.12,
+            ease: 'power2.out',
+          });
+        });
+
+        const heads = arrowsRef.current.querySelectorAll<SVGPathElement>('[data-arrow-head]');
+        gsap.from(heads, {
+          opacity: 0,
+          duration: 0.25,
+          stagger: 0.12,
+          delay: 0.65,
+          ease: 'power2.out',
+        });
+      }
+
+      const callouts = sectionRef.current?.querySelectorAll('[data-hero-callout]');
+      if (callouts && callouts.length) {
+        gsap.from(callouts, {
+          opacity: 0,
+          y: 10,
+          duration: 0.55,
+          stagger: 0.12,
+          delay: 0.35,
+          ease: 'power2.out',
+        });
+      }
+
       const mm = gsap.matchMedia();
-
       mm.add('(min-width: 768px)', () => {
-        const triggerConfig = {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.65,
-        };
-
         if (titleRef.current) {
           gsap.to(titleRef.current, {
-            y: 58,
-            z: -160,
-            rotateX: 18,
-            scale: 0.93,
-            opacity: 0.45,
-            transformOrigin: '50% 80%',
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (portraitRef.current) {
-          gsap.to(portraitRef.current, {
-            y: -26,
-            z: 50,
-            rotateX: -7,
-            transformOrigin: '50% 100%',
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (archRef.current) {
-          gsap.to(archRef.current, {
-            z: -35,
-            scale: 0.96,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (portraitImgRef.current) {
-          gsap.to(portraitImgRef.current, {
-            y: -16,
-            scale: 1.04,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (cardLeftRef.current) {
-          gsap.to(cardLeftRef.current, {
-            y: -58,
-            x: -26,
-            z: 85,
-            rotateY: 18,
-            rotateX: -10,
-            rotateZ: -3,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (cardTopRightRef.current) {
-          gsap.to(cardTopRightRef.current, {
-            y: -76,
-            x: 30,
-            z: 110,
-            rotateY: -20,
-            rotateX: -12,
-            rotateZ: 3.5,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (cardMidRightRef.current) {
-          gsap.to(cardMidRightRef.current, {
-            y: -42,
-            x: 20,
-            z: 65,
-            rotateY: -15,
-            rotateX: 9,
-            rotateZ: -2,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-
-        if (introRef.current) {
-          gsap.to(introRef.current, {
-            y: -24,
-            z: 40,
-            rotateY: 8,
-            rotateX: 6,
-            ease: 'none',
-            scrollTrigger: triggerConfig,
-          });
-        }
-      });
-
-      mm.add('(max-width: 767px)', () => {
-        const mobileTrigger = {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.5,
-        };
-
-        if (titleRef.current) {
-          gsap.to(titleRef.current, {
-            y: 28,
-            rotateX: 14,
-            scale: 0.95,
+            y: 50,
             opacity: 0.65,
             ease: 'none',
-            scrollTrigger: mobileTrigger,
-          });
-        }
-
-        if (portraitRef.current) {
-          gsap.to(portraitRef.current, {
-            y: -14,
-            rotateX: -6,
-            ease: 'none',
-            scrollTrigger: mobileTrigger,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+            },
           });
         }
       });
     }, sectionRef);
 
-    // Subtle pointer-reactive 3D stage tilt on fine-pointer desktop devices
-    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-    const sectionEl = sectionRef.current;
-    const stageEl = stageRef.current;
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!stageEl || !sectionEl) return;
-      const rect = sectionEl.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      gsap.to(stageEl, {
-        rotateY: nx * 4.5,
-        rotateX: -ny * 3.5,
-        duration: 0.7,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
-    };
-
-    const onPointerLeave = () => {
-      if (!stageEl) return;
-      gsap.to(stageEl, {
-        rotateY: 0,
-        rotateX: 0,
-        duration: 0.9,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      });
-    };
-
-    if (!isCoarse && sectionEl && stageEl) {
-      sectionEl.addEventListener('pointermove', onPointerMove, { passive: true });
-      sectionEl.addEventListener('pointerleave', onPointerLeave);
-    }
-
-    return () => {
-      if (!isCoarse && sectionEl) {
-        sectionEl.removeEventListener('pointermove', onPointerMove);
-        sectionEl.removeEventListener('pointerleave', onPointerLeave);
-      }
-      ctx.revert();
-    };
+    return () => ctx.revert();
   }, []);
 
   const scrollToWork = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -211,130 +104,240 @@ const Hero: React.FC = () => {
     <section
       id="top"
       ref={sectionRef}
-      className="relative bg-[#14261F] text-[#F0F1EF] overflow-hidden pt-4 sm:pt-6 perspective-stage"
+      className="relative bg-[#14261F] text-[#F0F1EF] overflow-hidden pt-4 sm:pt-6"
     >
+      {/* Subtle architectural engineering coordinate grid */}
       <div
-        ref={stageRef}
-        className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-10 preserve-3d"
-      >
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.14]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(91, 214, 156, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(91, 214, 156, 0.22) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 100%)',
+        }}
+      />
+
+      <div className="relative max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-10">
+        {/* Quiet technical specialization bar */}
+        <div className="flex items-center justify-center gap-3 font-mono text-[11.5px] sm:text-[12px] tracking-[0.12em] uppercase text-[#8ADDB6]/90 mb-2">
+          <span>AI &amp; Data Science</span>
+          <span aria-hidden="true" className="text-[#46725E]">·</span>
+          <span>Analytics &amp; ML</span>
+          <span aria-hidden="true" className="text-[#46725E]">·</span>
+          <span>New Delhi</span>
+        </div>
+
         {/* Huge full-width display name behind the photo */}
-        <div className="relative z-10 text-center select-none preserve-3d">
+        <div className="relative z-10 text-center select-none">
           <h1
             ref={titleRef}
-            className="font-display font-extrabold uppercase text-[#F0F1EF] tracking-[-0.045em] leading-[0.86] whitespace-nowrap scroll-3d-item"
+            className="font-display font-extrabold uppercase text-[#F0F1EF] tracking-[-0.045em] leading-[0.86] whitespace-nowrap will-change-transform"
             style={{ fontSize: 'clamp(4.2rem, 18.5vw, 14.5rem)' }}
           >
             KASAK
           </h1>
         </div>
 
-        {/* Desktop composition: floating cards + centered arched cut-out portrait + bottom-left intro */}
-        <div className="relative -mt-4 sm:-mt-8 md:-mt-14 lg:-mt-16 min-h-[540px] md:min-h-[560px] lg:min-h-[600px] flex flex-col md:block preserve-3d">
+        {/* Locked Portrait + Precision Technical Arrows + Quality Callouts */}
+        <div className="relative -mt-4 sm:-mt-8 md:-mt-14 lg:-mt-16 min-h-[540px] md:min-h-[575px] lg:min-h-[615px] flex flex-col md:block">
           {/* Center arched frame + cut-out portrait */}
-          <div
-            ref={portraitRef}
-            className="relative z-20 mx-auto w-[280px] sm:w-[340px] md:w-[380px] lg:w-[410px] h-[390px] sm:h-[460px] md:h-[560px] lg:h-[600px] flex items-end justify-center md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-0 scroll-3d-item"
-          >
-            {/* Subtle arch backdrop */}
+          <div className="relative z-20 mx-auto w-[280px] sm:w-[340px] md:w-[380px] lg:w-[410px] h-[390px] sm:h-[460px] md:h-[560px] lg:h-[600px] flex items-end justify-center md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-0">
             <div
-              ref={archRef}
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 top-0 rounded-t-[210px] bg-[#22332C] scroll-3d-item"
+              className="absolute inset-x-0 bottom-0 top-0 rounded-t-[210px] bg-[#22332C] border-x border-t border-[#365749]/70"
             />
             <img
-              ref={portraitImgRef}
               src="/kasak-removebg-preview.png"
               alt="Kasak portrait"
-              className="relative z-10 w-full h-[94%] object-contain object-bottom select-none pointer-events-none scroll-3d-item"
+              className="relative z-10 w-full h-[94%] object-contain object-bottom select-none pointer-events-none"
             />
           </div>
 
-          {/* Left floating card: 94.5% (desktop positioned) */}
-          <div
-            ref={cardLeftRef}
-            className="hidden md:block absolute z-30 left-2 lg:left-6 top-[16%] w-[245px] lg:w-[265px] scroll-3d-item"
+          {/* Precision curved callout arrows radiating from portrait nodes */}
+          <svg
+            ref={arrowsRef}
+            viewBox="0 0 1240 600"
+            fill="none"
+            aria-hidden="true"
+            className="hidden md:block pointer-events-none absolute inset-0 w-full h-full z-[25]"
+            preserveAspectRatio="none"
           >
-            <div className="hero-card-drift-a rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
-              <div className="font-display font-extrabold text-[34px] leading-none tracking-[-0.03em] tabular-nums">
-                94.5%
+            {/* Arrow 1: Portrait upper-left -> Top-Left quality */}
+            <path
+              data-arrow-path
+              d="M 442 225 C 390 175, 345 142, 286 146"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeOpacity="0.85"
+            />
+            <path
+              data-arrow-head
+              d="M 297 137 L 283 146 L 296 156"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity="0.85"
+            />
+            <circle cx="442" cy="225" r="7" stroke="#5BD69C" strokeOpacity="0.35" strokeWidth="1.2" />
+            <circle cx="442" cy="225" r="3" fill="#5BD69C" />
+
+            {/* Arrow 2: Portrait upper-right -> Top-Right quality */}
+            <path
+              data-arrow-path
+              d="M 792 200 C 845 144, 892 118, 954 128"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeOpacity="0.85"
+            />
+            <path
+              data-arrow-head
+              d="M 942 119 L 956 128 L 943 137"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity="0.85"
+            />
+            <circle cx="792" cy="200" r="7" stroke="#5BD69C" strokeOpacity="0.35" strokeWidth="1.2" />
+            <circle cx="792" cy="200" r="3" fill="#5BD69C" />
+
+            {/* Arrow 3: Portrait mid-right -> Mid-Right quality */}
+            <path
+              data-arrow-path
+              d="M 804 358 C 858 340, 896 322, 952 332"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeOpacity="0.85"
+            />
+            <path
+              data-arrow-head
+              d="M 941 323 L 955 332 L 941 341"
+              stroke="#5BD69C"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity="0.85"
+            />
+            <circle cx="804" cy="358" r="7" stroke="#5BD69C" strokeOpacity="0.35" strokeWidth="1.2" />
+            <circle cx="804" cy="358" r="3" fill="#5BD69C" />
+          </svg>
+
+          {/* Top-left quality callout */}
+          <div
+            data-hero-callout
+            className="hidden md:block absolute z-30 left-2 lg:left-4 top-[11%] max-w-[265px] lg:max-w-[285px]"
+          >
+            <div className="border-b border-[#345B4A] pb-3.5">
+              <div className="font-mono text-[11px] tracking-[0.06em] text-[#5BD69C]">
+                {QUALITIES[0].tag}
               </div>
-              <p className="mt-2 text-[14px] leading-snug text-[#45494C]">
-                B.Tech in AI &amp; Data Science
+              <div className="mt-1 font-display font-bold text-[21px] lg:text-[23px] leading-[1.12] tracking-[-0.02em] text-[#F5F7F5]">
+                {QUALITIES[0].title}
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-[1.52] text-[#C8D4CE]">
+                {QUALITIES[0].detail}
               </p>
             </div>
           </div>
 
-          {/* Top-right floating card: Hello AI (desktop positioned) */}
+          {/* Top-right quality callout */}
           <div
-            ref={cardTopRightRef}
-            className="hidden md:block absolute z-30 right-2 lg:right-8 top-[12%] w-[245px] lg:w-[265px] scroll-3d-item"
+            data-hero-callout
+            className="hidden md:block absolute z-30 right-2 lg:right-4 top-[9%] max-w-[265px] lg:max-w-[285px] text-left"
           >
-            <div className="hero-card-drift-b rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
-              <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
-                Hello AI
+            <div className="border-b border-[#345B4A] pb-3.5">
+              <div className="font-mono text-[11px] tracking-[0.06em] text-[#5BD69C]">
+                {QUALITIES[1].tag}
               </div>
-              <p className="mt-1.5 text-[14px] leading-snug text-[#45494C]">
-                Author of a machine learning book
+              <div className="mt-1 font-display font-bold text-[21px] lg:text-[23px] leading-[1.12] tracking-[-0.02em] text-[#F5F7F5]">
+                {QUALITIES[1].title}
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-[1.52] text-[#C8D4CE]">
+                {QUALITIES[1].detail}
               </p>
             </div>
           </div>
 
-          {/* Mid-right floating card: GATE + NET (desktop positioned) */}
+          {/* Mid-right quality callout */}
           <div
-            ref={cardMidRightRef}
-            className="hidden md:block absolute z-30 right-6 lg:right-16 top-[44%] w-[235px] lg:w-[255px] scroll-3d-item"
+            data-hero-callout
+            className="hidden md:block absolute z-30 right-2 lg:right-4 top-[46%] max-w-[265px] lg:max-w-[285px] text-left"
           >
-            <div className="hero-card-drift-c rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
-              <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
-                GATE + NET
+            <div className="border-b border-[#345B4A] pb-3.5">
+              <div className="font-mono text-[11px] tracking-[0.06em] text-[#5BD69C]">
+                {QUALITIES[2].tag}
               </div>
-              <p className="mt-1.5 text-[14px] leading-snug text-[#45494C]">
-                Qualified both in 2026
+              <div className="mt-1 font-display font-bold text-[21px] lg:text-[23px] leading-[1.12] tracking-[-0.02em] text-[#F5F7F5]">
+                {QUALITIES[2].title}
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-[1.52] text-[#C8D4CE]">
+                {QUALITIES[2].detail}
               </p>
             </div>
           </div>
 
-          {/* Mobile stat cards grid (clean stack below portrait on mobile) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6 md:hidden relative z-30">
-            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
-              <div className="font-display font-extrabold text-[28px] leading-none tracking-[-0.03em] tabular-nums">
-                94.5%
+          {/* Mobile quality callouts */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-7 md:hidden relative z-30">
+            {QUALITIES.map((item) => (
+              <div
+                key={item.id}
+                className="border-t border-[#345B4A] pt-3.5 flex items-start gap-2.5"
+              >
+                <svg
+                  viewBox="0 0 28 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="w-6 h-5 shrink-0 mt-1 text-[#5BD69C]"
+                >
+                  <path
+                    d="M3 18 C 8 9, 15 6, 24 8"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M19 4 L 25 8 L 20 13"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <div>
+                  <div className="font-mono text-[10.5px] text-[#5BD69C]">{item.tag}</div>
+                  <div className="mt-0.5 font-display font-bold text-[19px] leading-[1.15] text-[#F5F7F5]">
+                    {item.title}
+                  </div>
+                  <p className="mt-1 text-[13px] leading-[1.5] text-[#C8D4CE]">{item.detail}</p>
+                </div>
               </div>
-              <p className="mt-1.5 text-[13px] text-[#45494C]">B.Tech in AI &amp; Data Science</p>
-            </div>
-            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
-              <div className="font-display font-extrabold text-[22px] leading-tight tracking-[-0.02em]">
-                Hello AI
-              </div>
-              <p className="mt-1 text-[13px] text-[#45494C]">Author of a machine learning book</p>
-            </div>
-            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
-              <div className="font-display font-extrabold text-[22px] leading-tight tracking-[-0.02em]">
-                GATE + NET
-              </div>
-              <p className="mt-1 text-[13px] text-[#45494C]">Qualified both in 2026</p>
-            </div>
+            ))}
           </div>
 
-          {/* Bottom-left handwritten greeting + intro + CTA */}
-          <div
-            ref={introRef}
-            className="relative z-30 mt-8 pb-10 md:mt-0 md:pb-0 md:absolute md:left-0 lg:left-2 md:bottom-10 max-w-[300px] scroll-3d-item"
-          >
+          {/* Bottom-left intro + CTA */}
+          <div className="relative z-30 mt-8 pb-10 md:mt-0 md:pb-0 md:absolute md:left-0 lg:left-2 md:bottom-10 max-w-[310px]">
             <p className="font-handwriting text-[28px] sm:text-[31px] leading-[1.12] text-[#DFD8A9]">
               Hi! I analyse, build, write and teach.
             </p>
-            <p className="mt-3 text-[14px] leading-[1.55] text-[#DCE1DD]">
-              Data analyst and AI graduate from New Delhi, turning messy data into things people
-              can actually use.
+            <p className="mt-3 text-[14px] leading-[1.58] text-[#DCE1DD]">
+              Data analyst and AI graduate from New Delhi, turning messy datasets into reliable
+              models, dashboards, and web tools.
             </p>
             <div className="mt-5">
               <a
                 href="#work"
                 onClick={scrollToWork}
-                className="inline-flex items-center justify-center rounded-full bg-[#F0F1EF] text-[#16181A] px-6 py-3 text-[14px] font-bold tracking-[-0.01em] hover:bg-white transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 rounded-[12px] bg-[#5BD69C] text-[#0B1E16] px-6 py-3 text-[14px] font-bold tracking-[-0.01em] hover:bg-[#77EBB4] transition-colors min-h-[44px]"
               >
-                Explore my work
+                <span>Explore my work</span>
+                <ArrowRight className="w-4 h-4" />
               </a>
             </div>
           </div>

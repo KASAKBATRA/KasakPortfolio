@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import campushirePreview from '../assets/images/campushire_analytics_ui_1797067556262.jpg';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,11 +32,8 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 }
 
 const Projects: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const stackContainerRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<Array<HTMLElement | null>>([]);
-  const visualRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeEmotion, setActiveEmotion] = useState<string>('nostalgia');
 
   useEffect(() => {
@@ -44,150 +41,38 @@ const Projects: React.FC = () => {
     if (prefersReduced || !stackContainerRef.current) return;
 
     const ctx = gsap.context(() => {
-      if (headingRef.current) {
-        gsap.fromTo(
-          headingRef.current,
-          { transformPerspective: 1200, rotateX: 22, y: 38, scale: 0.96, transformOrigin: '50% 100%' },
-          {
-            transformPerspective: 1200,
-            rotateX: 0,
-            y: 0,
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: headingRef.current,
-              start: 'top 92%',
-              end: 'top 46%',
-              scrub: 0.55,
-            },
-          }
-        );
-      }
-
       const mm = gsap.matchMedia();
-
-      // Desktop 3D stacking deck: cards tilt into place, then pitch backward in 3D space as the next card rises over
       mm.add('(min-width: 768px)', () => {
         const panels = panelRefs.current.filter((el): el is HTMLElement => el !== null);
         panels.forEach((panel, index) => {
-          // Incoming 3D rise from slight tilt
-          gsap.fromTo(
-            panel,
-            {
-              transformPerspective: 1500,
-              rotateX: 11,
-              y: 44,
-              transformOrigin: '50% 0%',
-            },
-            {
-              transformPerspective: 1500,
-              rotateX: 0,
-              y: 0,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: panel,
-                start: 'top 96%',
-                end: 'top 52%',
-                scrub: 0.5,
-              },
-            }
-          );
-
-          // Recede into 3D depth as the next card slides over
           const nextPanel = panels[index + 1];
-          if (nextPanel) {
-            gsap.to(panel, {
-              transformPerspective: 1500,
-              scale: 0.91,
-              rotateX: -12,
-              y: -18,
-              filter: 'brightness(0.86)',
-              transformOrigin: '50% 0%',
-              ease: 'none',
-              scrollTrigger: {
-                trigger: nextPanel,
-                start: 'top 90%',
-                end: 'top 18%',
-                scrub: 0.5,
-              },
-            });
-          }
-        });
+          if (!nextPanel) return;
 
-        // Sculptural 3D counter-tilt on each project's right-hand visual as you scroll through
-        const visuals = visualRefs.current.filter((el): el is HTMLDivElement => el !== null);
-        visuals.forEach((visual, idx) => {
-          const dir = idx % 2 === 0 ? 1 : -1;
-          gsap.fromTo(
-            visual,
-            {
-              transformPerspective: 1100,
-              rotateY: 13 * dir,
-              rotateX: 9,
-              y: 26,
-              scale: 0.96,
+          gsap.to(panel, {
+            scale: 0.96,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextPanel,
+              start: 'top 88%',
+              end: 'top 22%',
+              scrub: 0.4,
             },
-            {
-              transformPerspective: 1100,
-              rotateY: -9 * dir,
-              rotateX: -6,
-              y: -22,
-              scale: 1.02,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: panelRefs.current[idx] || visual,
-                start: 'top 88%',
-                end: 'bottom 18%',
-                scrub: 0.6,
-              },
-            }
-          );
+          });
         });
       });
-
-      // Mobile subtle 3D card pitch-in on scroll
-      mm.add('(max-width: 767px)', () => {
-        const panels = panelRefs.current.filter((el): el is HTMLElement => el !== null);
-        panels.forEach((panel) => {
-          gsap.fromTo(
-            panel,
-            { transformPerspective: 1000, rotateX: 12, y: 32, scale: 0.96, transformOrigin: '50% 100%' },
-            {
-              transformPerspective: 1000,
-              rotateX: 0,
-              y: 0,
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: panel,
-                start: 'top 94%',
-                end: 'top 58%',
-                scrub: 0.45,
-              },
-            }
-          );
-        });
-      });
-    }, sectionRef);
+    }, stackContainerRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      id="work"
-      ref={sectionRef}
-      className="bg-[#F0F1EF] text-[#16181A] pt-8 sm:pt-12 pb-20 sm:pb-28"
-    >
+    <section id="work" className="bg-[#F0F1EF] text-[#16181A] pt-8 sm:pt-12 pb-20 sm:pb-28">
       <div className="max-w-[1160px] mx-auto px-6 sm:px-10">
-        <h2
-          ref={headingRef}
-          className="font-display font-extrabold text-[46px] sm:text-[62px] lg:text-[74px] leading-[1] tracking-[-0.04em] text-center text-[#16181A] mb-12 sm:mb-16 scroll-3d-item"
-        >
+        <h2 className="font-display font-extrabold text-[46px] sm:text-[62px] lg:text-[74px] leading-[1] tracking-[-0.04em] text-center text-[#16181A] mb-12 sm:mb-16">
           Selected work
         </h2>
 
-        <div ref={stackContainerRef} className="space-y-8 md:space-y-12">
+        <div ref={stackContainerRef} className="space-y-8 md:space-y-10">
           {/* Panel 1: MapMyWork (Deep Green) */}
           <article
             ref={(el) => {
@@ -200,11 +85,11 @@ const Projects: React.FC = () => {
               <h3 className="font-display font-extrabold text-[36px] sm:text-[44px] leading-[1.02] tracking-[-0.03em] text-white">
                 MapMyWork
               </h3>
-              <p className="text-[15.5px] leading-[1.6] text-[#DCE1DD]">
+              <p className="text-[15.5px] leading-[1.64] text-[#DCE1DD] text-justify [hyphens:auto]">
                 An interactive map showing how a workforce is spread across cities. Filter it, click
                 a marker, and see the numbers and details for that location.
               </p>
-              <p className="text-[15px] leading-[1.6] text-[#DCE1DD]">
+              <p className="text-[15px] leading-[1.64] text-[#DCE1DD] text-justify [hyphens:auto]">
                 <strong className="font-bold text-white">What I did:</strong> built the mapping
                 logic, user-driven filters and click-enabled markers.
               </p>
@@ -222,12 +107,7 @@ const Projects: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div
-                ref={(el) => {
-                  visualRefs.current[0] = el;
-                }}
-                className="rounded-[20px] bg-[#F4F3EF] overflow-hidden aspect-[4/3] w-full flex items-center justify-center scroll-3d-item shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)]"
-              >
+              <div className="rounded-[20px] bg-[#F4F3EF] overflow-hidden aspect-[4/3] w-full flex items-center justify-center">
                 <svg
                   viewBox="0 0 460 320"
                   role="img"
@@ -277,12 +157,12 @@ const Projects: React.FC = () => {
               <h3 className="font-display font-extrabold text-[36px] sm:text-[44px] leading-[1.02] tracking-[-0.03em] text-white">
                 EmotionsMemoria
               </h3>
-              <p className="text-[15.5px] leading-[1.6] text-[#F9E4EA]">
+              <p className="text-[15.5px] leading-[1.64] text-[#F9E4EA] text-justify [hyphens:auto]">
                 Upload a photograph and it becomes a memory capsule, tagged on an eight-point
                 emotion wheel, with colours that follow the mood and a certificate you can
                 download.
               </p>
-              <p className="text-[15px] leading-[1.6] text-[#F9E4EA]">
+              <p className="text-[15px] leading-[1.64] text-[#F9E4EA] text-justify [hyphens:auto]">
                 <strong className="font-bold text-white">What I did:</strong> the idea, the
                 interface and the live deployment.
               </p>
@@ -300,12 +180,7 @@ const Projects: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div
-                ref={(el) => {
-                  visualRefs.current[1] = el;
-                }}
-                className="rounded-[20px] bg-[#1A181B] overflow-hidden aspect-[4/3] w-full flex items-center justify-center p-6 scroll-3d-item shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)]"
-              >
+              <div className="rounded-[20px] bg-[#1A181B] overflow-hidden aspect-[4/3] w-full flex items-center justify-center p-6">
                 <svg
                   viewBox="0 0 280 280"
                   role="img"
@@ -354,18 +229,18 @@ const Projects: React.FC = () => {
                 <br />
                 Analytics
               </h3>
-              <p className="text-[15.5px] leading-[1.6] text-[#3B3F42]">
+              <p className="text-[15.5px] leading-[1.64] text-[#3B3F42] text-justify [hyphens:auto]">
                 A placement management system that checks candidates automatically, so eligibility
                 is verified from the database instead of by hand.
               </p>
-              <p className="text-[15px] leading-[1.6] text-[#3B3F42]">
+              <p className="text-[15px] leading-[1.64] text-[#3B3F42] text-justify [hyphens:auto]">
                 <strong className="font-bold text-[#16181A]">What I did:</strong> the SQL back end
                 and a responsive interface.
               </p>
               <p className="text-[13.5px] font-medium text-[#6C7175] pt-1">
                 HTML · CSS · JavaScript · SQL
               </p>
-              <div className="pt-2 flex flex-wrap items-center gap-3">
+              <div className="pt-2">
                 <a
                   href="https://github.com/KASAKBATRA/CampusHire_Analytics"
                   target="_blank"
@@ -374,27 +249,17 @@ const Projects: React.FC = () => {
                 >
                   View code
                 </a>
-                <Link
-                  to="/campushire"
-                  className="inline-flex items-center justify-center rounded-full bg-[#F0F1EF] text-[#16181A] px-6 py-3 text-[14px] font-bold hover:bg-[#E4E6E2] transition-colors min-h-[44px]"
-                >
-                  Case study
-                </Link>
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <div
-                ref={(el) => {
-                  visualRefs.current[2] = el;
-                }}
-                className="rounded-[20px] bg-[#F0F1EF] p-4 sm:p-5 overflow-hidden scroll-3d-item shadow-[0_24px_48px_-22px_rgba(20,38,31,0.22)]"
-              >
+              <div className="rounded-[20px] bg-[#F0F1EF] overflow-hidden aspect-[4/3] w-full border border-[#E2E4E0]">
                 <img
-                  src="/campushire-hero.png"
-                  alt="CampusHire Analytics live interface screenshot"
+                  src={campushirePreview}
+                  alt="CampusHire Analytics placement management and candidate verification dashboard"
                   loading="lazy"
-                  className="w-full h-auto rounded-[14px] object-cover border border-[#E2E4E0]"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
                 />
               </div>
             </div>

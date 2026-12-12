@@ -349,11 +349,10 @@ const HelloAIBook3D: React.FC = () => {
       const rect = container.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
-      // Sweep cleanly from showing the spine & front cover through to the crisp pages edge
-      scrollRotY = (progress - 0.5) * 1.45;
-      scrollRotX = (0.5 - progress) * 0.34;
-      scrollRotZ = Math.sin(progress * Math.PI) * 0.055;
-      scrollPosY = (progress - 0.5) * 0.32;
+      scrollRotY = (progress - 0.5) * 0.55;
+      scrollRotX = (0.5 - progress) * 0.08;
+      scrollRotZ = 0;
+      scrollPosY = 0;
     };
 
     const onPointerDown = (e: PointerEvent) => {
