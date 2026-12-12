@@ -32,7 +32,20 @@ const HomePage: React.FC = () => {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Ensure ScrollTrigger recalculates positions after web fonts finish loading
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
+    const refreshTimer = window.setTimeout(() => {
+      if (!cancelled) ScrollTrigger.refresh();
+    }, 350);
+
     return () => {
+      cancelled = true;
+      window.clearTimeout(refreshTimer);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

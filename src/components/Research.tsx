@@ -1,5 +1,9 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import TiltCard from './TiltCard';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const HelloAIBook3D = lazy(() => import('./ThreeCanvas/HelloAIBook3D'));
 
@@ -13,7 +17,7 @@ const BookFallback: React.FC = () => (
         <br />
         AI
       </div>
-      <div className="text-[14px] font-medium text-[#F5D6DF]">Kasak Batra</div>
+      <div className="text-[14px] font-medium text-[#F5D6DF]">Kasak</div>
     </div>
   </div>
 );
@@ -40,12 +44,78 @@ const PAPERS = [
 ];
 
 const Research: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const papersRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      if (copyRef.current) {
+        gsap.fromTo(
+          copyRef.current,
+          { transformPerspective: 1200, rotateY: -10, rotateX: 8, y: 36, transformOrigin: '0% 50%' },
+          {
+            transformPerspective: 1200,
+            rotateY: 0,
+            rotateX: 0,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: copyRef.current,
+              start: 'top 92%',
+              end: 'top 44%',
+              scrub: 0.55,
+            },
+          }
+        );
+      }
+
+      if (papersRef.current) {
+        const cards = papersRef.current.querySelectorAll<HTMLDivElement>('[data-paper-card]');
+        cards.forEach((card, idx) => {
+          const yaw = (idx - 1) * -10;
+          gsap.fromTo(
+            card,
+            {
+              transformPerspective: 1200,
+              rotateX: 26,
+              rotateY: yaw,
+              y: 52,
+              scale: 0.94,
+              transformOrigin: '50% 100%',
+            },
+            {
+              transformPerspective: 1200,
+              rotateX: 0,
+              rotateY: 0,
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: papersRef.current,
+                start: `top ${94 - idx * 3}%`,
+                end: `top ${46 - idx * 3}%`,
+                scrub: 0.55,
+              },
+            }
+          );
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="writing"
-      className="bg-[#14261F] text-[#F0F1EF] py-20 sm:py-28"
+      ref={sectionRef}
+      className="bg-[#14261F] text-[#F0F1EF] py-20 sm:py-28 perspective-stage"
     >
-      <div className="max-w-[1160px] mx-auto px-6 sm:px-10">
+      <div className="max-w-[1160px] mx-auto px-6 sm:px-10 preserve-3d">
         {/* Top spread: 3D hardcover book + "I wrote a book." */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-5 flex justify-center">
@@ -54,7 +124,7 @@ const Research: React.FC = () => {
             </Suspense>
           </div>
 
-          <div className="lg:col-span-7 space-y-6">
+          <div ref={copyRef} className="lg:col-span-7 space-y-6 scroll-3d-item">
             <h2 className="font-display font-extrabold text-[48px] sm:text-[64px] lg:text-[74px] leading-[0.96] tracking-[-0.04em] text-white">
               I wrote a
               <br />
@@ -81,22 +151,27 @@ const Research: React.FC = () => {
         </div>
 
         {/* Three research paper cards */}
-        <div className="mt-16 sm:mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div
+          ref={papersRef}
+          className="mt-16 sm:mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 perspective-stage-tight"
+        >
           {PAPERS.map((paper) => (
-            <TiltCard key={paper.title} className="h-full">
-              <a
-                href={paper.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block h-full rounded-[20px] bg-white text-[#16181A] p-7 sm:p-8 hover:bg-[#F7F8F6] transition-colors"
-              >
-                <p className="text-[13px] font-medium text-[#6C7175]">{paper.venue}</p>
-                <h3 className="mt-3 font-display font-extrabold text-[20px] leading-[1.22] tracking-[-0.02em] text-[#16181A]">
-                  {paper.title}
-                </h3>
-                <p className="mt-3 text-[14px] text-[#45494C]">{paper.detail}</p>
-              </a>
-            </TiltCard>
+            <div key={paper.title} data-paper-card className="h-full scroll-3d-item">
+              <TiltCard className="h-full">
+                <a
+                  href={paper.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block h-full rounded-[20px] bg-white text-[#16181A] p-7 sm:p-8 hover:bg-[#F7F8F6] transition-colors"
+                >
+                  <p className="text-[13px] font-medium text-[#6C7175]">{paper.venue}</p>
+                  <h3 className="mt-3 font-display font-extrabold text-[20px] leading-[1.22] tracking-[-0.02em] text-[#16181A]">
+                    {paper.title}
+                  </h3>
+                  <p className="mt-3 text-[14px] text-[#45494C]">{paper.detail}</p>
+                </a>
+              </TiltCard>
+            </div>
           ))}
         </div>
       </div>

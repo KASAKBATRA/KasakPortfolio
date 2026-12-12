@@ -48,6 +48,36 @@
   will-change: transform;
 }
 
+/* 3D scroll perspective stages */
+.perspective-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
+
+.perspective-stage-tight {
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.scroll-3d-item {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Slow gentle float for hero stat cards on desktop */
 @keyframes heroCardFloatSlow {
   0%,
@@ -76,6 +106,10 @@
   .hero-card-drift-b,
   .hero-card-drift-c {
     animation: none !important;
+  }
+
+  .scroll-3d-item {
+    transform: none !important;
   }
 
   *,

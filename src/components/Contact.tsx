@@ -1,12 +1,56 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Contact: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !footerRef.current || !contentRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        contentRef.current,
+        {
+          transformPerspective: 1300,
+          rotateX: 26,
+          y: 52,
+          scale: 0.94,
+          transformOrigin: '50% 100%',
+        },
+        {
+          transformPerspective: 1300,
+          rotateX: 0,
+          y: 0,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footerRef.current,
+            start: 'top 95%',
+            end: 'top 52%',
+            scrub: 0.55,
+          },
+        }
+      );
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <footer
       id="contact"
-      className="bg-[#14261F] text-[#F0F1EF] py-24 sm:py-32"
+      ref={footerRef}
+      className="bg-[#14261F] text-[#F0F1EF] py-24 sm:py-32 perspective-stage overflow-hidden"
     >
-      <div className="max-w-[960px] mx-auto px-6 sm:px-10 text-center">
+      <div
+        ref={contentRef}
+        className="max-w-[960px] mx-auto px-6 sm:px-10 text-center scroll-3d-item"
+      >
         <h2 className="font-display font-extrabold text-[52px] sm:text-[72px] lg:text-[84px] leading-[0.98] tracking-[-0.045em] text-white">
           Say hello.
         </h2>
@@ -43,7 +87,7 @@ const Contact: React.FC = () => {
           </a>
           <a
             href="/Kasak_Resume.pdf"
-            download="Kasak_Batra_Resume.pdf"
+            download="Kasak_Resume.pdf"
             className="hover:text-white transition-colors py-1"
           >
             Download résumé

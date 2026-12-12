@@ -32,8 +32,11 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 }
 
 const Projects: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const stackContainerRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<Array<HTMLElement | null>>([]);
+  const visualRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeEmotion, setActiveEmotion] = useState<string>('nostalgia');
 
   useEffect(() => {
@@ -41,45 +44,156 @@ const Projects: React.FC = () => {
     if (prefersReduced || !stackContainerRef.current) return;
 
     const ctx = gsap.context(() => {
+      if (headingRef.current) {
+        gsap.fromTo(
+          headingRef.current,
+          { transformPerspective: 1200, rotateX: 22, y: 38, scale: 0.96, transformOrigin: '50% 100%' },
+          {
+            transformPerspective: 1200,
+            rotateX: 0,
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: headingRef.current,
+              start: 'top 92%',
+              end: 'top 46%',
+              scrub: 0.55,
+            },
+          }
+        );
+      }
+
       const mm = gsap.matchMedia();
-      // Desktop stacking motion: previous panels scale slightly back as the next panel rises over
+
+      // Desktop 3D stacking deck: cards tilt into place, then pitch backward in 3D space as the next card rises over
       mm.add('(min-width: 768px)', () => {
         const panels = panelRefs.current.filter((el): el is HTMLElement => el !== null);
         panels.forEach((panel, index) => {
-          const nextPanel = panels[index + 1];
-          if (!nextPanel) return;
-
-          gsap.to(panel, {
-            scale: 0.955,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: nextPanel,
-              start: 'top 88%',
-              end: 'top 22%',
-              scrub: 0.4,
+          // Incoming 3D rise from slight tilt
+          gsap.fromTo(
+            panel,
+            {
+              transformPerspective: 1500,
+              rotateX: 11,
+              y: 44,
+              transformOrigin: '50% 0%',
             },
-          });
+            {
+              transformPerspective: 1500,
+              rotateX: 0,
+              y: 0,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: panel,
+                start: 'top 96%',
+                end: 'top 52%',
+                scrub: 0.5,
+              },
+            }
+          );
+
+          // Recede into 3D depth as the next card slides over
+          const nextPanel = panels[index + 1];
+          if (nextPanel) {
+            gsap.to(panel, {
+              transformPerspective: 1500,
+              scale: 0.91,
+              rotateX: -12,
+              y: -18,
+              filter: 'brightness(0.86)',
+              transformOrigin: '50% 0%',
+              ease: 'none',
+              scrollTrigger: {
+                trigger: nextPanel,
+                start: 'top 90%',
+                end: 'top 18%',
+                scrub: 0.5,
+              },
+            });
+          }
+        });
+
+        // Sculptural 3D counter-tilt on each project's right-hand visual as you scroll through
+        const visuals = visualRefs.current.filter((el): el is HTMLDivElement => el !== null);
+        visuals.forEach((visual, idx) => {
+          const dir = idx % 2 === 0 ? 1 : -1;
+          gsap.fromTo(
+            visual,
+            {
+              transformPerspective: 1100,
+              rotateY: 13 * dir,
+              rotateX: 9,
+              y: 26,
+              scale: 0.96,
+            },
+            {
+              transformPerspective: 1100,
+              rotateY: -9 * dir,
+              rotateX: -6,
+              y: -22,
+              scale: 1.02,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: panelRefs.current[idx] || visual,
+                start: 'top 88%',
+                end: 'bottom 18%',
+                scrub: 0.6,
+              },
+            }
+          );
         });
       });
-    }, stackContainerRef);
+
+      // Mobile subtle 3D card pitch-in on scroll
+      mm.add('(max-width: 767px)', () => {
+        const panels = panelRefs.current.filter((el): el is HTMLElement => el !== null);
+        panels.forEach((panel) => {
+          gsap.fromTo(
+            panel,
+            { transformPerspective: 1000, rotateX: 12, y: 32, scale: 0.96, transformOrigin: '50% 100%' },
+            {
+              transformPerspective: 1000,
+              rotateX: 0,
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: panel,
+                start: 'top 94%',
+                end: 'top 58%',
+                scrub: 0.45,
+              },
+            }
+          );
+        });
+      });
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section id="work" className="bg-[#F0F1EF] text-[#16181A] pt-8 sm:pt-12 pb-20 sm:pb-28">
+    <section
+      id="work"
+      ref={sectionRef}
+      className="bg-[#F0F1EF] text-[#16181A] pt-8 sm:pt-12 pb-20 sm:pb-28"
+    >
       <div className="max-w-[1160px] mx-auto px-6 sm:px-10">
-        <h2 className="font-display font-extrabold text-[46px] sm:text-[62px] lg:text-[74px] leading-[1] tracking-[-0.04em] text-center text-[#16181A] mb-12 sm:mb-16">
+        <h2
+          ref={headingRef}
+          className="font-display font-extrabold text-[46px] sm:text-[62px] lg:text-[74px] leading-[1] tracking-[-0.04em] text-center text-[#16181A] mb-12 sm:mb-16 scroll-3d-item"
+        >
           Selected work
         </h2>
 
-        <div ref={stackContainerRef} className="space-y-8 md:space-y-10">
+        <div ref={stackContainerRef} className="space-y-8 md:space-y-12">
           {/* Panel 1: MapMyWork (Deep Green) */}
           <article
             ref={(el) => {
               panelRefs.current[0] = el;
             }}
-            className="md:sticky md:top-20 rounded-[28px] bg-[#14261F] text-[#F0F1EF] p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top"
+            className="md:sticky md:top-20 rounded-[28px] bg-[#14261F] text-[#F0F1EF] p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top scroll-3d-item shadow-[0_32px_60px_-28px_rgba(20,38,31,0.4)]"
           >
             <div className="lg:col-span-6 space-y-4">
               <p className="text-[13.5px] font-medium text-[#B8C4BE]">01 · Geospatial</p>
@@ -108,7 +222,12 @@ const Projects: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-[20px] bg-[#F4F3EF] overflow-hidden aspect-[4/3] w-full flex items-center justify-center">
+              <div
+                ref={(el) => {
+                  visualRefs.current[0] = el;
+                }}
+                className="rounded-[20px] bg-[#F4F3EF] overflow-hidden aspect-[4/3] w-full flex items-center justify-center scroll-3d-item shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)]"
+              >
                 <svg
                   viewBox="0 0 460 320"
                   role="img"
@@ -149,7 +268,7 @@ const Projects: React.FC = () => {
             ref={(el) => {
               panelRefs.current[1] = el;
             }}
-            className="md:sticky md:top-24 rounded-[28px] bg-[#A8264A] text-white p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top"
+            className="md:sticky md:top-24 rounded-[28px] bg-[#A8264A] text-white p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top scroll-3d-item shadow-[0_32px_60px_-28px_rgba(90,14,36,0.45)]"
           >
             <div className="lg:col-span-6 space-y-4">
               <p className="text-[13.5px] font-medium text-[#F5CCD7]">
@@ -181,7 +300,12 @@ const Projects: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-[20px] bg-[#1A181B] overflow-hidden aspect-[4/3] w-full flex items-center justify-center p-6">
+              <div
+                ref={(el) => {
+                  visualRefs.current[1] = el;
+                }}
+                className="rounded-[20px] bg-[#1A181B] overflow-hidden aspect-[4/3] w-full flex items-center justify-center p-6 scroll-3d-item shadow-[0_24px_48px_-20px_rgba(0,0,0,0.45)]"
+              >
                 <svg
                   viewBox="0 0 280 280"
                   role="img"
@@ -221,7 +345,7 @@ const Projects: React.FC = () => {
             ref={(el) => {
               panelRefs.current[2] = el;
             }}
-            className="md:sticky md:top-28 rounded-[28px] bg-white text-[#16181A] p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top"
+            className="md:sticky md:top-28 rounded-[28px] bg-white text-[#16181A] p-7 sm:p-11 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center origin-top scroll-3d-item shadow-[0_32px_60px_-28px_rgba(22,24,26,0.18)]"
           >
             <div className="lg:col-span-6 space-y-4">
               <p className="text-[13.5px] font-medium text-[#6C7175]">03 · Full stack</p>
@@ -260,7 +384,12 @@ const Projects: React.FC = () => {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="rounded-[20px] bg-[#F0F1EF] p-4 sm:p-5 overflow-hidden">
+              <div
+                ref={(el) => {
+                  visualRefs.current[2] = el;
+                }}
+                className="rounded-[20px] bg-[#F0F1EF] p-4 sm:p-5 overflow-hidden scroll-3d-item shadow-[0_24px_48px_-22px_rgba(20,38,31,0.22)]"
+              >
                 <img
                   src="/campushire-hero.png"
                   alt="CampusHire Analytics live interface screenshot"

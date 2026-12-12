@@ -36,7 +36,7 @@ const Navigation: React.FC = () => {
           }}
           className="text-[15px] font-bold tracking-[-0.01em] text-[#F0F1EF] hover:opacity-85 transition-opacity"
         >
-          Kasak Batra
+          Kasak
         </a>
 
         {/* Desktop links */}

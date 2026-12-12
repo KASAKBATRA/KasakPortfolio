@@ -6,65 +6,197 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Hero: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
+  const archRef = useRef<HTMLDivElement>(null);
+  const portraitImgRef = useRef<HTMLImageElement>(null);
   const cardLeftRef = useRef<HTMLDivElement>(null);
   const cardTopRightRef = useRef<HTMLDivElement>(null);
   const cardMidRightRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Subtle scroll parallax on desktop: headline and photo drift at distinct speeds
+      // Multi-plane 3D scroll depth across all viewports (stronger choreography on desktop)
       const mm = gsap.matchMedia();
+
       mm.add('(min-width: 768px)', () => {
+        const triggerConfig = {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.65,
+        };
+
         if (titleRef.current) {
           gsap.to(titleRef.current, {
-            y: 36,
+            y: 58,
+            z: -160,
+            rotateX: 18,
+            scale: 0.93,
+            opacity: 0.45,
+            transformOrigin: '50% 80%',
             ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.6,
-            },
+            scrollTrigger: triggerConfig,
           });
         }
 
         if (portraitRef.current) {
           gsap.to(portraitRef.current, {
-            y: -20,
+            y: -26,
+            z: 50,
+            rotateX: -7,
+            transformOrigin: '50% 100%',
             ease: 'none',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.6,
-            },
+            scrollTrigger: triggerConfig,
           });
         }
 
-        [cardLeftRef.current, cardTopRightRef.current, cardMidRightRef.current].forEach(
-          (card, idx) => {
-            if (!card) return;
-            gsap.to(card, {
-              y: idx === 1 ? -34 : -22,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.7,
-              },
-            });
-          }
-        );
+        if (archRef.current) {
+          gsap.to(archRef.current, {
+            z: -35,
+            scale: 0.96,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+
+        if (portraitImgRef.current) {
+          gsap.to(portraitImgRef.current, {
+            y: -16,
+            scale: 1.04,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+
+        if (cardLeftRef.current) {
+          gsap.to(cardLeftRef.current, {
+            y: -58,
+            x: -26,
+            z: 85,
+            rotateY: 18,
+            rotateX: -10,
+            rotateZ: -3,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+
+        if (cardTopRightRef.current) {
+          gsap.to(cardTopRightRef.current, {
+            y: -76,
+            x: 30,
+            z: 110,
+            rotateY: -20,
+            rotateX: -12,
+            rotateZ: 3.5,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+
+        if (cardMidRightRef.current) {
+          gsap.to(cardMidRightRef.current, {
+            y: -42,
+            x: 20,
+            z: 65,
+            rotateY: -15,
+            rotateX: 9,
+            rotateZ: -2,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+
+        if (introRef.current) {
+          gsap.to(introRef.current, {
+            y: -24,
+            z: 40,
+            rotateY: 8,
+            rotateX: 6,
+            ease: 'none',
+            scrollTrigger: triggerConfig,
+          });
+        }
+      });
+
+      mm.add('(max-width: 767px)', () => {
+        const mobileTrigger = {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.5,
+        };
+
+        if (titleRef.current) {
+          gsap.to(titleRef.current, {
+            y: 28,
+            rotateX: 14,
+            scale: 0.95,
+            opacity: 0.65,
+            ease: 'none',
+            scrollTrigger: mobileTrigger,
+          });
+        }
+
+        if (portraitRef.current) {
+          gsap.to(portraitRef.current, {
+            y: -14,
+            rotateX: -6,
+            ease: 'none',
+            scrollTrigger: mobileTrigger,
+          });
+        }
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    // Subtle pointer-reactive 3D stage tilt on fine-pointer desktop devices
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const sectionEl = sectionRef.current;
+    const stageEl = stageRef.current;
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!stageEl || !sectionEl) return;
+      const rect = sectionEl.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      gsap.to(stageEl, {
+        rotateY: nx * 4.5,
+        rotateX: -ny * 3.5,
+        duration: 0.7,
+        ease: 'power2.out',
+        overwrite: 'auto',
+      });
+    };
+
+    const onPointerLeave = () => {
+      if (!stageEl) return;
+      gsap.to(stageEl, {
+        rotateY: 0,
+        rotateX: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      });
+    };
+
+    if (!isCoarse && sectionEl && stageEl) {
+      sectionEl.addEventListener('pointermove', onPointerMove, { passive: true });
+      sectionEl.addEventListener('pointerleave', onPointerLeave);
+    }
+
+    return () => {
+      if (!isCoarse && sectionEl) {
+        sectionEl.removeEventListener('pointermove', onPointerMove);
+        sectionEl.removeEventListener('pointerleave', onPointerLeave);
+      }
+      ctx.revert();
+    };
   }, []);
 
   const scrollToWork = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -79,46 +211,51 @@ const Hero: React.FC = () => {
     <section
       id="top"
       ref={sectionRef}
-      className="relative bg-[#14261F] text-[#F0F1EF] overflow-hidden pt-4 sm:pt-6"
+      className="relative bg-[#14261F] text-[#F0F1EF] overflow-hidden pt-4 sm:pt-6 perspective-stage"
     >
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-10">
+      <div
+        ref={stageRef}
+        className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-10 preserve-3d"
+      >
         {/* Huge full-width display name behind the photo */}
-        <div className="relative z-10 text-center select-none">
+        <div className="relative z-10 text-center select-none preserve-3d">
           <h1
             ref={titleRef}
-            className="font-display font-extrabold uppercase text-[#F0F1EF] tracking-[-0.045em] leading-[0.86] whitespace-nowrap"
-            style={{ fontSize: 'clamp(3.15rem, 13.6vw, 11.4rem)' }}
+            className="font-display font-extrabold uppercase text-[#F0F1EF] tracking-[-0.045em] leading-[0.86] whitespace-nowrap scroll-3d-item"
+            style={{ fontSize: 'clamp(4.2rem, 18.5vw, 14.5rem)' }}
           >
-            KASAK BATRA
+            KASAK
           </h1>
         </div>
 
         {/* Desktop composition: floating cards + centered arched cut-out portrait + bottom-left intro */}
-        <div className="relative -mt-4 sm:-mt-8 md:-mt-14 lg:-mt-16 min-h-[540px] md:min-h-[560px] lg:min-h-[600px] flex flex-col md:block">
+        <div className="relative -mt-4 sm:-mt-8 md:-mt-14 lg:-mt-16 min-h-[540px] md:min-h-[560px] lg:min-h-[600px] flex flex-col md:block preserve-3d">
           {/* Center arched frame + cut-out portrait */}
           <div
             ref={portraitRef}
-            className="relative z-20 mx-auto w-[280px] sm:w-[340px] md:w-[380px] lg:w-[410px] h-[390px] sm:h-[460px] md:h-[560px] lg:h-[600px] flex items-end justify-center md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-0"
+            className="relative z-20 mx-auto w-[280px] sm:w-[340px] md:w-[380px] lg:w-[410px] h-[390px] sm:h-[460px] md:h-[560px] lg:h-[600px] flex items-end justify-center md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-0 scroll-3d-item"
           >
             {/* Subtle arch backdrop */}
             <div
+              ref={archRef}
               aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 top-0 rounded-t-[210px] bg-[#22332C]"
+              className="absolute inset-x-0 bottom-0 top-0 rounded-t-[210px] bg-[#22332C] scroll-3d-item"
             />
             <img
+              ref={portraitImgRef}
               src="/kasak-removebg-preview.png"
-              alt="Kasak Batra portrait"
-              className="relative z-10 w-full h-[94%] object-contain object-bottom select-none pointer-events-none"
+              alt="Kasak portrait"
+              className="relative z-10 w-full h-[94%] object-contain object-bottom select-none pointer-events-none scroll-3d-item"
             />
           </div>
 
           {/* Left floating card: 94.5% (desktop positioned) */}
           <div
             ref={cardLeftRef}
-            className="hidden md:block absolute z-30 left-2 lg:left-6 top-[16%] w-[245px] lg:w-[265px]"
+            className="hidden md:block absolute z-30 left-2 lg:left-6 top-[16%] w-[245px] lg:w-[265px] scroll-3d-item"
           >
-            <div className="hero-card-drift-a rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
-              <div className="font-display font-extrabold text-[34px] leading-none tracking-[-0.03em]">
+            <div className="hero-card-drift-a rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
+              <div className="font-display font-extrabold text-[34px] leading-none tracking-[-0.03em] tabular-nums">
                 94.5%
               </div>
               <p className="mt-2 text-[14px] leading-snug text-[#45494C]">
@@ -130,9 +267,9 @@ const Hero: React.FC = () => {
           {/* Top-right floating card: Hello AI (desktop positioned) */}
           <div
             ref={cardTopRightRef}
-            className="hidden md:block absolute z-30 right-2 lg:right-8 top-[12%] w-[245px] lg:w-[265px]"
+            className="hidden md:block absolute z-30 right-2 lg:right-8 top-[12%] w-[245px] lg:w-[265px] scroll-3d-item"
           >
-            <div className="hero-card-drift-b rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
+            <div className="hero-card-drift-b rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
               <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
                 Hello AI
               </div>
@@ -145,9 +282,9 @@ const Hero: React.FC = () => {
           {/* Mid-right floating card: GATE + NET (desktop positioned) */}
           <div
             ref={cardMidRightRef}
-            className="hidden md:block absolute z-30 right-6 lg:right-16 top-[44%] w-[235px] lg:w-[255px]"
+            className="hidden md:block absolute z-30 right-6 lg:right-16 top-[44%] w-[235px] lg:w-[255px] scroll-3d-item"
           >
-            <div className="hero-card-drift-c rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
+            <div className="hero-card-drift-c rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5 shadow-[0_24px_48px_-20px_rgba(7,15,12,0.55)]">
               <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
                 GATE + NET
               </div>
@@ -160,7 +297,7 @@ const Hero: React.FC = () => {
           {/* Mobile stat cards grid (clean stack below portrait on mobile) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6 md:hidden relative z-30">
             <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
-              <div className="font-display font-extrabold text-[28px] leading-none tracking-[-0.03em]">
+              <div className="font-display font-extrabold text-[28px] leading-none tracking-[-0.03em] tabular-nums">
                 94.5%
               </div>
               <p className="mt-1.5 text-[13px] text-[#45494C]">B.Tech in AI &amp; Data Science</p>
@@ -180,7 +317,10 @@ const Hero: React.FC = () => {
           </div>
 
           {/* Bottom-left handwritten greeting + intro + CTA */}
-          <div className="relative z-30 mt-8 pb-10 md:mt-0 md:pb-0 md:absolute md:left-0 lg:left-2 md:bottom-10 max-w-[300px]">
+          <div
+            ref={introRef}
+            className="relative z-30 mt-8 pb-10 md:mt-0 md:pb-0 md:absolute md:left-0 lg:left-2 md:bottom-10 max-w-[300px] scroll-3d-item"
+          >
             <p className="font-handwriting text-[28px] sm:text-[31px] leading-[1.12] text-[#DFD8A9]">
               Hi! I analyse, build, write and teach.
             </p>
