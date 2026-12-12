@@ -1,167 +1,124 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import TiltCard from './TiltCard';
 
-const EDITORIAL_PILLARS = [
+gsap.registerPlugin(ScrollTrigger);
+
+const STATEMENT_WORDS =
+  'I started with curiosity about how machines learn. Since then I have studied AI, published research, written a book, taught classrooms and built tools people can click.'.split(
+    ' '
+  );
+
+const WHAT_I_DO = [
   {
-    index: '01',
-    title: 'Who I Am',
-    accent: 'text-[#C4B5FD]',
-    copy: "I'm Kasak, an AI & Data Science enthusiast who thrives on curiosity, logic, and the drive to build intelligent solutions. I enjoy transforming raw data into actionable insights and creating AI-powered systems that solve meaningful problems.",
+    title: 'Data analytics',
+    description:
+      'Cleaning, validation, ETL and dashboards in Excel, Power BI, SQL and KNIME.',
   },
   {
-    index: '02',
-    title: 'What I Love',
-    accent: 'text-[#7DD3FC]',
-    copy: "Diving deep into data patterns, training models, visualizing insights, and bringing AI concepts to life. I'm passionate about blending technical depth with creativity — whether it's through dashboards, machine learning, or automation.",
+    title: 'Machine learning',
+    description:
+      'Regression, classification, clustering, NLP, OpenCV and LLM/VLM evaluation.',
   },
   {
-    index: '03',
-    title: 'My Goal',
-    accent: 'text-[#C4B5FD]',
-    copy: 'To grow as a data-driven problem solver, contribute to impactful AI projects, and help organizations make smarter decisions through innovation, precision, and responsible use of technology.',
+    title: 'Web building',
+    description:
+      'Web design and development with React, JavaScript, HTML and CSS.',
   },
   {
-    index: '04',
-    title: 'My Approach',
-    accent: 'text-[#22D3EE]',
-    copy: 'I believe in clean, ethical, and efficient AI. I focus on clarity, continuous learning, and aligning intelligent systems with human needs. I follow best practices and stay in sync with evolving tools and trends in AI and data science.',
+    title: 'Teaching',
+    description:
+      'Python, C++, Java, SQL, DSA, operating systems, databases and IoT.',
   },
 ];
 
 const About: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const statementRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !statementRef.current) return;
+
+    const wordEls = statementRef.current.querySelectorAll<HTMLSpanElement>('[data-about-word]');
+    if (!wordEls.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        wordEls,
+        { color: '#B5B9B5' },
+        {
+          color: '#16181A',
+          stagger: 0.08,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: statementRef.current,
+            start: 'top 82%',
+            end: 'bottom 45%',
+            scrub: 0.5,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id="about"
-      aria-labelledby="about-heading"
-      className="relative py-28 sm:py-36 px-5 sm:px-10"
+      ref={sectionRef}
+      className="bg-[#F0F1EF] text-[#16181A] pt-20 sm:pt-28 pb-16 sm:pb-24"
     >
-      <div className="mx-auto max-w-7xl relative z-10">
-        {/* Top Editorial Divider & Chapter Marker */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7 }}
-          className="flex items-center justify-between border-t border-white/10 pt-6 mb-14"
+      <div className="max-w-[1160px] mx-auto px-6 sm:px-10">
+        {/* Oversized statement with scroll-scrubbed word darkening */}
+        <h2
+          ref={statementRef}
+          className="font-display font-extrabold text-[30px] sm:text-[44px] lg:text-[52px] leading-[1.08] tracking-[-0.035em] text-[#16181A] max-w-[980px]"
         >
-          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
-            01 // Editorial Dossier — About Me
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6C728B]">
-            Curiosity · Rigor · Ethical AI
-          </span>
-        </motion.div>
+          {STATEMENT_WORDS.map((word, index) => (
+            <React.Fragment key={`${word}-${index}`}>
+              <span data-about-word className="inline-block">
+                {word}
+              </span>
+              {index < STATEMENT_WORDS.length - 1 ? ' ' : ''}
+            </React.Fragment>
+          ))}
+        </h2>
 
-        {/* Asymmetric Magazine Composition */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left Sticky Oversized Typographic Lead (5 Cols) */}
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 lg:sticky lg:top-28 space-y-8"
-          >
-            <h2
-              id="about-heading"
-              className="font-display font-bold tracking-[-0.03em] text-white leading-[1.04]"
-              style={{ fontSize: 'clamp(2.2rem, 4.2vw, 3.6rem)' }}
-            >
-              Where statistical
-              <br />
-              precision meets
-              <br />
-              <span className="text-[#C4B5FD]">human intent.</span>
-            </h2>
-
-            <div className="w-16 h-[1px] bg-gradient-to-r from-[#8B5CF6] to-transparent" />
-
-            {/* Layered Editorial Portrait & Identity Stamp (Non-cliché offset treatment) */}
-            <div className="relative pt-2">
-              <div className="glass-panel rounded-2xl p-5 flex items-center gap-5 max-w-sm">
-                <div className="relative h-16 w-16 shrink-0 rounded-full overflow-hidden border border-[#8B5CF6]/40 bg-[#121526]">
-                  <img
-                    src="/kasak-removebg-preview.png"
-                    alt="Kasak Batra"
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-                <div>
-                  <div className="font-display text-base font-bold text-white">
-                    Kasak Batra
-                  </div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7DD3FC] mt-0.5">
-                    Young Professional @ CAG
-                  </div>
-                  <div className="text-xs text-[#A1A7BD] mt-1">
-                    B.Tech AI &amp; DS · Author of &ldquo;Hello AI&rdquo;
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Staggered 4-Pillar Editorial Columns (7 Cols) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-12">
-            {EDITORIAL_PILLARS.map((pillar, idx) => (
-              <motion.article
-                key={pillar.index}
-                initial={{ opacity: 0, y: 26 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.7,
-                  delay: idx * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`group border-t border-white/10 pt-6 space-y-3 ${
-                  idx % 2 === 1 ? 'sm:mt-10' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em]">
-                  <span className={pillar.accent}>{pillar.index}</span>
-                  <span className="h-[1px] w-8 bg-white/10 group-hover:w-14 group-hover:bg-[#8B5CF6] transition-all duration-500" />
-                </div>
-                <h3 className="font-editorial text-2xl font-semibold text-white tracking-tight">
-                  {pillar.title}
-                </h3>
-                <p className="text-sm sm:text-[15px] text-[#A1A7BD] leading-[1.8] font-light">
-                  {pillar.copy}
-                </p>
-              </motion.article>
-            ))}
-          </div>
+        {/* Two narrative columns */}
+        <div className="mt-10 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 text-[15px] sm:text-[16px] leading-[1.65] text-[#35393C]">
+          <p>
+            I’m Kasak Batra. I graduated in Artificial Intelligence &amp; Data Science in 2026 and
+            now work as a Young Professional in data analytics and visualisation at the C&amp;AG of
+            India. My days are Python, SQL, Power BI, Excel and KNIME: cleaning records, matching
+            names that should match, and building dashboards that answer a question quickly.
+          </p>
+          <p>
+            Outside that, I like explaining things. I wrote <em>Hello AI</em> for people meeting
+            machine learning for the first time, taught programming and data science at the Delhi
+            Institute of Computer Science, and mentored hackathon teams. I also enjoy design, from
+            web interfaces to campaign graphics for NSS.
+          </p>
         </div>
 
-        {/* Full-Width Atmospheric Philosophy Statement */}
-        <motion.blockquote
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mt-24 sm:mt-28 glass-panel rounded-3xl px-7 py-10 sm:px-14 sm:py-14 overflow-hidden"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-56 w-96 rounded-full bg-[#8B5CF6]/15 blur-[100px]"
-          />
-          <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
-            <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#7DD3FC]">
-              Manifesto // Human-Centered Intelligence
-            </span>
-            <p className="font-editorial text-xl sm:text-2xl md:text-[1.75rem] text-white/95 leading-[1.55] font-normal italic">
-              &ldquo;AI isn&apos;t here to replace us — it&apos;s here to reveal the best in us. In a world where machines learn patterns, it&apos;s our imagination, values, and curiosity that shape the future. The real power of AI lies not in its intelligence, but in the intentions of the human heart behind it.&rdquo;
-            </p>
-            <footer className="flex items-center justify-center gap-4 pt-2">
-              <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#8B5CF6]" />
-              <cite className="not-italic font-mono text-xs uppercase tracking-[0.22em] text-[#C4B5FD]">
-                Kasak
-              </cite>
-              <span className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#8B5CF6]" />
-            </footer>
-          </div>
-        </motion.blockquote>
+        {/* Four "what I do" white cards */}
+        <div className="mt-14 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {WHAT_I_DO.map((item) => (
+            <TiltCard
+              key={item.title}
+              className="rounded-[20px] bg-white px-7 py-8 min-h-[210px] flex flex-col justify-start"
+            >
+              <h3 className="font-display font-extrabold text-[22px] leading-[1.15] tracking-[-0.025em] text-[#16181A]">
+                {item.title}
+              </h3>
+              <p className="mt-3.5 text-[14.5px] leading-[1.55] text-[#45494C]">
+                {item.description}
+              </p>
+            </TiltCard>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -3,7 +3,6 @@ package com.example.kasakportfolio.ui.screens
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -50,15 +47,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.kasakportfolio.ui.theme.AccentCyan
-import com.example.kasakportfolio.ui.theme.AccentGreen
-import com.example.kasakportfolio.ui.theme.CardBackground
-import com.example.kasakportfolio.ui.theme.CardBorder
-import com.example.kasakportfolio.ui.theme.PrimaryBlue
-import com.example.kasakportfolio.ui.theme.Slate200
-import com.example.kasakportfolio.ui.theme.Slate400
-import com.example.kasakportfolio.ui.theme.Slate800
-import com.example.kasakportfolio.ui.theme.Slate900
+import com.example.kasakportfolio.ui.theme.ForestGreen
+import com.example.kasakportfolio.ui.theme.HairlineLight
+import com.example.kasakportfolio.ui.theme.InkMuted
+import com.example.kasakportfolio.ui.theme.InkPrimary
+import com.example.kasakportfolio.ui.theme.InkSecondary
+import com.example.kasakportfolio.ui.theme.InterTightFontFamily
+import com.example.kasakportfolio.ui.theme.OffWhiteCanvas
+import com.example.kasakportfolio.ui.theme.SurfaceWhite
 
 @Composable
 fun ContactDialog(
@@ -78,8 +74,7 @@ fun ContactDialog(
                 .padding(8.dp)
                 .testTag("contact_dialog"),
             shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Slate900),
-            border = CardDefaults.outlinedCardBorder().copy(brush = Brush.linearGradient(listOf(PrimaryBlue, AccentCyan)))
+            colors = CardDefaults.cardColors(containerColor = SurfaceWhite)
         ) {
             Column(
                 modifier = Modifier
@@ -93,48 +88,56 @@ fun ContactDialog(
                 ) {
                     Column {
                         Text(
-                            text = "Get In Touch",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            text = "Say hello.",
+                            fontFamily = InterTightFontFamily,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = InkPrimary
                         )
                         Text(
-                            text = "Let's collaborate on AI & Data Science",
+                            text = "Data, machine learning, teaching or web projects",
+                            fontFamily = InterTightFontFamily,
                             fontSize = 12.sp,
-                            color = AccentCyan
+                            color = InkSecondary
                         )
                     }
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("btn_close_contact")
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Slate400)
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = InkSecondary)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Direct contact pills
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Slate800)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(OffWhiteCanvas)
                         .clickable {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
                                 data = Uri.parse("mailto:arorakasak2005@gmail.com")
-                                putExtra(Intent.EXTRA_SUBJECT, "AI/Data Science Inquiry")
                             }
-                            context.startActivity(Intent.createChooser(intent, "Send Email"))
+                            runCatching {
+                                context.startActivity(Intent.createChooser(intent, "Send Email"))
+                            }
                         }
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Email, contentDescription = "Email", tint = AccentCyan, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Email, contentDescription = "Email", tint = ForestGreen, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text("Email Directly", fontSize = 11.sp, color = Slate400)
-                        Text("arorakasak2005@gmail.com", fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
+                        Text("Email", fontSize = 11.sp, color = InkMuted)
+                        Text(
+                            "arorakasak2005@gmail.com",
+                            fontFamily = InterTightFontFamily,
+                            fontSize = 13.5.sp,
+                            color = InkPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
@@ -143,16 +146,22 @@ fun ContactDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Slate800)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(OffWhiteCanvas)
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.LocationOn, contentDescription = "Location", tint = PrimaryBlue, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.LocationOn, contentDescription = "Location", tint = ForestGreen, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
-                        Text("Location", fontSize = 11.sp, color = Slate400)
-                        Text("Delhi, India", fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Medium)
+                        Text("Location", fontSize = 11.sp, color = InkMuted)
+                        Text(
+                            "New Delhi, India",
+                            fontFamily = InterTightFontFamily,
+                            fontSize = 13.5.sp,
+                            color = InkPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
 
@@ -163,31 +172,45 @@ fun ContactDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(AccentGreen.copy(alpha = 0.15f))
-                            .border(1.dp, AccentGreen.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                            .background(OffWhiteCanvas)
                             .padding(20.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = "Sent", tint = AccentGreen, modifier = Modifier.size(40.dp))
+                            Icon(Icons.Default.CheckCircle, contentDescription = "Sent", tint = ForestGreen, modifier = Modifier.size(36.dp))
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Message Sent!", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text(
+                                "Message prepared",
+                                fontFamily = InterTightFontFamily,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = InkPrimary
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("Thank you! Kasak will get back to you soon.", fontSize = 13.sp, color = Slate200)
+                            Text(
+                                "Thank you for reaching out.",
+                                fontFamily = InterTightFontFamily,
+                                fontSize = 13.sp,
+                                color = InkSecondary
+                            )
                         }
                     }
                 } else {
+                    val fieldColors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = ForestGreen,
+                        unfocusedBorderColor = HairlineLight,
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary,
+                        focusedLabelColor = ForestGreen,
+                        unfocusedLabelColor = InkMuted
+                    )
+
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Your Name") },
                         modifier = Modifier.fillMaxWidth().testTag("input_contact_name"),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
+                        colors = fieldColors,
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
                     )
@@ -199,12 +222,7 @@ fun ContactDialog(
                         onValueChange = { email = it },
                         label = { Text("Your Email") },
                         modifier = Modifier.fillMaxWidth().testTag("input_contact_email"),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
+                        colors = fieldColors,
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
                     )
@@ -216,12 +234,7 @@ fun ContactDialog(
                         onValueChange = { subject = it },
                         label = { Text("Subject") },
                         modifier = Modifier.fillMaxWidth().testTag("input_contact_subject"),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
+                        colors = fieldColors,
                         shape = RoundedCornerShape(12.dp),
                         singleLine = true
                     )
@@ -233,12 +246,7 @@ fun ContactDialog(
                         onValueChange = { message = it },
                         label = { Text("Message") },
                         modifier = Modifier.fillMaxWidth().height(110.dp).testTag("input_contact_message"),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = AccentCyan,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
-                        ),
+                        colors = fieldColors,
                         shape = RoundedCornerShape(12.dp),
                         maxLines = 5
                     )
@@ -255,13 +263,21 @@ fun ContactDialog(
                             .fillMaxWidth()
                             .height(50.dp)
                             .testTag("btn_send_message"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
+                        shape = RoundedCornerShape(999.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = ForestGreen,
+                            contentColor = Color.White
+                        )
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Send Message", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(
+                                "Send Message",
+                                fontFamily = InterTightFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
+                            )
                         }
                     }
                 }

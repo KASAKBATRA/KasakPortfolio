@@ -1,160 +1,205 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, Sparkles } from 'lucide-react';
-import MagneticButton from './MagneticButton';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const HERO_METRICS = [
-  { value: '94.5%', label: 'B.Tech AI & Data Science (2026)' },
-  { value: 'GATE 2026', label: 'AI & Data Science · Qualified' },
-  { value: 'UGC NET', label: 'Computer Science Applications' },
-  { value: '11,000+', label: 'Public Records Audited @ CAG' },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 const Hero: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const cardLeftRef = useRef<HTMLDivElement>(null);
+  const cardTopRightRef = useRef<HTMLDivElement>(null);
+  const cardMidRightRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Subtle scroll parallax on desktop: headline and photo drift at distinct speeds
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        if (titleRef.current) {
+          gsap.to(titleRef.current, {
+            y: 36,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          });
+        }
+
+        if (portraitRef.current) {
+          gsap.to(portraitRef.current, {
+            y: -20,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          });
+        }
+
+        [cardLeftRef.current, cardTopRightRef.current, cardMidRightRef.current].forEach(
+          (card, idx) => {
+            if (!card) return;
+            gsap.to(card, {
+              y: idx === 1 ? -34 : -22,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.7,
+              },
+            });
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const scrollToWork = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    const target = document.querySelector('#work');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <section
-      id="hero"
-      aria-label="Introduction"
-      className="relative min-h-screen flex flex-col justify-between pt-28 pb-10 sm:pt-36 sm:pb-14 px-5 sm:px-10 overflow-hidden"
+      id="top"
+      ref={sectionRef}
+      className="relative bg-[#14261F] text-[#F0F1EF] overflow-hidden pt-4 sm:pt-6"
     >
-      {/* Subtle atmospheric radial diffusion behind left editorial block */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-[480px] w-[480px] rounded-full bg-[#8B5CF6]/[0.12] blur-[140px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-12 right-12 h-[380px] w-[380px] rounded-full bg-[#7DD3FC]/[0.08] blur-[130px]"
-      />
-
-      <div className="mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center relative z-10">
-        {/* Top Metadata Telemetry Row */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-wrap items-center gap-3 sm:gap-5 mb-8"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4B5FD]">
-            <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
-            Young Professional · CAG of India
-          </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6C728B]">
-            28.6139° N · New Delhi, IN
-          </span>
-        </motion.div>
-
-        {/* Main Asymmetric Oversized Editorial Typography */}
-        <div className="max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-8 lg:px-10">
+        {/* Huge full-width display name behind the photo */}
+        <div className="relative z-10 text-center select-none">
+          <h1
+            ref={titleRef}
+            className="font-display font-extrabold uppercase text-[#F0F1EF] tracking-[-0.045em] leading-[0.86] whitespace-nowrap"
+            style={{ fontSize: 'clamp(3.15rem, 13.6vw, 11.4rem)' }}
           >
-            <p className="font-mono text-xs sm:text-sm uppercase tracking-[0.24em] text-[#7DD3FC] mb-4">
-              Kasak Batra — AI &amp; Data Science · Published Author
+            KASAK BATRA
+          </h1>
+        </div>
+
+        {/* Desktop composition: floating cards + centered arched cut-out portrait + bottom-left intro */}
+        <div className="relative -mt-4 sm:-mt-8 md:-mt-14 lg:-mt-16 min-h-[540px] md:min-h-[560px] lg:min-h-[600px] flex flex-col md:block">
+          {/* Center arched frame + cut-out portrait */}
+          <div
+            ref={portraitRef}
+            className="relative z-20 mx-auto w-[280px] sm:w-[340px] md:w-[380px] lg:w-[410px] h-[390px] sm:h-[460px] md:h-[560px] lg:h-[600px] flex items-end justify-center md:absolute md:left-1/2 md:-translate-x-1/2 md:bottom-0"
+          >
+            {/* Subtle arch backdrop */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 top-0 rounded-t-[210px] bg-[#22332C]"
+            />
+            <img
+              src="/kasak-removebg-preview.png"
+              alt="Kasak Batra portrait"
+              className="relative z-10 w-full h-[94%] object-contain object-bottom select-none pointer-events-none"
+            />
+          </div>
+
+          {/* Left floating card: 94.5% (desktop positioned) */}
+          <div
+            ref={cardLeftRef}
+            className="hidden md:block absolute z-30 left-2 lg:left-6 top-[16%] w-[245px] lg:w-[265px]"
+          >
+            <div className="hero-card-drift-a rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
+              <div className="font-display font-extrabold text-[34px] leading-none tracking-[-0.03em]">
+                94.5%
+              </div>
+              <p className="mt-2 text-[14px] leading-snug text-[#45494C]">
+                B.Tech in AI &amp; Data Science
+              </p>
+            </div>
+          </div>
+
+          {/* Top-right floating card: Hello AI (desktop positioned) */}
+          <div
+            ref={cardTopRightRef}
+            className="hidden md:block absolute z-30 right-2 lg:right-8 top-[12%] w-[245px] lg:w-[265px]"
+          >
+            <div className="hero-card-drift-b rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
+              <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
+                Hello AI
+              </div>
+              <p className="mt-1.5 text-[14px] leading-snug text-[#45494C]">
+                Author of a machine learning book
+              </p>
+            </div>
+          </div>
+
+          {/* Mid-right floating card: GATE + NET (desktop positioned) */}
+          <div
+            ref={cardMidRightRef}
+            className="hidden md:block absolute z-30 right-6 lg:right-16 top-[44%] w-[235px] lg:w-[255px]"
+          >
+            <div className="hero-card-drift-c rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-6 py-5">
+              <div className="font-display font-extrabold text-[24px] leading-tight tracking-[-0.02em]">
+                GATE + NET
+              </div>
+              <p className="mt-1.5 text-[14px] leading-snug text-[#45494C]">
+                Qualified both in 2026
+              </p>
+            </div>
+          </div>
+
+          {/* Mobile stat cards grid (clean stack below portrait on mobile) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-6 md:hidden relative z-30">
+            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
+              <div className="font-display font-extrabold text-[28px] leading-none tracking-[-0.03em]">
+                94.5%
+              </div>
+              <p className="mt-1.5 text-[13px] text-[#45494C]">B.Tech in AI &amp; Data Science</p>
+            </div>
+            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
+              <div className="font-display font-extrabold text-[22px] leading-tight tracking-[-0.02em]">
+                Hello AI
+              </div>
+              <p className="mt-1 text-[13px] text-[#45494C]">Author of a machine learning book</p>
+            </div>
+            <div className="rounded-[18px] bg-[#F0F1EF] text-[#16181A] px-5 py-4">
+              <div className="font-display font-extrabold text-[22px] leading-tight tracking-[-0.02em]">
+                GATE + NET
+              </div>
+              <p className="mt-1 text-[13px] text-[#45494C]">Qualified both in 2026</p>
+            </div>
+          </div>
+
+          {/* Bottom-left handwritten greeting + intro + CTA */}
+          <div className="relative z-30 mt-8 pb-10 md:mt-0 md:pb-0 md:absolute md:left-0 lg:left-2 md:bottom-10 max-w-[300px]">
+            <p className="font-handwriting text-[28px] sm:text-[31px] leading-[1.12] text-[#DFD8A9]">
+              Hi! I analyse, build, write and teach.
             </p>
-            <h1
-              className="font-display font-bold tracking-[-0.035em] text-white leading-[0.98]"
-              style={{ fontSize: 'clamp(2.65rem, 6.8vw, 5.75rem)' }}
-            >
-              Turning messy
-              <br />
-              <span className="bg-gradient-to-r from-[#FFFFFF] via-[#C4B5FD] to-[#7DD3FC] bg-clip-text text-transparent">
-                data into audit-
-              </span>
-              <br />
-              ready insight.
-            </h1>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 max-w-2xl text-base sm:text-lg text-[#A1A7BD] leading-[1.75] font-light"
-          >
-            AI &amp; Data Science graduate (<strong className="text-white font-medium">94.5% B.Tech aggregate</strong>) working as a{' '}
-            <strong className="text-white font-medium">Young Professional in Data Analytics &amp; Remote Audit</strong> at the{' '}
-            <strong className="text-white font-medium">Office of the Comptroller &amp; Auditor General of India (CAG)</strong>. Scaling from{' '}
-            <span className="text-[#7DD3FC]">0 → 11,000+ public records audited</span> through automated KNIME, SQL &amp; AWS S3 pipelines, geospatial intelligence, and teaching machine learning as the published author of{' '}
-            <span className="text-[#C4B5FD]">&ldquo;Hello AI&rdquo;</span>.
-          </motion.p>
-
-          {/* Magnetic CTA Row */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <MagneticButton
-              href="#projects"
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] px-7 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-white font-semibold shadow-[0_0_40px_-8px_rgba(139,92,246,0.75)] transition-all duration-300"
-            >
-              <span>Explore Work</span>
-              <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-            </MagneticButton>
-
-            <MagneticButton
-              href="/Kasak_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              download="Kasak_Resume.pdf"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] hover:border-[#7DD3FC]/50 hover:bg-white/[0.06] backdrop-blur-md px-6 py-3.5 font-mono text-xs uppercase tracking-[0.18em] text-white transition-all duration-300"
-            >
-              <span>Download Resume</span>
-              <ArrowUpRight className="w-4 h-4 text-[#7DD3FC] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </MagneticButton>
-
-            <a
-              href="#publications"
-              className="editorial-link ml-1 font-mono text-xs uppercase tracking-[0.18em] text-[#A1A7BD] hover:text-white transition-colors"
-            >
-              Hello AI Book &amp; 3 Papers
-            </a>
-          </motion.div>
+            <p className="mt-3 text-[14px] leading-[1.55] text-[#DCE1DD]">
+              Data analyst and AI graduate from New Delhi, turning messy data into things people
+              can actually use.
+            </p>
+            <div className="mt-5">
+              <a
+                href="#work"
+                onClick={scrollToWork}
+                className="inline-flex items-center justify-center rounded-full bg-[#F0F1EF] text-[#16181A] px-6 py-3 text-[14px] font-bold tracking-[-0.01em] hover:bg-white transition-colors min-h-[44px]"
+              >
+                Explore my work
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Bottom Floating Metrics Strip & Scroll Cue */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto w-full max-w-7xl pt-12 relative z-10"
-      >
-        <div className="border-t border-white/10 pt-6 grid grid-cols-2 lg:grid-cols-5 gap-6 items-end">
-          {HERO_METRICS.map((metric) => (
-            <div key={metric.value} className="space-y-1">
-              <div className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
-                {metric.value}
-              </div>
-              <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#6C728B]">
-                {metric.label}
-              </div>
-            </div>
-          ))}
-
-          {/* Animated Minimal Scroll Indicator */}
-          <a
-            href="#about"
-            aria-label="Scroll to About section"
-            className="hidden lg:flex items-center justify-end gap-3 group"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#A1A7BD] group-hover:text-white transition-colors">
-              Scroll to explore
-            </span>
-            <span className="relative h-10 w-[1px] bg-white/15 overflow-hidden">
-              <motion.span
-                animate={{ y: ['-100%', '100%'] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-transparent via-[#8B5CF6] to-[#7DD3FC]"
-              />
-            </span>
-          </a>
-        </div>
-      </motion.div>
     </section>
   );
 };

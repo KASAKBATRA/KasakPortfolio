@@ -3,175 +3,81 @@
 @tailwind utilities;
 
 :root {
-  --bg-midnight: #080910;
-  --bg-obsidian: #0D0F1A;
-  --bg-navy: #121526;
-  --accent-violet: #8B5CF6;
-  --accent-lavender: #C4B5FD;
-  --accent-icy: #7DD3FC;
-  --accent-cyan: #22D3EE;
-  --text-primary: #F3F4F8;
-  --text-secondary: #A1A7BD;
-  --text-muted: #6C728B;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-violet: rgba(139, 92, 246, 0.28);
+  --forest: #14261F;
+  --forest-arch: #22332C;
+  --offwhite: #F0F1EF;
+  --surface-white: #FFFFFF;
+  --ink: #16181A;
+  --ink-secondary: #45494C;
+  --ink-muted: #6C7175;
+  --crimson: #A8264A;
+  --greeting-cream: #DFD8A9;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    color-scheme: dark;
-    background-color: var(--bg-midnight);
+    background-color: var(--offwhite);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   body {
-    background-color: var(--bg-midnight);
-    color: var(--text-primary);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.65;
+    background-color: var(--offwhite);
+    color: var(--ink);
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
-    background-color: rgba(139, 92, 246, 0.42);
-    color: #FFFFFF;
+    background-color: #14261F;
+    color: #F0F1EF;
   }
 
   *:focus-visible {
-    outline: 1.5px solid #8B5CF6;
+    outline: 2px solid #A8264A;
     outline-offset: 3px;
   }
 }
 
-/* Subtle Film Grain Overlay */
-.cosmic-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 40;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Subtle 3D hover tilt card helper (flat, no shadows or glows) */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-/* Selective Glass Surface */
-.glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(19, 22, 38, 0.72) 0%,
-    rgba(11, 13, 24, 0.56) 100%
-  );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
-}
-
-.glass-panel-hover {
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.glass-panel-hover:hover {
-  border-color: rgba(139, 92, 246, 0.35);
-  box-shadow: 0 28px 80px -24px rgba(139, 92, 246, 0.22);
-}
-
-/* Editorial Animated Underline */
-.editorial-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
-.editorial-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, #8B5CF6, #7DD3FC);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.editorial-link:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-
-/* Custom Minimal Desktop Cursor */
-@media (pointer: fine) {
-  .custom-cursor-active,
-  .custom-cursor-active a,
-  .custom-cursor-active button {
-    cursor: none !important;
+/* Slow gentle float for hero stat cards on desktop */
+@keyframes heroCardFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
   }
 }
 
-.cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #F3F4F8;
-  pointer-events: none;
-  z-index: 9999;
-  mix-blend-mode: difference;
-  will-change: transform;
+.hero-card-drift-a {
+  animation: heroCardFloatSlow 7s ease-in-out infinite;
 }
 
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  border: 1px solid rgba(196, 181, 253, 0.5);
-  background: rgba(139, 92, 246, 0.04);
-  pointer-events: none;
-  z-index: 9998;
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease,
-    background-color 0.28s ease;
-  will-change: transform;
+.hero-card-drift-b {
+  animation: heroCardFloatSlow 8.2s ease-in-out 0.8s infinite;
 }
 
-.cursor-hover .cursor-ring {
-  width: 56px;
-  height: 56px;
-  border-color: rgba(125, 211, 252, 0.85);
-  background: rgba(139, 92, 246, 0.14);
+.hero-card-drift-c {
+  animation: heroCardFloatSlow 7.6s ease-in-out 1.6s infinite;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #080910;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.35);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.65);
-}
-
-/* Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
+  .hero-card-drift-a,
+  .hero-card-drift-b,
+  .hero-card-drift-c {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
