@@ -1,25 +1,11 @@
-import React, { useState } from 'react';
-import {
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  Layers,
-  LayoutGrid,
-  MapPin,
-  Play,
-  ShieldCheck,
-} from 'lucide-react';
-import { PersonaType } from '../pages/HomePage';
+import React, { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, ExternalLink, Github, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import MagneticButton from './MagneticButton';
 
-interface ProjectsProps {
-  inspectMode?: boolean;
-  activePersona?: PersonaType;
-}
-
-interface CaseStudyArtboard {
+interface ProjectItem {
   id: string;
-  componentName: string;
   number: string;
   title: string;
   organization: string;
@@ -29,15 +15,17 @@ interface CaseStudyArtboard {
   outcome: string;
   metrics: { val: string; label: string }[];
   tags: string[];
-  href?: string;
-  ctaLabel: string;
-  mockup: 'cag' | 'gis' | 'sql' | 'emotion';
+  image: string;
+  gallery?: string[];
+  githubUrl?: string;
+  liveUrl?: string;
+  caseStudyRoute?: string;
+  accentGlow: string;
 }
 
-const ARTBOARDS: CaseStudyArtboard[] = [
+const PROJECTS: ProjectItem[] = [
   {
     id: 'cag-audit',
-    componentName: '❖ Case_Study_01 / CAG_Remote_Audit_Pipeline',
     number: '01',
     title: 'CAG Remote Audit & Anomaly Engine',
     organization: 'Office of the Comptroller & Auditor General of India (CAG)',
@@ -54,12 +42,11 @@ const ARTBOARDS: CaseStudyArtboard[] = [
       { val: 'AWS S3', label: 'Cloud Data Lake' },
     ],
     tags: ['KNIME', 'SQL', 'Python', 'REST APIs', 'AWS S3', 'NREGA & GeM'],
-    ctaLabel: 'Inspect Audit Workflow',
-    mockup: 'cag',
+    image: '/projects/audit-analytics.svg',
+    accentGlow: 'rgba(139, 92, 246, 0.28)',
   },
   {
     id: 'mapmywork',
-    componentName: '❖ Case_Study_02 / MapMyWork_GIS_Platform',
     number: '02',
     title: 'MapMyWork — Geospatial Workforce Intelligence',
     organization: 'Spatial Data Science · Open Source',
@@ -76,13 +63,12 @@ const ARTBOARDS: CaseStudyArtboard[] = [
       { val: 'Real-Time', label: 'User Input Filter' },
     ],
     tags: ['Python', 'GeoPandas', 'Pandas', 'Matplotlib', 'GIS Spatial Mapping'],
-    href: 'https://github.com/KASAKBATRA/MapMyWork-Workforce-mapping-with-user-input-',
-    ctaLabel: 'Open GitHub Repository',
-    mockup: 'gis',
+    image: '/projects/mapmywork.svg',
+    githubUrl: 'https://github.com/KASAKBATRA/MapMyWork-Workforce-mapping-with-user-input-',
+    accentGlow: 'rgba(125, 211, 252, 0.24)',
   },
   {
     id: 'campushire',
-    componentName: '❖ Case_Study_03 / CampusHire_SQL_Verification',
     number: '03',
     title: 'CampusHire Analytics — SQL Verification Tool',
     organization: 'Placement Telemetry System',
@@ -99,13 +85,19 @@ const ARTBOARDS: CaseStudyArtboard[] = [
       { val: 'SQL', label: 'Normalized Schema' },
     ],
     tags: ['SQL', 'Relational Database', 'Automated Verification', 'JavaScript'],
-    href: 'https://github.com/KASAKBATRA/CampusHire_Analytics',
-    ctaLabel: 'Open GitHub Repository',
-    mockup: 'sql',
+    image: '/campushire-hero.png',
+    gallery: [
+      '/campushire-hero.png',
+      '/campushire-dashboard.png',
+      '/campushire-analytics.png',
+      '/campushire-verification.png',
+    ],
+    githubUrl: 'https://github.com/KASAKBATRA/CampusHire_Analytics',
+    caseStudyRoute: '/campushire',
+    accentGlow: 'rgba(34, 211, 238, 0.22)',
   },
   {
     id: 'emotions-memoria',
-    componentName: '❖ Case_Study_04 / EmotionsMemoria_AI_App',
     number: '04',
     title: 'EmotionsMemoria — Solo AI Memory Capsule App',
     organization: 'Solo AI Web Product · Live on Netlify',
@@ -122,379 +114,496 @@ const ARTBOARDS: CaseStudyArtboard[] = [
       { val: '0 → 1', label: 'Solo Shipped MVP' },
     ],
     tags: ['AI Emotion Wheel', 'React / Web', 'Interactive Prototype', 'Netlify'],
-    href: 'https://emotionsmemoria.netlify.app/',
-    ctaLabel: 'Launch Live Web App',
-    mockup: 'emotion',
+    image: '/projects/emotionsmemoria.svg',
+    liveUrl: 'https://emotionsmemoria.netlify.app/',
+    accentGlow: 'rgba(196, 181, 253, 0.24)',
   },
 ];
 
-const Projects: React.FC<ProjectsProps> = ({ inspectMode = true }) => {
-  const [mode, setMode] = useState<'all' | 'prototype'>('all');
-  const [activeSlide, setActiveSlide] = useState(0);
+interface TiltStageProps {
+  children: React.ReactNode;
+  glowColor: string;
+  className?: string;
+}
 
-  const visibleBoards = mode === 'prototype' ? [ARTBOARDS[activeSlide]] : ARTBOARDS;
+const TiltStage: React.FC<TiltStageProps> = ({ children, glowColor, className = '' }) => {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, hovered: false });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - py) * 7,
+      ry: (px - 0.5) * 9,
+      mx: px * 100,
+      my: py * 100,
+      hovered: true,
+    });
+  };
+
+  const handleLeave = () => {
+    setTilt({ rx: 0, ry: 0, mx: 50, my: 50, hovered: false });
+  };
 
   return (
-    <section id="projects" aria-labelledby="case-studies-heading" className="relative">
-      {/* Figma Section Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-xs text-[#9747FF] font-bold">
-            <span>Section 02 // Featured_Case_Studies</span>
-            <span className="px-2 py-0.5 rounded bg-[#9747FF]/10 text-[#9747FF] text-[10px]">
-              4 Master Components
-            </span>
-          </div>
-          <h2
-            id="case-studies-heading"
-            className="font-display text-3xl sm:text-4xl font-extrabold text-[#1E1E1E] tracking-tight mt-1"
-          >
-            Selected Case Studies &amp; Systems
-          </h2>
-        </div>
-
-        {/* Canvas View Mode Switcher: All Artboards vs Prototype Slide Deck */}
-        <div className="flex items-center gap-2">
-          <div className="inline-flex p-1 bg-white border border-[#E5E5EA] font-mono text-xs">
-            <button
-              type="button"
-              onClick={() => setMode('all')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
-                mode === 'all'
-                  ? 'bg-[#1E1E1E] text-white font-bold'
-                  : 'text-[#4A4A4F] hover:text-[#1E1E1E]'
-              }`}
-            >
-              <LayoutGrid size={13} />
-              <span>All Artboards (4)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('prototype')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
-                mode === 'prototype'
-                  ? 'bg-[#9747FF] text-white font-bold'
-                  : 'text-[#4A4A4F] hover:text-[#1E1E1E]'
-              }`}
-            >
-              <Play size={12} className="fill-current" />
-              <span>Prototype Slide Flip</span>
-            </button>
-          </div>
-        </div>
+    <div
+      ref={cardRef}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{ perspective: '1200px' }}
+      className={className}
+    >
+      <div
+        className="relative h-full w-full glass-panel rounded-3xl overflow-hidden transition-transform duration-300 ease-out"
+        style={{
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          transformStyle: 'preserve-3d',
+          borderColor: tilt.hovered ? 'rgba(139, 92, 246, 0.42)' : 'rgba(255, 255, 255, 0.08)',
+        }}
+      >
+        {/* Dynamic pointer-tracking atmospheric spotlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          style={{
+            opacity: tilt.hovered ? 1 : 0,
+            background: `radial-gradient(520px circle at ${tilt.mx}% ${tilt.my}%, ${glowColor}, transparent 65%)`,
+          }}
+        />
+        {children}
       </div>
+    </div>
+  );
+};
 
-      {/* Prototype Slide Deck Controls (when in Prototype Slide Flip mode) */}
-      {mode === 'prototype' && (
-        <div className="mb-6 p-3 bg-[#1E1E1E] text-white flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {ARTBOARDS.map((ab, idx) => (
-              <button
-                key={ab.id}
-                type="button"
-                onClick={() => setActiveSlide(idx)}
-                className={`px-3 py-1 rounded transition-colors ${
-                  activeSlide === idx
-                    ? 'bg-[#9747FF] text-white font-bold'
-                    : 'bg-[#2C2C2C] text-zinc-300 hover:text-white'
-                }`}
-              >
-                {ab.number} · {ab.title.split(' ')[0]}
-              </button>
-            ))}
-          </div>
+const Projects: React.FC = () => {
+  const [campusImgIdx, setCampusImgIdx] = useState(0);
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setActiveSlide((prev) => (prev - 1 + ARTBOARDS.length) % ARTBOARDS.length)
-              }
-              className="p-1.5 rounded bg-[#2C2C2C] hover:bg-[#0D99FF] text-white"
-              aria-label="Previous artboard slide"
-            >
-              <ChevronLeft size={15} />
-            </button>
-            <span className="px-2 text-zinc-300">
-              FRAME 0{activeSlide + 1} / 04
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveSlide((prev) => (prev + 1) % ARTBOARDS.length)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[#0D99FF] hover:bg-[#0B84E0] text-white font-bold"
-              aria-label="Next artboard slide"
-            >
-              <span>Next Frame</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
+  const featured = PROJECTS[0];
+  const mapProject = PROJECTS[1];
+  const campusProject = PROJECTS[2];
+  const emotionProject = PROJECTS[3];
+
+  return (
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="relative py-28 sm:py-36 px-5 sm:px-10"
+    >
+      <div className="mx-auto max-w-7xl relative z-10">
+        {/* Chapter Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7 }}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 mb-14"
+        >
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
+            03 // Selected Works — Visual Showcase
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6C728B]">
+            04 Production &amp; Research Systems
+          </span>
+        </motion.div>
+
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-16">
+          <motion.h2
+            id="projects-heading"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
+            className="font-display font-bold tracking-[-0.03em] text-white leading-[1.02]"
+            style={{ fontSize: 'clamp(2.3rem, 5vw, 4.1rem)' }}
+          >
+            Engineered Systems
+            <br />
+            <span className="text-[#C4B5FD]">&amp; Case Studies.</span>
+          </motion.h2>
+          <p className="max-w-md text-sm sm:text-base text-[#A1A7BD] leading-[1.7] font-light">
+            Each system pairs quantitative rigor with interactive clarity — from national public-sector audit engines to geospatial mapping and solo AI web products.
+          </p>
         </div>
-      )}
 
-      {/* Case Study Figma Component Artboards */}
-      <div className="space-y-10">
-        {visibleBoards.map((board) => (
-          <div key={board.id} className="relative">
-            {/* Top Figma Purple Component Title Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5 font-mono text-xs">
-              <span className="text-[#9747FF] font-bold">{board.componentName}</span>
-              <span className="text-[#75757A] text-[11px]">{board.timeline}</span>
-            </div>
+        {/* ============================================================
+            COMPOSITION 01 — MONUMENTAL HERO SHOWCASE (CAG AUDIT ENGINE)
+           ============================================================ */}
+        <motion.div
+          initial={{ opacity: 0, y: 34 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-10"
+        >
+          <TiltStage glowColor={featured.accentGlow}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 p-6 sm:p-10 lg:p-12 items-center relative z-10">
+              {/* Left Narrative (6 cols) */}
+              <div className="lg:col-span-6 space-y-6">
+                <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
+                  <span className="text-[#8B5CF6] font-semibold">Case {featured.number}</span>
+                  <span className="text-white/20">/</span>
+                  <span className="text-[#7DD3FC]">{featured.timeline}</span>
+                </div>
 
-            <article
-              className={`relative bg-white p-6 sm:p-9 shadow-[0_14px_40px_rgba(0,0,0,0.05)] transition-all ${
-                inspectMode
-                  ? 'figma-component-box'
-                  : 'border border-[#E5E5EA] hover:border-[#9747FF]'
-              }`}
-            >
-              {inspectMode && (
-                <>
-                  <span className="figma-handle-purple -top-1.5 -left-1.5" aria-hidden="true" />
-                  <span className="figma-handle-purple -top-1.5 -right-1.5" aria-hidden="true" />
-                  <span className="figma-handle-purple -bottom-1.5 -left-1.5" aria-hidden="true" />
-                  <span className="figma-handle-purple -bottom-1.5 -right-1.5" aria-hidden="true" />
-                </>
-              )}
+                <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.08]">
+                  {featured.title}
+                </h3>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Left Column (7 cols): Case Study Breakdown */}
-                <div className="lg:col-span-7 space-y-5">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#F5F5F7] border border-[#E5E5EA] font-mono text-xs text-[#1E1E1E] font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#9747FF]" />
-                    <span>{board.organization}</span>
-                  </div>
+                <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#C4B5FD]">
+                  {featured.organization}
+                </p>
 
-                  <div>
-                    <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1E1E] tracking-tight">
-                      {board.title}
-                    </h3>
-                    <p className="text-base sm:text-lg font-medium text-[#4A4A4F] mt-2 leading-relaxed">
-                      {board.headline}
+                <p className="text-base text-[#D7DBE8] leading-relaxed font-light">
+                  {featured.headline}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <div className="border-l border-[#8B5CF6]/50 pl-4 space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C4B5FD]">
+                      Challenge
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#A1A7BD] leading-relaxed">
+                      {featured.challenge}
                     </p>
                   </div>
-
-                  {/* Problem -> Outcome Specs */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div className="p-4 bg-[#F5F5F7] border border-[#E5E5EA]">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#F24822] font-bold">
-                        01 // PROBLEM STATEMENT
-                      </div>
-                      <p className="text-xs sm:text-sm text-[#4A4A4F] mt-1.5 leading-relaxed">
-                        {board.challenge}
-                      </p>
+                  <div className="border-l border-[#7DD3FC]/50 pl-4 space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7DD3FC]">
+                      Outcome
                     </div>
+                    <p className="text-xs sm:text-sm text-[#D7DBE8] leading-relaxed">
+                      {featured.outcome}
+                    </p>
+                  </div>
+                </div>
 
-                    <div className="p-4 bg-[#F5F5F7] border border-[#E5E5EA]">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#14AE5C] font-bold">
-                        02 // SYSTEM OUTCOME
+                <div className="grid grid-cols-3 gap-4 border-y border-white/10 py-5">
+                  {featured.metrics.map((m) => (
+                    <div key={m.label}>
+                      <div className="font-display text-xl sm:text-2xl font-bold text-white">
+                        {m.val}
                       </div>
-                      <p className="text-xs sm:text-sm text-[#1E1E1E] mt-1.5 leading-relaxed font-medium">
-                        {board.outcome}
-                      </p>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6C728B] mt-0.5">
+                        {m.label}
+                      </div>
                     </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {featured.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#A1A7BD]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Visual Stage (6 cols) */}
+              <div className="lg:col-span-6 group">
+                <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0B0D18] p-3 sm:p-4">
+                  <div className="overflow-hidden rounded-xl bg-[#080910]">
+                    <img
+                      src={featured.image}
+                      alt={featured.title}
+                      loading="lazy"
+                      className="w-full h-auto object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="mt-3 flex items-center justify-between px-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6C728B]">
+                    <span className="inline-flex items-center gap-1.5 text-[#7DD3FC]">
+                      <Sparkles className="w-3 h-3" />
+                      Remote Audit Architecture
+                    </span>
+                    <span>KNIME · SQL · AWS S3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </TiltStage>
+        </motion.div>
+
+        {/* ============================================================
+            COMPOSITION 02 & 03 — ASYMMETRIC 7 / 5 EDITORIAL SPLIT
+           ============================================================ */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 mb-10 items-stretch">
+          {/* Project 03: CampusHire Analytics (7 cols, real interactive screenshots!) */}
+          <motion.div
+            initial={{ opacity: 0, y: 34 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7"
+          >
+            <TiltStage glowColor={campusProject.accentGlow} className="h-full">
+              <div className="flex flex-col justify-between h-full p-6 sm:p-9 space-y-6 relative z-10">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+                    <span className="text-[#22D3EE]">Case {campusProject.number} · {campusProject.organization}</span>
+                    <span className="text-[#6C728B]">{campusProject.timeline}</span>
                   </div>
 
-                  {/* Quantified Impact Tokens */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {board.metrics.map((m) => (
-                      <div
-                        key={m.label}
-                        className="p-3 bg-white border border-[#E5E5EA] text-center"
-                      >
-                        <div className="font-display text-lg sm:text-2xl font-extrabold text-[#1E1E1E]">
-                          {m.val}
+                  {/* Real CampusHire Screenshot Stage */}
+                  <div className="group relative rounded-2xl overflow-hidden border border-white/10 bg-[#080910]">
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <img
+                        src={campusProject.gallery?.[campusImgIdx] || campusProject.image}
+                        alt={campusProject.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                      />
+                    </div>
+
+                    {/* Interactive Screenshot Switcher Bar */}
+                    {campusProject.gallery && (
+                      <div className="flex items-center justify-between gap-2 bg-[#080910]/90 backdrop-blur-md border-t border-white/10 px-4 py-2.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#A1A7BD]">
+                          Preview {campusImgIdx + 1} / {campusProject.gallery.length}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {['Hero', 'Dashboard', 'Analytics', 'Verify'].map((lbl, idx) => (
+                            <button
+                              key={lbl}
+                              type="button"
+                              onClick={() => setCampusImgIdx(idx)}
+                              className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                                campusImgIdx === idx
+                                  ? 'bg-[#8B5CF6] text-white'
+                                  : 'bg-white/[0.05] text-[#A1A7BD] hover:text-white'
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          ))}
                         </div>
-                        <div className="font-mono text-[10px] uppercase text-[#75757A] mt-0.5">
+                      </div>
+                    )}
+                  </div>
+
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight pt-2">
+                    {campusProject.title}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#A1A7BD] leading-relaxed font-light">
+                    {campusProject.headline} {campusProject.outcome}
+                  </p>
+                </div>
+
+                <div className="space-y-5 pt-2">
+                  <div className="flex flex-wrap gap-2">
+                    {campusProject.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#A1A7BD]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                    <div className="flex items-center gap-6">
+                      {campusProject.metrics.slice(0, 2).map((m) => (
+                        <div key={m.label}>
+                          <span className="font-display text-lg font-bold text-white">{m.val}</span>
+                          <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-[#6C728B]">
+                            {m.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      {campusProject.caseStudyRoute && (
+                        <Link
+                          to={campusProject.caseStudyRoute}
+                          className="editorial-link font-mono text-xs uppercase tracking-[0.16em] text-[#7DD3FC] hover:text-white"
+                        >
+                          Case Study
+                          <ArrowUpRight className="w-3.5 h-3.5 ml-1" />
+                        </Link>
+                      )}
+                      {campusProject.githubUrl && (
+                        <MagneticButton
+                          href={campusProject.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:border-[#8B5CF6] px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-white transition-colors"
+                        >
+                          <Github className="w-3.5 h-3.5" />
+                          <span>Source</span>
+                        </MagneticButton>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TiltStage>
+          </motion.div>
+
+          {/* Project 02: MapMyWork (5 cols, vertical editorial composition) */}
+          <motion.div
+            initial={{ opacity: 0, y: 34 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 lg:mt-10"
+          >
+            <TiltStage glowColor={mapProject.accentGlow} className="h-full">
+              <div className="flex flex-col justify-between h-full p-6 sm:p-8 space-y-6 relative z-10">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+                    <span className="text-[#7DD3FC]">Case {mapProject.number}</span>
+                    <span className="text-[#6C728B]">{mapProject.timeline}</span>
+                  </div>
+
+                  <div className="group rounded-2xl overflow-hidden border border-white/10 bg-[#080910] p-3">
+                    <img
+                      src={mapProject.image}
+                      alt={mapProject.title}
+                      loading="lazy"
+                      className="w-full h-auto object-contain rounded-lg transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    />
+                  </div>
+
+                  <h3 className="font-display text-2xl font-bold text-white tracking-tight">
+                    {mapProject.title}
+                  </h3>
+
+                  <p className="text-sm text-[#A1A7BD] leading-relaxed font-light">
+                    {mapProject.headline}
+                  </p>
+
+                  <p className="text-xs sm:text-sm text-[#D7DBE8]/90 leading-relaxed border-l border-[#7DD3FC]/40 pl-3.5">
+                    {mapProject.outcome}
+                  </p>
+                </div>
+
+                <div className="space-y-4 pt-2">
+                  <div className="grid grid-cols-3 gap-2 border-y border-white/10 py-3.5">
+                    {mapProject.metrics.map((m) => (
+                      <div key={m.label}>
+                        <div className="font-display text-base font-bold text-white">{m.val}</div>
+                        <div className="font-mono text-[9px] uppercase tracking-wider text-[#6C728B]">
                           {m.label}
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  {/* Stack Tokens & Link */}
-                  <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {board.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-1 bg-[#F5F5F7] border border-[#E5E5EA] font-mono text-[11px] text-[#1E1E1E]"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    {board.href && (
-                      <a
-                        href={board.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#1E1E1E] hover:bg-[#0D99FF] text-white font-mono text-xs uppercase tracking-wider font-bold transition-colors"
+                  <div className="flex flex-wrap gap-1.5">
+                    {mapProject.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] text-[#A1A7BD]"
                       >
-                        <span>{board.ctaLabel}</span>
-                        <ArrowUpRight size={14} />
-                      </a>
-                    )}
+                        {tag}
+                      </span>
+                    ))}
                   </div>
-                </div>
 
-                {/* Right Column (5 cols): Interactive Artboard Preview Canvas */}
-                <div className="lg:col-span-5">
-                  <ArtboardInteractivePreview type={board.mockup} title={board.title} />
+                  {mapProject.githubUrl && (
+                    <MagneticButton
+                      href={mapProject.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] hover:border-[#7DD3FC] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white transition-colors"
+                    >
+                      <Github className="w-3.5 h-3.5 text-[#7DD3FC]" />
+                      <span>Open Repository</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </MagneticButton>
+                  )}
                 </div>
               </div>
-            </article>
-          </div>
-        ))}
+            </TiltStage>
+          </motion.div>
+        </div>
+
+        {/* ============================================================
+            COMPOSITION 04 — OFFSET WIDE CLOSING SHOWCASE (EMOTIONSMEMORIA)
+           ============================================================ */}
+        <motion.div
+          initial={{ opacity: 0, y: 34 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:ml-14"
+        >
+          <TiltStage glowColor={emotionProject.accentGlow}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 items-center relative z-10">
+              <div className="lg:col-span-5 group order-2 lg:order-1">
+                <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#080910] p-3">
+                  <img
+                    src={emotionProject.image}
+                    alt={emotionProject.title}
+                    loading="lazy"
+                    className="w-full h-auto object-contain rounded-lg transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  />
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 space-y-5 order-1 lg:order-2">
+                <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
+                  <span className="text-[#C4B5FD]">Case {emotionProject.number}</span>
+                  <span className="text-white/20">/</span>
+                  <span className="text-[#7DD3FC]">{emotionProject.organization}</span>
+                </div>
+
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  {emotionProject.title}
+                </h3>
+
+                <p className="text-sm sm:text-base text-[#D7DBE8] leading-relaxed font-light">
+                  {emotionProject.headline} {emotionProject.outcome}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-6 border-y border-white/10 py-4">
+                  {emotionProject.metrics.map((m) => (
+                    <div key={m.label}>
+                      <div className="font-display text-lg font-bold text-white">{m.val}</div>
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#6C728B]">
+                        {m.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap gap-2">
+                    {emotionProject.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#A1A7BD]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {emotionProject.liveUrl && (
+                    <MagneticButton
+                      href={emotionProject.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-white font-semibold transition-colors shadow-[0_0_32px_-8px_rgba(139,92,246,0.8)]"
+                    >
+                      <span>Launch Live App</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </MagneticButton>
+                  )}
+                </div>
+              </div>
+            </div>
+          </TiltStage>
+        </motion.div>
       </div>
     </section>
-  );
-};
-
-const ArtboardInteractivePreview: React.FC<{
-  type: 'cag' | 'gis' | 'sql' | 'emotion';
-  title: string;
-}> = ({ type, title }) => {
-  const [city, setCity] = useState<'Delhi' | 'Bengaluru' | 'Mumbai'>('Delhi');
-
-  return (
-    <div className="bg-[#1E1E1E] text-white border border-[#2C2C2C] p-5 space-y-4">
-      <div className="flex items-center justify-between pb-3 border-b border-white/10 font-mono text-[11px]">
-        <span className="text-[#0D99FF] font-bold">▸ Prototype_Preview</span>
-        <span className="text-zinc-400 truncate max-w-[180px]">{title}</span>
-      </div>
-
-      {type === 'cag' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
-            <span>FIG. 1 — Z-SCORE ANOMALY ENGINE</span>
-            <span className="text-[#FFCD29] font-bold">LIMIT &gt; 2.5σ</span>
-          </div>
-
-          <div className="h-36 flex items-end justify-between gap-2 pt-4 px-2 bg-[#141414] border border-white/10 p-3">
-            {[
-              { id: 'B01', h: 35, lbl: '1.1σ', out: false },
-              { id: 'B02', h: 45, lbl: '1.3σ', out: false },
-              { id: 'B03', h: 30, lbl: '0.9σ', out: false },
-              { id: 'B04', h: 50, lbl: '1.5σ', out: false },
-              { id: 'B05', h: 92, lbl: '3.8σ', out: true },
-              { id: 'B06', h: 40, lbl: '1.2σ', out: false },
-            ].map((b) => (
-              <div key={b.id} className="flex-1 h-full flex flex-col justify-end items-center">
-                <span
-                  className={`font-mono text-[9px] mb-1 px-1 ${
-                    b.out ? 'bg-[#F24822] text-white font-bold' : 'text-zinc-400'
-                  }`}
-                >
-                  {b.lbl}
-                </span>
-                <div
-                  className={`w-full ${
-                    b.out ? 'bg-[#FFCD29] border border-[#F24822]' : 'bg-[#0D99FF]/70'
-                  }`}
-                  style={{ height: `${b.h}%` }}
-                />
-                <span className="font-mono text-[9px] text-zinc-400 mt-1">{b.id}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 font-mono text-[10px]">
-            <div className="p-2 bg-[#2C2C2C] text-center">
-              <Database size={13} className="mx-auto text-[#0D99FF] mb-1" />
-              <div>NREGA / GeM</div>
-            </div>
-            <div className="p-2 bg-[#2C2C2C] text-center border border-[#F24822]">
-              <ShieldCheck size={13} className="mx-auto text-[#F24822] mb-1" />
-              <div>KNIME 2.5σ</div>
-            </div>
-            <div className="p-2 bg-[#2C2C2C] text-center">
-              <Layers size={13} className="mx-auto text-[#14AE5C] mb-1" />
-              <div>AWS S3 Lake</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {type === 'gis' && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] text-zinc-400">CITY CLUSTER FILTER:</span>
-            <div className="flex gap-1">
-              {(['Delhi', 'Bengaluru', 'Mumbai'] as const).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCity(c)}
-                  className={`px-2 py-0.5 font-mono text-[10px] ${
-                    city === c ? 'bg-[#0D99FF] text-white font-bold' : 'bg-[#2C2C2C] text-zinc-300'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-4 bg-[#141414] border border-white/10 space-y-3 font-mono text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-[#14AE5C] font-bold">● {city} Spatial Node</span>
-              <MapPin size={16} className="text-[#F24822]" />
-            </div>
-            <div className="text-zinc-300 text-[11px]">
-              {city === 'Delhi'
-                ? 'Lat 28.6139° N, Lon 77.2090° E · 4,820 Mapped Workers'
-                : city === 'Bengaluru'
-                ? 'Lat 12.9716° N, Lon 77.5946° E · 6,150 Mapped Workers'
-                : 'Lat 19.0760° N, Lon 72.8777° E · 5,390 Mapped Workers'}
-            </div>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[10px]">
-              <div>CRS: EPSG:4326</div>
-              <div className="text-[#0D99FF]">ENGINE: GeoPandas</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {type === 'sql' && (
-        <div className="space-y-3 font-mono text-xs">
-          <div className="p-2.5 bg-[#141414] border border-white/10 text-[#0D99FF] text-[11px]">
-            SELECT id, cgpa, status FROM candidates WHERE verified = 1;
-          </div>
-          <div className="divide-y divide-white/10 bg-[#141414] border border-white/10 text-[11px]">
-            <div className="flex justify-between px-3 py-2">
-              <span>CAND-2041 (AI &amp; DS)</span>
-              <span className="text-[#14AE5C] font-bold">✓ 9.45 VERIFIED</span>
-            </div>
-            <div className="flex justify-between px-3 py-2">
-              <span>CAND-2089 (CSE)</span>
-              <span className="text-[#14AE5C] font-bold">✓ 9.12 VERIFIED</span>
-            </div>
-            <div className="flex justify-between px-3 py-2 bg-[#F24822]/15">
-              <span>CAND-2104 (Duplicate)</span>
-              <span className="text-[#F24822] font-bold">⚑ FLAGGED</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {type === 'emotion' && (
-        <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-          {[
-            { label: 'Nostalgia', val: '94%', color: 'border-[#FFCD29] text-[#FFCD29]' },
-            { label: 'Joy', val: '88%', color: 'border-[#F24822] text-[#F24822]' },
-            { label: 'Serenity', val: '79%', color: 'border-[#0D99FF] text-[#0D99FF]' },
-            { label: 'Wonder', val: '85%', color: 'border-[#14AE5C] text-[#14AE5C]' },
-          ].map((e) => (
-            <div key={e.label} className={`p-3 bg-[#141414] border ${e.color}`}>
-              <div className="text-lg font-bold">{e.val}</div>
-              <div className="text-zinc-300 text-[11px]">{e.label}</div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
   );
 };
 

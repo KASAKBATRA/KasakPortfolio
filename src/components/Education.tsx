@@ -1,188 +1,312 @@
-import React from 'react';
-import { Award, CheckCircle2, GraduationCap, ShieldCheck } from 'lucide-react';
-import { PersonaType } from '../pages/HomePage';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Award, CheckCircle2, Expand, X } from 'lucide-react';
 
-interface EducationProps {
-  inspectMode?: boolean;
-  activePersona?: PersonaType;
+interface CredentialAsset {
+  title: string;
+  issuer: string;
+  year: string;
+  highlight: string;
+  image?: string;
 }
 
-export const Education: React.FC<EducationProps> = ({
-  inspectMode = false,
-  activePersona = 'all',
-}) => {
-  const isRecruiterHighlight = activePersona === 'recruiter';
+const CERTIFICATIONS: CredentialAsset[] = [
+  {
+    title: 'Business Analytics & Data Mining with R',
+    issuer: 'NPTEL · IIT',
+    year: '2025',
+    highlight: 'Top 2% Elite National Rank',
+    image: '/cert 1.png',
+  },
+  {
+    title: 'IBM Summer Training',
+    issuer: 'IBM',
+    year: '2024',
+    highlight: 'Machine Learning, Deep Learning, Gen AI & IBM Cloud',
+    image: '/cert 3.jpeg',
+  },
+  {
+    title: 'EPAM Systems Scholar',
+    issuer: 'EPAM Systems',
+    year: '2024–25',
+    highlight: 'Academic Excellence & Engineering Merit Scholarship',
+  },
+];
+
+const BEYOND_WORK = [
+  {
+    role: 'Graphics Head',
+    org: 'National Service Scheme (NSS)',
+    detail: 'Led visual communication and campaign design across social impact initiatives.',
+  },
+  {
+    role: 'Hackathon Mentor',
+    org: 'Codeveda Hackathon',
+    detail: 'Guided 15+ student engineering teams on ML architecture, rapid prototyping, and pitching.',
+  },
+  {
+    role: 'Volunteer',
+    org: 'Khelo India Para Games',
+    detail: 'Supported operations and coordination for national para-athletics events in New Delhi.',
+  },
+];
+
+export const Education: React.FC = () => {
+  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <section id="education" className="relative py-6">
-      <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
-        {/* Figma Section Label */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold text-[#0D99FF]">
-            <span>Frame 06 // Academic_&_National_Merit_Badges</span>
-            <span className="rounded bg-[#0D99FF]/10 px-1.5 py-0.5 text-[10px] text-[#0D99FF]">
-              Auto-Layout · 3 Columns
-            </span>
-          </div>
-          <span className="font-mono text-[10px] text-[#6E6E73]">
-            GGSIPU (2022–2026) · GATE 2026 · UGC NET
-          </span>
-        </div>
+    <section
+      id="achievements"
+      aria-labelledby="achievements-heading"
+      className="relative py-28 sm:py-36 px-5 sm:px-10"
+    >
+      <div id="education" className="sr-only" aria-hidden="true" />
 
-        {/* Figma Blue Selection Box */}
-        <div
-          className={`figma-selection-box relative bg-white p-6 sm:p-8 transition-all ${
-            isRecruiterHighlight ? 'ring-4 ring-[#F24822]/25' : ''
-          }`}
+      <div className="mx-auto max-w-7xl relative z-10">
+        {/* Chapter Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7 }}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 mb-14"
         >
-          {/* 4 Corner Handles */}
-          <div className="figma-handle -left-1.5 -top-1.5" />
-          <div className="figma-handle -right-1.5 -top-1.5" />
-          <div className="figma-handle -bottom-1.5 -left-1.5" />
-          <div className="figma-handle -bottom-1.5 -right-1.5" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
+            06 // Academic Distinction &amp; National Merit
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6C728B]">
+            Education · Qualifications · Leadership
+          </span>
+        </motion.div>
 
-          {/* Header */}
-          <div className="mb-6 flex flex-col justify-between gap-4 border-b border-black/10 pb-5 md:flex-row md:items-end">
+        <motion.h2
+          id="achievements-heading"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8 }}
+          className="font-display font-bold tracking-[-0.03em] text-white leading-[1.03] mb-16"
+          style={{ fontSize: 'clamp(2.2rem, 4.8vw, 4rem)' }}
+        >
+          Credentials &amp;
+          <br />
+          <span className="text-[#7DD3FC]">Milestones.</span>
+        </motion.h2>
+
+        {/* Oversized Typographic Merit Pillars (Asymmetric 12-col composition) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-14">
+          {/* Primary B.Tech Distinction Block (6 cols) */}
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
+            className="lg:col-span-6 glass-panel rounded-3xl p-8 sm:p-10 flex flex-col justify-between space-y-6"
+          >
+            <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+              <span className="text-[#C4B5FD]">2022 – 2026 · GGSIPU</span>
+              <span className="rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 px-3 py-0.5 text-[10px] text-[#C4B5FD]">
+                Distinction
+              </span>
+            </div>
+
             <div>
-              <div className="mb-1.5 flex items-center gap-2">
-                <span className="rounded bg-[#0D99FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0D99FF]">
-                  06 · CREDENTIALS & MERIT
+              <div
+                className="font-display font-extrabold tracking-tight bg-gradient-to-r from-white via-[#C4B5FD] to-[#7DD3FC] bg-clip-text text-transparent leading-none"
+                style={{ fontSize: 'clamp(3.2rem, 7vw, 5.2rem)' }}
+              >
+                94.5%
+              </div>
+              <h3 className="font-display text-2xl font-bold text-white mt-4">
+                B.Tech in Artificial Intelligence &amp; Data Science
+              </h3>
+              <p className="font-mono text-xs text-[#7DD3FC] mt-1">
+                Dr. Akhilesh Das Gupta Institute of Professional Studies (GGSIPU), New Delhi
+              </p>
+            </div>
+
+            <p className="text-sm text-[#A1A7BD] leading-relaxed font-light">
+              Graduated with 94.5% aggregate with specialized coursework in Machine Learning, Deep Learning, Database Management Systems, Statistical Anomaly Detection, and Geospatial Analytics. Senior Secondary (CBSE Class XII: 89%, 2022) &amp; Secondary (CBSE Class X: 84%, 2020) from MotiRam Memorial Girls Senior Secondary School.
+            </p>
+          </motion.div>
+
+          {/* Right Stacked National Exam Qualifications (6 cols) */}
+          <div className="lg:col-span-6 flex flex-col gap-8">
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.8, delay: 0.08 }}
+              className="glass-panel glass-panel-hover rounded-3xl p-7 sm:p-8 flex-1 flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+                <span className="text-[#7DD3FC]">National Competitive Exam · 2026</span>
+                <span className="inline-flex items-center gap-1.5 text-[#22D3EE]">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Qualified
                 </span>
-                {isRecruiterHighlight && (
-                  <span className="rounded bg-[#F24822] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                    ★ Recruiter Focus
-                  </span>
-                )}
               </div>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[#1E1E1E] sm:text-3xl">
-                Academic Distinction & National Qualifications
-              </h2>
-            </div>
-
-            {inspectMode && (
-              <div className="rounded border border-[#0D99FF]/30 bg-[#0D99FF]/5 px-2.5 py-1 font-mono text-[10px] text-[#0D99FF]">
-                grid-template-columns: repeat(3, minmax(0, 1fr)) · gap: 16px
-              </div>
-            )}
-          </div>
-
-          {/* 3 Cards Grid */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            {/* B.Tech Card */}
-            <div className="relative flex flex-col justify-between rounded border border-black/15 bg-[#FAFAFC] p-5 transition-colors hover:border-[#0D99FF]">
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded bg-[#0D99FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0D99FF]">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    DEGREE // 2022 – 2026
-                  </span>
-                  <span className="rounded bg-[#14AE5C]/15 px-2 py-0.5 font-mono text-[11px] font-bold text-[#14AE5C]">
-                    94.5% AGGREGATE
-                  </span>
+              <div className="mt-4">
+                <div className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                  GATE 2026 (DA)
                 </div>
-
-                <h3 className="font-display text-lg font-bold text-[#1E1E1E]">
-                  B.Tech in Artificial Intelligence & Data Science
-                </h3>
-                <p className="mt-1 font-mono text-[11px] text-[#6E6E73]">
-                  Guru Gobind Singh Indraprastha University (GGSIPU), New Delhi
+                <p className="font-mono text-xs text-[#C4B5FD] mt-1">
+                  Data Science &amp; Artificial Intelligence · Graduate Aptitude Test in Engineering
                 </p>
-
-                <p className="mt-3 text-xs leading-relaxed text-[#4A4A4F]">
-                  Graduated with distinction (94.5%). Coursework & research focused on Machine Learning, Database Management Systems, Statistical Anomaly Detection, and Geospatial Analytics.
+                <p className="text-sm text-[#A1A7BD] mt-3 leading-relaxed font-light">
+                  Qualified national-level examination testing probability, statistics, linear algebra, machine learning algorithms, database warehousing, and Python programming.
                 </p>
               </div>
+            </motion.div>
 
-              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-black/10 pt-3">
-                {['94.5% Score', 'Top University Ranker', 'AI & DS Major'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-black/10 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#1E1E1E]"
-                  >
-                    {tag}
-                  </span>
-                ))}
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.8, delay: 0.14 }}
+              className="glass-panel glass-panel-hover rounded-3xl p-7 sm:p-8 flex-1 flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em]">
+                <span className="text-[#C4B5FD]">National Testing Agency (NTA)</span>
+                <span className="inline-flex items-center gap-1.5 text-[#22D3EE]">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  Qualified
+                </span>
               </div>
-            </div>
-
-            {/* GATE 2026 Card */}
-            <div className="relative flex flex-col justify-between rounded border border-black/15 bg-[#FAFAFC] p-5 transition-colors hover:border-[#9747FF]">
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded bg-[#9747FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#9747FF]">
-                    <Award className="h-3.5 w-3.5" />
-                    NATIONAL EXAM // 2026
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#14AE5C]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#14AE5C]">
-                    <CheckCircle2 className="h-3 w-3" />
-                    QUALIFIED
-                  </span>
+              <div className="mt-4">
+                <div className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                  UGC NET
                 </div>
-
-                <h3 className="font-display text-lg font-bold text-[#1E1E1E]">
-                  GATE 2026 — Data Science & Artificial Intelligence (DA)
-                </h3>
-                <p className="mt-1 font-mono text-[11px] text-[#6E6E73]">
-                  Graduate Aptitude Test in Engineering · IIT / National Standard
+                <p className="font-mono text-xs text-[#7DD3FC] mt-1">
+                  Computer Science &amp; Applications · National Eligibility
                 </p>
-
-                <p className="mt-3 text-xs leading-relaxed text-[#4A4A4F]">
-                  Qualified the national-level competitive examination testing probability, statistics, linear algebra, machine learning algorithms, database warehousing, and Python programming.
-                </p>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-black/10 pt-3">
-                {['Probability & Stats', 'Linear Algebra', 'ML & DBMS'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-black/10 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#1E1E1E]"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* UGC NET Card */}
-            <div className="relative flex flex-col justify-between rounded border border-black/15 bg-[#FAFAFC] p-5 transition-colors hover:border-[#14AE5C]">
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded bg-[#14AE5C]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#14AE5C]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    NATIONAL ELIGIBILITY
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#14AE5C]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#14AE5C]">
-                    <CheckCircle2 className="h-3 w-3" />
-                    QUALIFIED
-                  </span>
-                </div>
-
-                <h3 className="font-display text-lg font-bold text-[#1E1E1E]">
-                  UGC NET — Computer Science & Applications
-                </h3>
-                <p className="mt-1 font-mono text-[11px] text-[#6E6E73]">
-                  University Grants Commission · National Testing Agency (NTA)
-                </p>
-
-                <p className="mt-3 text-xs leading-relaxed text-[#4A4A4F]">
+                <p className="text-sm text-[#A1A7BD] mt-3 leading-relaxed font-light">
                   Qualified national eligibility for Assistant Professorship and Academic Research in Computer Science, validating deep pedagogical and theoretical mastery across core CS subjects.
                 </p>
               </div>
+            </motion.div>
+          </div>
+        </div>
 
-              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-black/10 pt-3">
-                {['Research Aptitude', 'Algorithms & OS', 'Higher Ed Certified'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-black/10 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-[#1E1E1E]"
+        {/* Certifications & Real Certificate Previews + Beyond Work Leadership */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#6C728B] mb-2">
+              Honors &amp; Certifications
+            </div>
+            {CERTIFICATIONS.map((cert) => (
+              <div
+                key={cert.title}
+                className="glass-panel glass-panel-hover rounded-2xl p-5 flex items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7DD3FC]">
+                    <Award className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                    <span>
+                      {cert.issuer} · {cert.year}
+                    </span>
+                  </div>
+                  <h4 className="font-editorial text-lg font-semibold text-white">
+                    {cert.title}
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[#A1A7BD] font-light">{cert.highlight}</p>
+                </div>
+
+                {cert.image && (
+                  <button
+                    type="button"
+                    onClick={() => setLightbox({ src: cert.image!, title: cert.title })}
+                    className="group relative h-16 w-24 shrink-0 rounded-xl overflow-hidden border border-white/15 bg-[#080910]"
+                    aria-label={`Inspect ${cert.title} certificate`}
                   >
-                    {tag}
-                  </span>
-                ))}
+                    <img
+                      src={cert.image}
+                      alt={cert.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Expand className="w-4 h-4 text-white" />
+                    </span>
+                  </button>
+                )}
               </div>
+            ))}
+          </div>
+
+          {/* Beyond Work & Community Impact */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#6C728B] mb-2">
+              Leadership &amp; Community
+            </div>
+            <div className="glass-panel rounded-2xl p-6 sm:p-7 divide-y divide-white/10">
+              {BEYOND_WORK.map((item) => (
+                <div key={item.org} className="py-4 first:pt-0 last:pb-0 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-editorial text-base font-semibold text-white">
+                      {item.role}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#C4B5FD]">
+                      {item.org}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#A1A7BD] font-light leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Minimal Certificate Lightbox */}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightbox(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080910]/90 backdrop-blur-xl p-4 sm:p-8"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-3xl w-full glass-panel rounded-2xl p-4 sm:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#C4B5FD]">
+                  {lightbox.title}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightbox(null)}
+                  aria-label="Close certificate preview"
+                  className="rounded-full border border-white/15 p-2 text-white hover:border-[#8B5CF6]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img
+                src={lightbox.src}
+                alt={lightbox.title}
+                className="w-full max-h-[70vh] object-contain rounded-xl bg-black/50"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

@@ -2,11 +2,14 @@ package com.example.kasakportfolio.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,10 +30,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,66 +44,36 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kasakportfolio.model.PortfolioDataSource
 import com.example.kasakportfolio.ui.components.PortfolioScreen
-
-private val FigmaBlue = Color(0xFF0D99FF)
-private val FigmaPurple = Color(0xFF9747FF)
-private val FigmaGreen = Color(0xFF14AE5C)
-private val FigmaCoral = Color(0xFFF24822)
-private val FigmaToolbarDark = Color(0xFF1E1E1E)
-
-private data class PersonaOption(
-    val id: String,
-    val badge: String,
-    val cursorText: String,
-    val callout: String,
-    val color: Color
-)
-
-private val PERSONA_OPTIONS = listOf(
-    PersonaOption(
-        id = "recruiter",
-        badge = "RECRUITER",
-        cursorText = "↖ Recruiter checking GATE 2026 & 94.5% B.Tech",
-        callout = "Recruiter Perspective: 94.5% B.Tech (AI & DS, GGSIPU) · Qualified GATE 2026 (DA) & UGC NET (CS) · Young Professional at CAG of India.",
-        color = FigmaCoral
-    ),
-    PersonaOption(
-        id = "auditor",
-        badge = "AUDIT LEAD",
-        cursorText = "↖ Audit Lead checking CAG & KNIME numbers",
-        callout = "Audit Lead Perspective: 11,200+ NREGA & GeM public records reconciled via KNIME, Python & SQL remote-audit pipelines with AWS S3.",
-        color = FigmaBlue
-    ),
-    PersonaOption(
-        id = "researcher",
-        badge = "RESEARCHER",
-        cursorText = "↖ Researcher reading 'Hello AI' & 3 papers",
-        callout = "Researcher Perspective: Sole author of 'Hello AI' (Eliva Press, ISBN 9999331718) + 3 peer-reviewed papers in IJEDR, IJPREMS & NCBISF'24.",
-        color = FigmaPurple
-    ),
-    PersonaOption(
-        id = "developer",
-        badge = "DEVELOPER",
-        cursorText = "↖ Developer inspecting Python, SQL & GIS code",
-        callout = "Developer Perspective: Full-stack data pipelines in Python (Pandas, Scikit-Learn, GeoPandas), SQL (CTEs, Window Functions), KNIME & Power BI.",
-        color = FigmaGreen
-    )
-)
+import com.example.kasakportfolio.ui.theme.ElectricViolet
+import com.example.kasakportfolio.ui.theme.HairlineUniverse
+import com.example.kasakportfolio.ui.theme.IcyBlue
+import com.example.kasakportfolio.ui.theme.MidnightBg
+import com.example.kasakportfolio.ui.theme.NavyElevated
+import com.example.kasakportfolio.ui.theme.ObsidianSurface
+import com.example.kasakportfolio.ui.theme.SoftLavender
+import com.example.kasakportfolio.ui.theme.SubtleCyan
+import com.example.kasakportfolio.ui.theme.TextMutedUniverse
+import com.example.kasakportfolio.ui.theme.TextPrimaryUniverse
+import com.example.kasakportfolio.ui.theme.TextSecondaryUniverse
+import kotlin.math.cos
+import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -112,368 +85,295 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val isDark = MaterialTheme.colorScheme.background.red < 0.2f
+    var expandedExpIndex by remember { mutableIntStateOf(0) }
+    var activeClusterIndex by remember { mutableIntStateOf(0) }
+    var bookTilted by remember { mutableStateOf(false) }
 
-    var selectedPersonaId by remember { mutableStateOf("all") }
-    var activeCaseStudySlide by remember { mutableIntStateOf(0) }
-    var bookFlipped by remember { mutableStateOf(false) }
-
-    val activePersona = PERSONA_OPTIONS.find { it.id == selectedPersonaId }
-    val dotColor = if (isDark) Color.White.copy(alpha = 0.08f) else Color(0xFF1E1E1E).copy(alpha = 0.10f)
+    val infiniteTransition = rememberInfiniteTransition(label = "universe_orbit")
+    val orbitAngle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "orbit_angle"
+    )
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .drawBehind {
-                val step = 20.dp.toPx()
-                var x = step / 2f
-                while (x < size.width) {
-                    var y = step / 2f
-                    while (y < size.height) {
-                        drawCircle(
-                            color = dotColor,
-                            radius = 1.1.dp.toPx(),
-                            center = Offset(x, y)
-                        )
-                        y += step
-                    }
-                    x += step
-                }
-            }
+            .background(MidnightBg)
             .testTag("home_screen_content"),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(26.dp)
     ) {
         // =====================================================================
-        // FRAME 01 // HERO_SECTION (Dhiraj Chouhan's Figma Selection Box)
+        // 01 // CINEMATIC 3D HERO UNIVERSE
         // =====================================================================
         item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                ElectricViolet.copy(alpha = 0.22f),
+                                ObsidianSurface,
+                                MidnightBg
+                            ),
+                            radius = 700f
+                        )
+                    )
+                    .border(1.dp, HairlineUniverse, RoundedCornerShape(24.dp))
+                    .testTag("hero_card")
+            ) {
+                // Interactive 3D-style Orbital Sphere & Data Constellation Backdrop
+                Canvas(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .height(220.dp)
+                        .align(Alignment.TopEnd)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Frame 01 // Hero_Section",
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            color = FigmaBlue
+                    val cx = size.width * 0.72f
+                    val cy = size.height * 0.45f
+                    val baseR = size.minDimension * 0.34f
+
+                    // Atmospheric ambient glow
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                ElectricViolet.copy(alpha = 0.35f),
+                                IcyBlue.copy(alpha = 0.12f),
+                                Color.Transparent
+                            ),
+                            center = Offset(cx, cy),
+                            radius = baseR * 2.1f
+                        ),
+                        radius = baseR * 2.1f,
+                        center = Offset(cx, cy)
+                    )
+
+                    // Sculpted core sphere
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                SoftLavender.copy(alpha = 0.7f),
+                                ElectricViolet.copy(alpha = 0.45f),
+                                NavyElevated
+                            ),
+                            center = Offset(cx - baseR * 0.22f, cy - baseR * 0.22f),
+                            radius = baseR * 0.9f
+                        ),
+                        radius = baseR * 0.72f,
+                        center = Offset(cx, cy)
+                    )
+
+                    // 3 Orbital rings
+                    drawCircle(
+                        color = ElectricViolet.copy(alpha = 0.48f),
+                        radius = baseR * 1.15f,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.4.dp.toPx())
+                    )
+                    drawCircle(
+                        color = IcyBlue.copy(alpha = 0.32f),
+                        radius = baseR * 1.5f,
+                        center = Offset(cx, cy),
+                        style = Stroke(width = 1.dp.toPx())
+                    )
+
+                    // Orbiting constellation nodes connected by fine beams
+                    val nodes = (0 until 7).map { i ->
+                        val rad = Math.toRadians((orbitAngle + i * 51.4).toDouble())
+                        val r = if (i % 2 == 0) baseR * 1.15f else baseR * 1.5f
+                        Offset(
+                            x = cx + (cos(rad) * r).toFloat(),
+                            y = cy + (sin(rad) * r * 0.72f).toFloat()
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                    }
+                    for (i in nodes.indices) {
+                        val next = nodes[(i + 1) % nodes.size]
+                        drawLine(
+                            color = SoftLavender.copy(alpha = 0.25f),
+                            start = nodes[i],
+                            end = next,
+                            strokeWidth = 1.dp.toPx()
+                        )
+                        drawCircle(
+                            color = if (i % 2 == 0) IcyBlue else SoftLavender,
+                            radius = 3.2.dp.toPx(),
+                            center = nodes[i]
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.05f))
+                            .border(1.dp, ElectricViolet.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = "✦ YOUNG PROFESSIONAL · CAG OF INDIA",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 1.1.sp,
+                            color = SoftLavender
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "KASAK BATRA — AI & DATA SCIENCE",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        letterSpacing = 1.6.sp,
+                        color = IcyBlue
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = buildAnnotatedString {
+                            append("Turning messy\n")
+                            withStyle(SpanStyle(color = SoftLavender)) {
+                                append("data into audit-\n")
+                            }
+                            append("ready insight.")
+                        },
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 32.sp,
+                            lineHeight = 36.sp,
+                            letterSpacing = (-0.8).sp
+                        ),
+                        color = TextPrimaryUniverse
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "AI & Data Science graduate (94.5% B.Tech aggregate), Young Professional in Data Analytics & Remote Audit at the Office of the Comptroller & Auditor General of India (CAG), scaling from 0 → 11,000+ public records audited, and published author of \"Hello AI\".",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            lineHeight = 21.sp,
+                            fontSize = 13.sp
+                        ),
+                        color = TextSecondaryUniverse
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(FigmaBlue.copy(alpha = 0.12f))
-                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(ElectricViolet)
+                                .clickable { onNavigate(PortfolioScreen.PROJECTS) }
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .testTag("btn_see_my_work")
                         ) {
                             Text(
-                                text = "Auto-Layout",
+                                text = "EXPLORE WORK ↘",
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                color = Color.White
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .border(1.dp, HairlineUniverse, RoundedCornerShape(999.dp))
+                                .clickable { onContactClick() }
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .testTag("btn_get_in_touch")
+                        ) {
+                            Text(
+                                text = "GET IN TOUCH ↗",
+                                fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.SemiBold,
-                                color = FigmaBlue
+                                fontSize = 11.sp,
+                                color = TextPrimaryUniverse
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .border(1.dp, IcyBlue.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                                .clickable {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://portfoliokasak.netlify.app/Kasak_Resume.pdf")
+                                    )
+                                    runCatching { context.startActivity(intent) }
+                                }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("btn_download_resume")
+                        ) {
+                            Text(
+                                text = "RESUME PDF",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 11.sp,
+                                color = IcyBlue
                             )
                         }
                     }
-                    Text(
-                        text = "X: 0  Y: 0  W: 1120",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                    Spacer(modifier = Modifier.height(18.dp))
+                    HorizontalDivider(thickness = 1.dp, color = HairlineUniverse)
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // 4 Metrics Strip
+                    val metrics = listOf(
+                        "94.5%" to "B.Tech AI & DS",
+                        "GATE 2026" to "AI & DS Qualified",
+                        "UGC NET" to "CS Applications",
+                        "11,000+" to "Records Audited"
                     )
-                }
-
-                FigmaSelectionArtboard(
-                    borderColor = FigmaBlue,
-                    dimensionLabel = "1120 × Hug",
-                    modifier = Modifier.testTag("hero_card")
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        // Top Row: Multilingual Greeting + Kasak Live Cursor Pill
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(MaterialTheme.colorScheme.background)
-                                    .border(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                        RoundedCornerShape(999.dp)
-                                    )
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        metrics.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Text(
-                                    text = "👋 Hello, Hola, 你好, سلام, नमस्कार! I'm Kasak Batra",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(6.dp))
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(FigmaBlue)
-                                    .padding(horizontal = 7.dp, vertical = 3.dp)
-                            ) {
-                                Text(
-                                    text = "↖ Kasak · Live",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 9.sp,
-                                    color = Color.White
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Main Headline (Dhiraj Chouhan's 0 -> 11,000+ scaling statement)
-                        Text(
-                            text = buildAnnotatedString {
-                                append("Turning messy data into ")
-                                withStyle(
-                                    SpanStyle(
-                                        color = FigmaBlue,
-                                        background = FigmaBlue.copy(alpha = 0.10f)
-                                    )
-                                ) {
-                                    append("audit-ready insight")
-                                }
-                                append(" — scaling from 0 → 11,000+ public records audited at ")
-                                withStyle(SpanStyle(color = FigmaPurple)) {
-                                    append("CAG of India.")
-                                }
-                            },
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 24.sp,
-                                lineHeight = 30.sp,
-                                letterSpacing = (-0.6).sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Text(
-                            text = "AI & Data Science graduate (94.5% aggregate, GGSIPU), Young Professional in Data Analytics & Remote Audit at the Office of the Comptroller & Auditor General of India, and published book author of \"Hello AI\" (Eliva Press, ISBN 9999331718).",
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                lineHeight = 20.sp,
-                                fontSize = 13.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Interactive Multiplayer Cursor Pointers (Clickable)
-                        Text(
-                            text = "MULTIPLAYER CURSORS ON THIS ARTBOARD (TAP TO INSPECT):",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            PERSONA_OPTIONS.forEach { persona ->
-                                val isSelected = selectedPersonaId == persona.id
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(
-                                            if (isSelected) persona.color
-                                            else persona.color.copy(alpha = 0.12f)
+                                pair.forEach { (value, label) ->
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(Color.White.copy(alpha = 0.03f))
+                                            .border(1.dp, HairlineUniverse, RoundedCornerShape(12.dp))
+                                            .padding(12.dp)
+                                    ) {
+                                        Text(
+                                            text = value,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 18.sp,
+                                            color = TextPrimaryUniverse
                                         )
-                                        .border(
-                                            1.dp,
-                                            persona.color,
-                                            RoundedCornerShape(4.dp)
+                                        Text(
+                                            text = label.uppercase(),
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 9.sp,
+                                            color = TextMutedUniverse
                                         )
-                                        .clickable {
-                                            selectedPersonaId =
-                                                if (isSelected) "all" else persona.id
-                                        }
-                                        .padding(horizontal = 8.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = persona.cursorText,
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
-                                        color = if (isSelected) Color.White else persona.color
-                                    )
-                                }
-                            }
-                        }
-
-                        if (activePersona != null) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(activePersona.color.copy(alpha = 0.10f))
-                                    .border(
-                                        1.dp,
-                                        activePersona.color,
-                                        RoundedCornerShape(4.dp)
-                                    )
-                                    .padding(10.dp)
-                            ) {
-                                Text(
-                                    text = activePersona.callout,
-                                    fontFamily = FontFamily.Monospace,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // Primary Action Buttons
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(FigmaBlue)
-                                    .clickable { onNavigate(PortfolioScreen.PROJECTS) }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp)
-                                    .testTag("btn_see_my_work")
-                            ) {
-                                Text(
-                                    text = "▶ Inspect Case Studies (${PortfolioDataSource.projects.size})",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
-                                    color = Color.White
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(FigmaToolbarDark)
-                                    .clickable { onContactClick() }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp)
-                                    .testTag("btn_get_in_touch")
-                            ) {
-                                Text(
-                                    text = "✉ Contact Kasak",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
-                                    color = Color.White
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .border(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outline,
-                                        RoundedCornerShape(4.dp)
-                                    )
-                                    .clickable {
-                                        val intent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://portfoliokasak.netlify.app/Kasak_Resume.pdf")
-                                        )
-                                        runCatching { context.startActivity(intent) }
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 9.dp)
-                                    .testTag("btn_download_resume")
-                            ) {
-                                Text(
-                                    text = "↓ Resume.pdf",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.SemiBold,
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        // 4 Component Metric Tokens Grid
-                        val tokenItems = listOf(
-                            Triple("Token_01 // Academic", "94.5%", "B.Tech AI & Data Science"),
-                            Triple("Token_02 // National", "GATE 2026", "Qualified · Data Science & AI"),
-                            Triple("Token_03 // Eligibility", "UGC NET", "Qualified · Computer Science"),
-                            Triple("Token_04 // Authorship", "1 Book + 3", "Hello AI (ISBN 9999331718)")
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            tokenItems.chunked(2).forEach { rowItems ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    rowItems.forEach { (tokenLabel, metricValue, subtitle) ->
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(MaterialTheme.colorScheme.background)
-                                                .border(
-                                                    1.dp,
-                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                                    RoundedCornerShape(4.dp)
-                                                )
-                                                .padding(10.dp)
-                                        ) {
-                                            Column {
-                                                Text(
-                                                    text = "❖ $tokenLabel",
-                                                    fontFamily = FontFamily.Monospace,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 9.sp,
-                                                    color = FigmaPurple
-                                                )
-                                                Spacer(modifier = Modifier.height(3.dp))
-                                                Text(
-                                                    text = metricValue,
-                                                    style = MaterialTheme.typography.titleMedium.copy(
-                                                        fontWeight = FontWeight.ExtraBold
-                                                    ),
-                                                    color = MaterialTheme.colorScheme.onSurface
-                                                )
-                                                Text(
-                                                    text = subtitle,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1
-                                                )
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -484,289 +384,401 @@ fun HomeScreen(
         }
 
         // =====================================================================
-        // SECTION 02 // FEATURED CASE STUDIES (Purple Master Components + Flip)
+        // 02 // EDITORIAL ABOUT MANIFESTO
         // =====================================================================
         item {
-            val projects = PortfolioDataSource.projects
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialChapterHeader(
+                    number = "01",
+                    category = "Editorial Dossier",
+                    title = "Where precision meets human intent."
+                )
+
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(ObsidianSurface)
+                        .border(1.dp, HairlineUniverse, RoundedCornerShape(20.dp))
+                        .padding(18.dp)
                 ) {
-                    Text(
-                        text = "❖ Master_Components // Featured_Case_Studies",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = FigmaPurple
-                    )
-                    Text(
-                        text = "Slide ${activeCaseStudySlide + 1} / ${projects.size}",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FigmaPurple
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "\"AI isn't here to replace us — it's here to reveal the best in us. In a world where machines learn patterns, it's our imagination, values, and curiosity that shape the future.\"",
+                            fontStyle = FontStyle.Italic,
+                            fontSize = 14.sp,
+                            lineHeight = 22.sp,
+                            color = TextPrimaryUniverse
+                        )
+                        Text(
+                            text = "— KASAK BATRA",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.6.sp,
+                            color = SoftLavender
+                        )
+                    }
                 }
+            }
+        }
 
-                FigmaSelectionArtboard(
-                    borderColor = FigmaPurple,
-                    dimensionLabel = "❖ Component_Set · Interactive Prototype"
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        // Prototype Slide Switcher Bar
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+        // =====================================================================
+        // 03 // INTERACTIVE GLOWING EXPERIENCE TIMELINE
+        // =====================================================================
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialChapterHeader(
+                    number = "02",
+                    category = "Spatial Journey",
+                    title = "Experience & Trajectory.",
+                    actionLabel = "FULL TIMELINE →",
+                    actionTag = "quick_nav_experience",
+                    onActionClick = { onNavigate(PortfolioScreen.EXPERIENCE) }
+                )
+
+                PortfolioDataSource.workExperiences.forEachIndexed { idx, exp ->
+                    val isExpanded = expandedExpIndex == idx
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        // Glowing vertical node rail
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(top = 18.dp, end = 12.dp)
                         ) {
-                            projects.forEachIndexed { index, proj ->
-                                val isCurrent = index == activeCaseStudySlide
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(
-                                            if (isCurrent) FigmaPurple
-                                            else MaterialTheme.colorScheme.background
-                                        )
-                                        .border(
-                                            1.dp,
-                                            if (isCurrent) FigmaPurple
-                                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                            RoundedCornerShape(4.dp)
-                                        )
-                                        .clickable { activeCaseStudySlide = index }
-                                        .padding(horizontal = 9.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = "❖ 0${index + 1} · ${proj.title.take(16)}",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
-                                        color = if (isCurrent) Color.White
-                                        else MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        val currentProject =
-                            projects.getOrElse(activeCaseStudySlide) { projects.first() }
-
-                        AnimatedContent(
-                            targetState = currentProject,
-                            transitionSpec = {
-                                fadeIn(animationSpec = tween(220)) togetherWith
-                                    fadeOut(animationSpec = tween(180))
-                            },
-                            label = "case_study_prototype_slide"
-                        ) { project ->
-                            Column(
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        if (project.hasCaseStudy) {
-                                            onOpenCampusHireDetail()
-                                        } else {
-                                            onNavigate(PortfolioScreen.PROJECTS)
-                                        }
-                                    }
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "❖ Case_Study_0${activeCaseStudySlide + 1} // ${project.category}",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
-                                        color = FigmaPurple
+                                    .size(12.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isExpanded) ElectricViolet else NavyElevated)
+                                    .border(
+                                        1.5.dp,
+                                        if (isExpanded) SoftLavender else HairlineUniverse,
+                                        CircleShape
                                     )
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(3.dp))
-                                            .background(FigmaGreen.copy(alpha = 0.14f))
-                                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "VERIFIED PIPELINE",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 9.sp,
-                                            color = FigmaGreen
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                Text(
-                                    text = project.title,
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 20.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                Text(
-                                    text = project.description,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                // Dark Prototype Preview Card inside Case Study
+                            )
+                            if (idx < PortfolioDataSource.workExperiences.lastIndex) {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(FigmaToolbarDark)
-                                        .padding(12.dp)
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = "PROTOTYPE TELEMETRY // OUTPUT",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF9E9EA6)
+                                        .width(1.5.dp)
+                                        .height(if (isExpanded) 110.dp else 54.dp)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(ElectricViolet, IcyBlue.copy(alpha = 0.25f))
                                             )
-                                            Text(
-                                                text = "Tap to inspect prototype ↗",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = FigmaBlue
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = "▸ Stack: ${project.techStack.joinToString(" · ")}",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = FigmaGreen
                                         )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = "▸ Repository: ${project.githubUrl}",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                            color = Color.White.copy(alpha = 0.85f),
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(10.dp))
-
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    project.tags.forEach { tech ->
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(3.dp))
-                                                .background(MaterialTheme.colorScheme.background)
-                                                .border(
-                                                    1.dp,
-                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                                    RoundedCornerShape(3.dp)
-                                                )
-                                                .padding(horizontal = 7.dp, vertical = 3.dp)
-                                        ) {
-                                            Text(
-                                                text = tech,
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                    }
-                                }
+                                )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Next / Prev Slide Flip Controls + View All Artboards
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(ObsidianSurface)
+                                .border(
+                                    1.dp,
+                                    if (isExpanded) ElectricViolet.copy(alpha = 0.55f) else HairlineUniverse,
+                                    RoundedCornerShape(18.dp)
+                                )
+                                .clickable { expandedExpIndex = if (isExpanded) -1 else idx }
+                                .padding(16.dp)
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .border(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.outline,
-                                            RoundedCornerShape(4.dp)
-                                        )
-                                        .clickable {
-                                            activeCaseStudySlide =
-                                                if (activeCaseStudySlide > 0) activeCaseStudySlide - 1
-                                                else projects.lastIndex
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = "← Prev Slide",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(FigmaPurple)
-                                        .clickable {
-                                            activeCaseStudySlide =
-                                                (activeCaseStudySlide + 1) % projects.size
-                                        }
-                                        .padding(horizontal = 10.dp, vertical = 5.dp)
-                                ) {
-                                    Text(
-                                        text = "Flip Next Slide →",
-                                        fontFamily = FontFamily.Monospace,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                }
-                            }
-
                             Text(
-                                text = "All Artboards →",
+                                text = exp.period.uppercase(),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 10.sp,
+                                color = IcyBlue
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = exp.title,
                                 fontWeight = FontWeight.Bold,
-                                color = FigmaBlue,
+                                fontSize = 17.sp,
+                                color = TextPrimaryUniverse
+                            )
+                            Text(
+                                text = exp.company,
+                                fontSize = 12.sp,
+                                color = TextSecondaryUniverse
+                            )
+                            AnimatedVisibility(visible = isExpanded) {
+                                Column(modifier = Modifier.padding(top = 10.dp)) {
+                                    exp.achievements.forEach { bullet ->
+                                        Text(
+                                            text = "• $bullet",
+                                            fontSize = 12.sp,
+                                            lineHeight = 18.sp,
+                                            color = TextSecondaryUniverse,
+                                            modifier = Modifier.padding(bottom = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // 04 // SELECTED WORKS VISUAL SHOWCASE
+        // =====================================================================
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialChapterHeader(
+                    number = "03",
+                    category = "Selected Works",
+                    title = "Engineered Systems.",
+                    actionLabel = "ALL PROJECTS →",
+                    actionTag = "quick_nav_projects",
+                    onActionClick = { onNavigate(PortfolioScreen.PROJECTS) }
+                )
+
+                PortfolioDataSource.projects.forEachIndexed { idx, project ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(ObsidianSurface, NavyElevated)
+                                )
+                            )
+                            .border(
+                                1.dp,
+                                if (idx == 0) ElectricViolet.copy(alpha = 0.45f) else HairlineUniverse,
+                                RoundedCornerShape(20.dp)
+                            )
+                            .clickable {
+                                if (project.hasCaseStudy) onOpenCampusHireDetail()
+                                else onNavigate(PortfolioScreen.PROJECTS)
+                            }
+                            .padding(18.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "CASE 0${idx + 1} · ${project.category.uppercase()}",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                color = if (idx % 2 == 0) SoftLavender else IcyBlue
+                            )
+                            Text(
+                                text = "INSPECT ↗",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                color = IcyBlue
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = project.title,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            color = TextPrimaryUniverse
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = project.description,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                            color = TextSecondaryUniverse
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            project.tags.forEach { tag ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(Color.White.copy(alpha = 0.05f))
+                                        .border(1.dp, HairlineUniverse, RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = tag,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color = TextSecondaryUniverse
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // 05 // INTERACTIVE TECH CONSTELLATION
+        // =====================================================================
+        item {
+            val categories = PortfolioDataSource.skillCategories
+            val currentCategory = categories.getOrElse(activeClusterIndex) { categories.first() }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialChapterHeader(
+                    number = "04",
+                    category = "Tech Constellation",
+                    title = "Connected Stack.",
+                    actionLabel = "ALL SKILLS →",
+                    actionTag = "quick_nav_skills",
+                    onActionClick = { onNavigate(PortfolioScreen.SKILLS) }
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    categories.forEachIndexed { idx, cat ->
+                        val selected = idx == activeClusterIndex
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) TextPrimaryUniverse else ObsidianSurface)
+                                .border(1.dp, HairlineUniverse, RoundedCornerShape(999.dp))
+                                .clickable { activeClusterIndex = idx }
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = cat.title.uppercase(),
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 10.sp,
+                                color = if (selected) MidnightBg else TextSecondaryUniverse
+                            )
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(ObsidianSurface)
+                        .border(1.dp, ElectricViolet.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "ORBITAL CLUSTER // ${currentCategory.title.uppercase()}",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        color = SoftLavender
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        currentCategory.skills.forEach { skill ->
+                            Box(
                                 modifier = Modifier
-                                    .clickable { onNavigate(PortfolioScreen.PROJECTS) }
-                                    .testTag("quick_nav_projects")
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(NavyElevated)
+                                    .border(1.dp, HairlineUniverse, RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 10.dp, vertical = 7.dp)
+                            ) {
+                                Text(
+                                    text = skill.name,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp,
+                                    color = TextPrimaryUniverse
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // 06 // 3D BOOK SHOWCASE ("HELLO AI") & RESEARCH PAPERS
+        // =====================================================================
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                EditorialChapterHeader(
+                    number = "05",
+                    category = "Authorship & Research",
+                    title = "Published Book & Papers."
+                )
+
+                PortfolioDataSource.milestones.forEachIndexed { idx, milestone ->
+                    if (idx == 0) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .graphicsLayer {
+                                    rotationY = if (bookTilted) 6f else -4f
+                                }
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(NavyElevated, ObsidianSurface)
+                                    )
+                                )
+                                .border(1.2.dp, ElectricViolet.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                                .clickable { bookTilted = !bookTilted }
+                                .padding(18.dp)
+                                .testTag("milestone_card_${milestone.id}")
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "ELIVA PRESS · AUTHORED BOOK",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color = SoftLavender
+                                    )
+                                    Text(
+                                        text = "ISBN 9999331718",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 10.sp,
+                                        color = SubtleCyan
+                                    )
+                                }
+                                Text(
+                                    text = "Hello AI: A Friendly Introduction to Machine Learning",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 19.sp,
+                                    color = TextPrimaryUniverse
+                                )
+                                Text(
+                                    text = milestone.caption,
+                                    fontSize = 12.sp,
+                                    lineHeight = 18.sp,
+                                    color = TextSecondaryUniverse
+                                )
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(ObsidianSurface)
+                                .border(1.dp, HairlineUniverse, RoundedCornerShape(16.dp))
+                                .padding(14.dp)
+                                .testTag("milestone_card_${milestone.id}")
+                        ) {
+                            Text(
+                                text = milestone.tags.joinToString(" · ").uppercase(),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.sp,
+                                color = IcyBlue
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = milestone.highlight,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                                color = TextPrimaryUniverse
                             )
                         }
                     }
@@ -775,394 +787,43 @@ fun HomeScreen(
         }
 
         // =====================================================================
-        // FRAME 03 // CAREER_PROGRESSION_TIMELINE (Prototype Flow Nodes)
-        // =====================================================================
-        item {
-            val experiences = PortfolioDataSource.workExperiences
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Frame 03 // Career_Progression_Timeline",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = FigmaBlue
-                    )
-                    Text(
-                        text = "Inspect Full Timeline →",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FigmaBlue,
-                        modifier = Modifier
-                            .clickable { onNavigate(PortfolioScreen.EXPERIENCE) }
-                            .testTag("quick_nav_experience")
-                    )
-                }
-
-                FigmaSelectionArtboard(
-                    borderColor = FigmaBlue,
-                    dimensionLabel = "3 Connected Prototype Nodes"
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        experiences.forEachIndexed { idx, exp ->
-                            val isCurrent = idx == 0
-                            Column {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(MaterialTheme.colorScheme.background)
-                                        .border(
-                                            1.dp,
-                                            if (isCurrent) FigmaBlue
-                                            else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                            RoundedCornerShape(4.dp)
-                                        )
-                                        .padding(12.dp)
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "Node_0${idx + 1} // ${exp.period}",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = FigmaBlue
-                                            )
-                                            if (isCurrent) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .clip(RoundedCornerShape(3.dp))
-                                                        .background(FigmaGreen.copy(alpha = 0.15f))
-                                                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                                                ) {
-                                                    Text(
-                                                        text = "● ACTIVE NODE",
-                                                        fontFamily = FontFamily.Monospace,
-                                                        fontSize = 9.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = FigmaGreen
-                                                    )
-                                                }
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = exp.title,
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontWeight = FontWeight.ExtraBold
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = exp.company,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 11.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = exp.achievements.firstOrNull() ?: exp.description,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-
-                                if (idx < experiences.lastIndex) {
-                                    Row(
-                                        modifier = Modifier.padding(start = 16.dp, top = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "↓ Prototype Flow Connection",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 9.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = FigmaBlue
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // =====================================================================
-        // COMPONENT 04 // 3D BOOK "HELLO AI" & PEER-REVIEWED RESEARCH
-        // =====================================================================
-        item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "❖ Component 04 // Book_&_Research_Publications",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = FigmaPurple
-                    )
-                    Text(
-                        text = "1 Book + 3 Journals",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                FigmaSelectionArtboard(
-                    borderColor = FigmaPurple,
-                    dimensionLabel = "ISBN 9999331718 · Verified"
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PortfolioDataSource.milestones.forEachIndexed { idx, milestone ->
-                            val isBook = idx == 0
-                            if (isBook) {
-                                // Interactive 3D Flippable Book Cover Block
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .graphicsLayer {
-                                            rotationY = if (bookFlipped) 6f else -4f
-                                        }
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(FigmaToolbarDark)
-                                        .border(1.5.dp, FigmaPurple, RoundedCornerShape(6.dp))
-                                        .clickable { bookFlipped = !bookFlipped }
-                                        .padding(14.dp)
-                                        .testTag("milestone_card_${milestone.id}")
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(3.dp))
-                                                    .background(FigmaPurple)
-                                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                                            ) {
-                                                Text(
-                                                    text = "PUBLISHED BOOK · TAP TO TILT 3D",
-                                                    fontFamily = FontFamily.Monospace,
-                                                    fontWeight = FontWeight.Bold,
-                                                    fontSize = 9.sp,
-                                                    color = Color.White
-                                                )
-                                            }
-                                            Text(
-                                                text = "ISBN 9999331718",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 10.sp,
-                                                color = FigmaGreen
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            text = "Hello AI: A Friendly Introduction to Machine Learning",
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontWeight = FontWeight.ExtraBold
-                                            ),
-                                            color = Color.White
-                                        )
-                                        Text(
-                                            text = "Eliva Press · Sole Author (Kasak Batra)",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                            color = Color(0xFFB3B3B8)
-                                        )
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Text(
-                                            text = milestone.caption,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color(0xFFD4D4D8)
-                                        )
-                                    }
-                                }
-                            } else {
-                                // Peer-Reviewed Paper Row
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(MaterialTheme.colorScheme.background)
-                                        .border(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                            RoundedCornerShape(4.dp)
-                                        )
-                                        .padding(10.dp)
-                                        .testTag("milestone_card_${milestone.id}")
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = milestone.tags.joinToString(" · "),
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = FigmaBlue
-                                            )
-                                            Text(
-                                                text = "✓ PEER-REVIEWED",
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = FigmaGreen
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                        Text(
-                                            text = milestone.highlight,
-                                            style = MaterialTheme.typography.titleSmall.copy(
-                                                fontWeight = FontWeight.Bold
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // =====================================================================
-        // FRAME 05 // TECHNICAL_SYSTEM_TOKENS & CREDENTIALS
-        // =====================================================================
-        item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Frame 05 // Design_&_Data_System_Tokens",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = FigmaBlue
-                    )
-                    Text(
-                        text = "Inspect All Tokens →",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FigmaBlue,
-                        modifier = Modifier
-                            .clickable { onNavigate(PortfolioScreen.SKILLS) }
-                            .testTag("quick_nav_skills")
-                    )
-                }
-
-                FigmaSelectionArtboard(
-                    borderColor = FigmaBlue,
-                    dimensionLabel = "6 Token Collections"
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PortfolioDataSource.skillCategories.take(4).forEach { category ->
-                            Column {
-                                Text(
-                                    text = "❖ ${category.title.uppercase()}",
-                                    fontFamily = FontFamily.Monospace,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 10.sp,
-                                    color = FigmaPurple
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    category.skills.forEach { skill ->
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(3.dp))
-                                                .background(MaterialTheme.colorScheme.background)
-                                                .border(
-                                                    1.dp,
-                                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                                                    RoundedCornerShape(3.dp)
-                                                )
-                                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                                        ) {
-                                            Text(
-                                                text = skill.name,
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 10.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // =====================================================================
-        // COMPONENT 07 // INTERACTIVE PERSONA FOOTER (Dhiraj Chouhan Footer)
+        // 07 // DRAMATIC CLOSING TRANSMISSION
         // =====================================================================
         item {
             val email = "arorakasak2005@gmail.com"
-            FigmaSelectionArtboard(
-                borderColor = FigmaPurple,
-                dimensionLabel = "❖ Interactive_Persona_Footer"
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(ObsidianSurface, ElectricViolet.copy(alpha = 0.18f))
+                        )
+                    )
+                    .border(1.dp, ElectricViolet.copy(alpha = 0.4f), RoundedCornerShape(24.dp))
+                    .padding(22.dp)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "❖ Component 07 // Let's Talk Data & Audit",
+                        text = "07 // CLOSING TRANSMISSION",
                         fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
                         fontSize = 10.sp,
-                        color = FigmaPurple
+                        letterSpacing = 1.6.sp,
+                        color = SoftLavender
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Ready to collaborate on Data Science, Analytics & Remote Audit.",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.ExtraBold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = "Let's turn messy data into audit-ready insight.",
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 24.sp,
+                        lineHeight = 28.sp,
+                        color = TextPrimaryUniverse
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = email,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = FigmaBlue,
+                        fontSize = 14.sp,
+                        color = IcyBlue,
                         modifier = Modifier.clickable {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
                                 data = Uri.parse("mailto:$email")
@@ -1170,91 +831,14 @@ fun HomeScreen(
                             runCatching { context.startActivity(intent) }
                         }
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Drafts / Kasak_Batra_Portfolio_2026.fig · Young Professional @ CAG of India",
+                        text = "Prepared by Kasak Batra · 2026 · New Delhi, India",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = TextMutedUniverse
                     )
                 }
             }
-        }
-    }
-}
-
-/**
- * Reusable Figma Selection Bounding Box with 4 corner square handles (`□`)
- * and a bottom-center dimension pill, matching Dhiraj Chouhan's portfolio aesthetic.
- */
-@Composable
-fun FigmaSelectionArtboard(
-    borderColor: Color,
-    dimensionLabel: String,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    Box(modifier = modifier.fillMaxWidth()) {
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(3.dp)
-                .border(1.5.dp, borderColor)
-        ) {
-            Box(modifier = Modifier.padding(14.dp)) {
-                content()
-            }
-        }
-
-        // Top-Left Corner Handle
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .align(Alignment.TopStart)
-                .background(Color.White)
-                .border(1.5.dp, borderColor)
-        )
-        // Top-Right Corner Handle
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .align(Alignment.TopEnd)
-                .background(Color.White)
-                .border(1.5.dp, borderColor)
-        )
-        // Bottom-Left Corner Handle
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .align(Alignment.BottomStart)
-                .background(Color.White)
-                .border(1.5.dp, borderColor)
-        )
-        // Bottom-Right Corner Handle
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .align(Alignment.BottomEnd)
-                .background(Color.White)
-                .border(1.5.dp, borderColor)
-        )
-
-        // Dimension Pill at Bottom-Center
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .clip(RoundedCornerShape(2.dp))
-                .background(borderColor)
-                .padding(horizontal = 6.dp, vertical = 1.dp)
-        ) {
-            Text(
-                text = dimensionLabel,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                fontSize = 8.sp,
-                color = Color.White
-            )
         }
     }
 }
@@ -1278,38 +862,22 @@ fun EditorialChapterHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(FigmaBlue.copy(alpha = 0.14f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = "FRAME-$number",
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 10.sp,
-                        color = FigmaBlue
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = displayCategory.uppercase(),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 10.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Text(
+                text = "$number // ${displayCategory.uppercase()}",
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 10.sp,
+                letterSpacing = 1.4.sp,
+                color = SoftLavender
+            )
 
             if (actionLabel != null && onActionClick != null) {
                 Text(
                     text = actionLabel,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
-                    color = FigmaBlue,
+                    fontSize = 10.sp,
+                    color = IcyBlue,
                     modifier = Modifier
                         .clickable { onActionClick() }
                         .then(if (actionTag != null) Modifier.testTag(actionTag) else Modifier)
@@ -1324,11 +892,11 @@ fun EditorialChapterHeader(
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontWeight = FontWeight.Bold
             ),
-            color = MaterialTheme.colorScheme.onSurface
+            color = TextPrimaryUniverse
         )
 
         Spacer(modifier = Modifier.height(6.dp))
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+        HorizontalDivider(thickness = 1.dp, color = HairlineUniverse)
     }
 }
 

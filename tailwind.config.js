@@ -5,16 +5,21 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Bricolage Grotesque', 'Archivo', 'system-ui', 'sans-serif'],
-        serif: ['Bricolage Grotesque', 'Archivo', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'DM Sans', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'JetBrains Mono', 'SFMono-Regular', 'Menlo', 'monospace'],
+        display: ['Syne', 'Bricolage Grotesque', 'system-ui', 'sans-serif'],
+        editorial: ['Bricolage Grotesque', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        paper: '#F4F1EA',
-        ink: '#111827',
-        oxblood: '#7A1F2B',
-        signal: '#F2E205',
+        midnight: '#080910',
+        obsidian: '#0D0F1A',
+        navy: '#121526',
+        violet: {
+          electric: '#8B5CF6',
+          lavender: '#C4B5FD',
+        },
+        icy: '#7DD3FC',
+        cyanAccent: '#22D3EE',
       },
     },
   },

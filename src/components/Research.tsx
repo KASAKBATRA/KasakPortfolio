@@ -1,179 +1,300 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, BookOpen, RotateCw, FileText } from 'lucide-react';
-import { PersonaType } from '../pages/HomePage';
-
-interface ResearchProps {
-  inspectMode?: boolean;
-  activePersona?: PersonaType;
-}
+import React, { useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, BookOpen, FileText } from 'lucide-react';
+import MagneticButton from './MagneticButton';
 
 const PAPERS = [
   {
-    code: 'PUB-02 // IJEDR',
+    code: '01 · IJEDR · NOV 2025',
     title: 'Nutricaree: Bridging Nutrition Science and Digital Wellness',
-    venue: 'International Journal of Engineering Development and Research (Vol. 13, Issue 4 · 2025)',
+    venue:
+      'International Journal of Engineering Development and Research (Vol. 13, Issue 4 · November 2025)',
+    abstract:
+      'Explores computational nutrition science and digital wellness recommendation models for personalized health analytics.',
     url: 'https://www.ijedr.org/',
+    image: null,
   },
   {
-    code: 'PUB-03 // IJPREMS',
+    code: '02 · IJPREMS · NOV 2024',
     title: 'Data Science Solutions for Next Generation Cities',
-    venue: 'International Journal of Progressive Research in Engineering Management and Science (Vol. 04, Issue 11 · 2024)',
+    venue:
+      'International Journal of Progressive Research in Engineering Management and Science (Vol. 04, Issue 11 · pp. 928–930)',
+    abstract:
+      'Investigates data-driven urban intelligence frameworks, predictive analytics, and scalable smart-city infrastructure planning.',
     url: 'https://www.ijprems.com/',
+    image: '/ach2.png',
   },
   {
-    code: 'PUB-04 // NCBISF’24',
+    code: '03 · NCBISF’24 · 2024',
     title: 'Image to Pencil Recognition using Machine Learning and OpenCV',
-    venue: 'National Conference Proceedings — Computer Vision & Applied Machine Learning (2024)',
+    venue:
+      'National Conference Proceedings — Computer Vision & Applied Machine Learning (2024)',
+    abstract:
+      'Details automated computer vision edge detection, grayscale inversion filtering, and pencil sketch synthesis using OpenCV.',
     url: 'https://github.com/jyotirana2005/Image-to-Pencil-Recognition-Using-ML-OpenCV',
+    image: '/ach1.jpeg',
   },
 ];
 
-const Research: React.FC<ResearchProps> = ({ inspectMode = true }) => {
-  const [bookRotated, setBookRotated] = useState(false);
+const BOOK_VIEWS = [
+  { id: 'cover', label: '3D Cover', src: '/projects/hello-ai-cover.svg' },
+  { id: 'photo1', label: 'Edition I', src: '/Photo1.jpg' },
+  { id: 'photo2', label: 'Edition II', src: '/Photo2.jpg' },
+];
+
+const Research: React.FC = () => {
+  const bookRef = useRef<HTMLDivElement | null>(null);
+  const [bookTilt, setBookTilt] = useState({ rx: 4, ry: -18, gx: 30, gy: 25, hovered: false });
+  const [activeView, setActiveView] = useState(0);
+
+  const handleBookMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!bookRef.current) return;
+    const rect = bookRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setBookTilt({
+      rx: (0.5 - py) * 20,
+      ry: (px - 0.5) * 32 - 10,
+      gx: px * 100,
+      gy: py * 100,
+      hovered: true,
+    });
+  };
+
+  const handleBookLeave = () => {
+    setBookTilt({ rx: 4, ry: -18, gx: 30, gy: 25, hovered: false });
+  };
 
   return (
-    <section id="publications" aria-labelledby="publications-heading" className="relative">
+    <section
+      id="publications"
+      aria-labelledby="publications-heading"
+      className="relative py-28 sm:py-36 px-5 sm:px-10"
+    >
       <div id="writing" className="sr-only" aria-hidden="true" />
       <div id="research" className="sr-only" aria-hidden="true" />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 font-mono text-xs">
-        <div className="flex items-center gap-2 text-[#9747FF] font-bold">
-          <span>❖ Component 04 // Book_&_Research_Publications</span>
-          <span className="px-2 py-0.5 rounded bg-[#9747FF]/10 text-[#9747FF] text-[10px]">
-            1 Authored Book · 3 Papers
+      <div className="mx-auto max-w-7xl relative z-10">
+        {/* Chapter Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7 }}
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 mb-14"
+        >
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-[#C4B5FD]">
+            05 // Authorship &amp; Research — Publications
           </span>
-        </div>
-        <span className="text-[#75757A] text-[11px]">ISBN 9999331718 · Peer-Reviewed</span>
-      </div>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#6C728B]">
+            1 Published Book · 3 Peer-Reviewed Papers
+          </span>
+        </motion.div>
 
-      <div
-        className={`relative bg-white p-6 sm:p-10 shadow-sm ${
-          inspectMode ? 'figma-component-box' : 'border border-[#E5E5EA]'
-        }`}
-      >
-        {inspectMode && (
-          <>
-            <span className="figma-handle-purple -top-1.5 -left-1.5" aria-hidden="true" />
-            <span className="figma-handle-purple -top-1.5 -right-1.5" aria-hidden="true" />
-            <span className="figma-handle-purple -bottom-1.5 -left-1.5" aria-hidden="true" />
-            <span className="figma-handle-purple -bottom-1.5 -right-1.5" aria-hidden="true" />
-          </>
-        )}
+        <motion.h2
+          id="publications-heading"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8 }}
+          className="font-display font-bold tracking-[-0.03em] text-white leading-[1.03] mb-16"
+          style={{ fontSize: 'clamp(2.2rem, 4.8vw, 4rem)' }}
+        >
+          Published Book &amp;
+          <br />
+          <span className="text-[#C4B5FD]">Academic Research.</span>
+        </motion.h2>
 
-        <div className="mb-8">
-          <h2
-            id="publications-heading"
-            className="font-display text-3xl sm:text-4xl font-extrabold text-[#1E1E1E] tracking-tight"
-          >
-            Authored Book &amp; Research Playground
-          </h2>
-          <p className="text-sm text-[#4A4A4F] mt-1">
-            Published textbook with Eliva Press and peer-reviewed machine learning &amp; data science papers.
-          </p>
-        </div>
+        {/* ============================================================
+            3D BOOK SHOWCASE — HELLO AI (ELIVA PRESS, ISBN 9999331718)
+           ============================================================ */}
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85 }}
+          className="glass-panel rounded-3xl p-7 sm:p-12 lg:p-14 mb-16 relative overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#8B5CF6]/18 blur-[120px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-[#7DD3FC]/12 blur-[120px]"
+          />
 
-        {/* Featured 3D Book Artboard */}
-        <div className="p-6 sm:p-8 bg-[#1E1E1E] text-white mb-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-4 flex flex-col items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            {/* Left 3D Interactive Book Stage (5 Cols) */}
+            <div className="lg:col-span-5 flex flex-col items-center">
               <div
-                onClick={() => setBookRotated(!bookRotated)}
-                className="cursor-pointer select-none"
-                style={{ perspective: '1200px' }}
+                ref={bookRef}
+                onMouseMove={handleBookMove}
+                onMouseLeave={handleBookLeave}
+                style={{ perspective: '1400px' }}
+                className="py-6 px-4 cursor-pointer select-none"
               >
                 <div
-                  className="relative w-48 aspect-[4/5] bg-[#121316] border-2 border-[#0D99FF] p-5 flex flex-col justify-between shadow-2xl transition-transform duration-500"
+                  className="relative w-56 sm:w-64 aspect-[3/4] transition-transform duration-300 ease-out"
                   style={{
                     transformStyle: 'preserve-3d',
-                    transform: bookRotated
-                      ? 'rotateY(-28deg) rotateX(6deg) scale(1.04)'
-                      : 'rotateY(-12deg) rotateX(3deg)',
+                    transform: `rotateX(${bookTilt.rx}deg) rotateY(${bookTilt.ry}deg) scale(${
+                      bookTilt.hovered ? 1.04 : 1
+                    })`,
                   }}
                 >
-                  <div className="flex items-center justify-between font-mono text-[9px] text-[#0D99FF] border-b border-white/15 pb-1.5">
-                    <span>ELIVA PRESS</span>
-                    <span>BOOK</span>
-                  </div>
-                  <div>
-                    <div className="font-display text-3xl font-extrabold text-white leading-none">
-                      Hello AI
-                    </div>
-                    <div className="text-xs text-zinc-300 mt-1.5 leading-snug">
-                      A Friendly Introduction to Machine Learning
-                    </div>
-                  </div>
-                  <div className="font-mono text-[10px] text-[#FFCD29] font-bold pt-2 border-t border-white/15">
-                    ISBN 9999331718
+                  {/* Realistic Book Spine */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 bottom-0 -left-5 w-6 rounded-l-md bg-gradient-to-r from-[#1A1633] via-[#34236B] to-[#121526] border-y border-l border-white/15"
+                    style={{
+                      transform: 'rotateY(-82deg) translateZ(12px)',
+                      transformOrigin: 'right center',
+                    }}
+                  />
+
+                  {/* Subtle Paper Edge Thickness on Right */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-2 bottom-2 -right-2.5 w-3 rounded-r-sm bg-gradient-to-b from-[#E4E7F0] via-[#C9CFE2] to-[#E4E7F0] opacity-85"
+                    style={{
+                      transform: 'translateZ(-6px)',
+                    }}
+                  />
+
+                  {/* Front Hardcover Face */}
+                  <div className="relative h-full w-full rounded-r-xl rounded-l-[3px] overflow-hidden border border-white/20 bg-[#0D1020] shadow-[0_32px_65px_-16px_rgba(0,0,0,0.85),0_0_45px_-12px_rgba(139,92,246,0.45)]">
+                    <img
+                      src={BOOK_VIEWS[activeView].src}
+                      alt="Hello AI: A Friendly Introduction to Machine Learning by Kasak"
+                      className="h-full w-full object-cover"
+                    />
+                    {/* Dynamic specular lighting sweep on hover */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                      style={{
+                        opacity: bookTilt.hovered ? 0.65 : 0.2,
+                        background: `radial-gradient(280px circle at ${bookTilt.gx}% ${bookTilt.gy}%, rgba(255,255,255,0.32), transparent 65%)`,
+                      }}
+                    />
+                    {/* Spine crease highlight */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-black/50 via-white/10 to-transparent"
+                    />
                   </div>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setBookRotated(!bookRotated)}
-                className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-[#2C2C2C] hover:bg-[#0D99FF] font-mono text-[10px] uppercase text-white transition-colors"
-              >
-                <RotateCw size={11} />
-                <span>{bookRotated ? 'Reset 3D Angle' : 'Rotate 3D Book'}</span>
-              </button>
+              {/* View Switcher (3D Cover + Real Book Photos) */}
+              <div className="mt-4 flex items-center gap-2">
+                {BOOK_VIEWS.map((view, idx) => (
+                  <button
+                    key={view.id}
+                    type="button"
+                    onClick={() => setActiveView(idx)}
+                    className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-all ${
+                      activeView === idx
+                        ? 'bg-[#8B5CF6] text-white font-semibold'
+                        : 'border border-white/12 bg-white/[0.03] text-[#A1A7BD] hover:text-white'
+                    }`}
+                  >
+                    {view.label}
+                  </button>
+                ))}
+              </div>
+              <span className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6C728B]">
+                Move pointer across cover for 3D lighting
+              </span>
             </div>
 
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#9747FF] text-white font-mono text-xs font-bold">
-                <BookOpen size={13} />
-                <span>PUB-01 // AUTHORED TEXTBOOK</span>
+            {/* Right Book Editorial Metadata (7 Cols) */}
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/12 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C4B5FD]">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Authored Book · Eliva Press</span>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+
+              <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.08]">
                 Hello AI: A Friendly Introduction to Machine Learning
               </h3>
-              <div className="font-mono text-xs text-[#FFCD29]">
-                Publisher: Eliva Press · ISBN: 9999331718 · Author: Kasak
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[#7DD3FC]">
+                <span>Publisher: Eliva Press</span>
+                <span className="text-white/20">/</span>
+                <span>ISBN: 9999331718</span>
+                <span className="text-white/20">/</span>
+                <span>Author: Kasak</span>
               </div>
-              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
-                An intuitive guide to foundational machine learning algorithms, supervised regression, classification decision boundaries, and neural network concepts for students and engineers.
+
+              <p className="text-sm sm:text-base text-[#D7DBE8] leading-[1.8] font-light max-w-2xl">
+                A beginner-friendly guide designed to simplify Artificial Intelligence and Machine Learning concepts through practical insights, intuitive explanations of supervised regression, classification decision boundaries, and neural network foundations for students and engineers. Available worldwide on Eliva Bookstore and Amazon.
               </p>
-              <div className="pt-2">
-                <a
+
+              <div className="pt-3 flex flex-wrap items-center gap-4">
+                <MagneticButton
                   href="https://www.amazon.in/dp/9999331718"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0D99FF] hover:bg-[#0B84E0] text-white font-mono text-xs uppercase font-bold transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] px-6 py-3 font-mono text-xs uppercase tracking-[0.16em] text-white font-semibold shadow-[0_0_32px_-8px_rgba(139,92,246,0.75)] transition-colors"
                 >
-                  <span>View on Amazon India (ISBN 9999331718)</span>
-                  <ArrowUpRight size={14} />
-                </a>
+                  <span>View on Amazon (ISBN 9999331718)</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </MagneticButton>
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* 3 Peer-Reviewed Papers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {PAPERS.map((paper) => (
-            <a
+        {/* ============================================================
+            3 PEER-REVIEWED RESEARCH PAPERS — EDITORIAL LEDGER
+           ============================================================ */}
+        <div className="space-y-4">
+          {PAPERS.map((paper, idx) => (
+            <motion.a
               key={paper.code}
               href={paper.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group p-5 bg-[#F5F5F7] border border-[#E5E5EA] hover:border-[#9747FF] flex flex-col justify-between transition-colors"
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, delay: idx * 0.08 }}
+              className="group glass-panel glass-panel-hover rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 block"
             >
-              <div className="space-y-2.5">
-                <div className="font-mono text-xs font-bold text-[#9747FF]">
-                  {paper.code}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5 flex-1">
+                {paper.image && (
+                  <div className="h-20 w-28 shrink-0 rounded-xl overflow-hidden border border-white/10 bg-[#080910]">
+                    <img
+                      src={paper.image}
+                      alt={paper.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#7DD3FC]">
+                    {paper.code}
+                  </div>
+                  <h3 className="font-editorial text-xl sm:text-2xl font-semibold text-white group-hover:text-[#C4B5FD] transition-colors">
+                    {paper.title}
+                  </h3>
+                  <p className="font-mono text-[11px] text-[#A1A7BD]">{paper.venue}</p>
+                  <p className="text-xs sm:text-sm text-[#A1A7BD]/90 font-light max-w-3xl leading-relaxed">
+                    {paper.abstract}
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-extrabold text-[#1E1E1E] group-hover:text-[#9747FF] transition-colors">
-                  {paper.title}
-                </h3>
-                <p className="text-xs text-[#4A4A4F] leading-relaxed">{paper.venue}</p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#E5E5EA] flex items-center justify-between font-mono text-xs text-[#1E1E1E] font-bold">
-                <span className="inline-flex items-center gap-1">
-                  <FileText size={12} className="text-[#9747FF]" />
-                  Inspect Paper
-                </span>
-                <ArrowUpRight size={14} />
+
+              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-white shrink-0 self-start md:self-center">
+                <FileText className="w-3.5 h-3.5 text-[#C4B5FD]" />
+                <span className="editorial-link">Read Paper</span>
+                <ArrowUpRight className="w-4 h-4 text-[#7DD3FC] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </div>
-            </a>
+            </motion.a>
           ))}
         </div>
       </div>

@@ -1,81 +1,106 @@
 import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface IntroLoaderProps {
   onComplete: () => void;
 }
 
 const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
-  const [shouldRender, setShouldRender] = useState(false);
-  const [isFading, setIsFading] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Check if reduced motion or already seen in this session
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const seen = sessionStorage.getItem('kasak_intro_seen');
+    const seen = sessionStorage.getItem('kasak_universe_intro_seen');
 
     if (prefersReducedMotion || seen) {
       onComplete();
       return;
     }
 
-    setShouldRender(true);
+    setVisible(true);
 
-    // Fade out after 900ms, completely remove after 1200ms
-    const fadeTimer = setTimeout(() => {
-      setIsFading(true);
-    }, 850);
+    const start = performance.now();
+    const duration = 900;
+    let rafId = 0;
 
-    const completeTimer = setTimeout(() => {
-      sessionStorage.setItem('kasak_intro_seen', 'true');
-      setShouldRender(false);
+    const tick = (now: number) => {
+      const pct = Math.min(100, Math.round(((now - start) / duration) * 100));
+      setProgress(pct);
+      if (pct < 100) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+    rafId = requestAnimationFrame(tick);
+
+    const exitTimer = setTimeout(() => {
+      sessionStorage.setItem('kasak_universe_intro_seen', 'true');
+      setVisible(false);
       onComplete();
-    }, 1150);
+    }, 1050);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter') {
-        sessionStorage.setItem('kasak_intro_seen', 'true');
-        setShouldRender(false);
+        sessionStorage.setItem('kasak_universe_intro_seen', 'true');
+        setVisible(false);
         onComplete();
       }
     };
-
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(completeTimer);
-      window.removeEventListener('keydown', handleKeyDown);
+      cancelAnimationFrame(rafId);
+      clearTimeout(exitTimer);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [onComplete]);
 
-  if (!shouldRender) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-label="Site introduction"
-      onClick={() => {
-        sessionStorage.setItem('kasak_intro_seen', 'true');
-        setShouldRender(false);
-        onComplete();
-      }}
-      className={`fixed inset-0 z-[99999] bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center cursor-pointer select-none transition-opacity duration-300 ease-out ${
-        isFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
-    >
-      <div className="text-center px-6 space-y-4">
-        <div className="font-mono text-xs text-[var(--accent)] tracking-[0.25em] uppercase font-semibold">
-          00 / INITIALIZING DOSSIER
-        </div>
-        <h1 className="font-serif text-5xl sm:text-7xl font-normal tracking-tight text-[var(--text-primary)]">
-          Kasak Batra
-        </h1>
-        <p className="font-mono text-xs sm:text-sm text-[var(--text-muted)] tracking-widest uppercase">
-          Artificial Intelligence · Data Analytics · CAG Audit
-        </p>
-        <div className="w-16 h-[2px] bg-[var(--accent)] mx-auto mt-6" />
-      </div>
-    </div>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          role="dialog"
+          aria-label="Loading Kasak Batra Portfolio"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
+          onClick={() => {
+            sessionStorage.setItem('kasak_universe_intro_seen', 'true');
+            setVisible(false);
+            onComplete();
+          }}
+          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#080910] px-6 select-none cursor-pointer"
+        >
+          <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#8B5CF6]/20 blur-[120px]" />
+
+          <div className="relative flex flex-col items-center text-center space-y-5 max-w-md w-full">
+            <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-[#C4B5FD]">
+              INITIALIZING DIGITAL UNIVERSE
+            </div>
+
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
+              KASAK BATRA
+            </h1>
+
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A1A7BD]">
+              AI · DATA SCIENCE · REMOTE AUDIT
+            </p>
+
+            <div className="w-full max-w-[240px] pt-2">
+              <div className="h-[1px] w-full bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#7DD3FC] transition-all duration-75"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-[#6C728B]">
+                <span>CAG // PORTFOLIO 2026</span>
+                <span className="text-[#7DD3FC]">{String(progress).padStart(3, '0')}%</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
